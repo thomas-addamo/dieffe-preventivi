@@ -43,6 +43,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.14.1",
+    date: "2026-12-04",
+    headline: "La firma di chi ha fatto l'app",
+    highlights: [
+      {
+        icon: "settings",
+        title: "Firma thoadd. in Impostazioni",
+        description: "In fondo alle Impostazioni, su sito, app Mac e iPhone, c'è la firma di thoadd., che ha progettato e sviluppato l'app.",
+      },
+    ],
+  },
+  {
     version: "4.14.0",
     date: "2026-11-24",
     headline: "Note, foto e logistica del sopralluogo, già dalla bozza.",

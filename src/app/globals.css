@@ -719,3 +719,30 @@ aside {
   .wn-card, .wn-rise, .wn-sheen { animation: none; }
   .wn-sheen { display: none; }
 }
+
+/* ── Firma thoadd. (componente ThoaddFirma) ─────────────────────────────────
+   Palette adattata al sito: i ruoli del marchio presi dai token, così segue
+   il tema scuro da sola. */
+.thoadd-firma {
+  --tf-mattone: var(--primary);
+  --tf-ta: var(--primary-foreground);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--foreground);
+  text-decoration: none;
+}
+.dark .thoadd-firma { --tf-ta: var(--background); }
+.thoadd-firma .tf-testo { opacity: 0.72; transition: opacity 0.2s; }
+.thoadd-firma:hover .tf-testo,
+.thoadd-firma:focus-visible .tf-testo { opacity: 1; }
+.thoadd-firma:focus-visible { outline: 2px solid var(--tf-mattone); outline-offset: 3px; border-radius: 4px; }
+.thoadd-firma svg { display: block; flex: none; }
+.thoadd-firma .tf-nome { margin-top: 1px; }
+.thoadd-firma .tf-mattone,
+.thoadd-firma .tf-punto { fill: var(--tf-mattone); }
+.thoadd-firma .tf-ta { fill: var(--tf-ta); }
+@media (prefers-reduced-motion: reduce) { .thoadd-firma .tf-testo { transition: none; } }

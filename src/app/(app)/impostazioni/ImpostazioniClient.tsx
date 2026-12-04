@@ -42,6 +42,7 @@ import { AUTOCORRECT_DELAYS, useAutoCorrectDelay, useEditorPref } from "@/lib/ed
 import { cn } from "@/lib/utils";
 import type { CompanySettings } from "@/lib/db/schema";
 import { APP_VERSION } from "@/lib/version";
+import { ThoaddFirma } from "@/components/shared/ThoaddFirma";
 import { useTheme } from "@/components/shared/ThemeProvider";
 import { ChangePasswordDialog } from "@/components/shared/ChangePasswordDialog";
 import { PushToggle } from "@/components/shared/PushToggle";
@@ -299,6 +300,7 @@ export function ImpostazioniClient({
           <div className="mt-4 px-3 text-[11px] text-muted-foreground/60">
             Dieffe Preventivi · v{APP_VERSION}
           </div>
+          <ThoaddFirma className="mt-1 px-3" />
         </nav>
 
         {/* Contenuto */}
@@ -731,6 +733,7 @@ export function ImpostazioniClient({
             <p className="text-xs text-muted-foreground">
               Dieffe Preventivi · v{APP_VERSION}
             </p>
+            <ThoaddFirma className="mt-1" />
           </div>
         </div>
       </div>

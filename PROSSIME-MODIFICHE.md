@@ -23,6 +23,7 @@
 | D1 | Sopralluogo con IA vocale (solo iPhone) | 🚀 D1a + D1b + D1c online (22/11); cliente a voce in 4.13.0; da provare su iPhone vero la qualità dell'IA | 4.10.0 → 4.13.0 |
 | D2 | iPhone: menu laterale al posto di "Altro" | 🚀 Pubblicato il 22/11 | 4.9.1 |
 | D3 | Sopralluogo: annotazioni, foto preliminari e logistica di cantiere | 🚀 Pubblicata il 24/11; foto e sopralluogo vero da provare su iPhone | 4.14.0 |
+| D5 | Firma thoadd. in Impostazioni (sito, Mac, iPhone): variante «riga», colori del sito | 🚀 Pubblicata il 04/12 | 4.14.1 |
 
 ---
 

@@ -34,10 +34,14 @@ struct SettingsView: View {
                 Text("Chiede \(AppLock.biometryName) all'apertura e quando torni all'app dopo più di un minuto.")
             }
 
-            Section("Informazioni") {
+            Section {
                 LabeledContent("Versione app", value: "\(AppConfig.version) (\(AppConfig.build))")
                 if !AppConfig.commit.isEmpty { LabeledContent("Commit", value: AppConfig.commit).monospaced() }
                 LabeledContent("Server", value: AppConfig.baseURL.host() ?? "")
+            } header: {
+                Text("Informazioni")
+            } footer: {
+                ThoaddSignature()
             }
 
             Section {
