@@ -2,7 +2,7 @@
 
 > **File condiviso tra tutte le sessioni di Claude su questo progetto.**
 > Ogni sessione lo legge **per intero** prima di iniziare e lo aggiorna quando prende in carico o chiude una voce.
-> Schermate di riferimento: `docs/prossime-modifiche/`.
+> Schermate di riferimento: `pm/archivio/allegati-A-D/`.
 
 ### Quadro d'insieme (aggiornato al 2026-11-22, 4.9.0 online)
 | Voce | Cosa | Stato | Versione |
@@ -113,7 +113,7 @@ Da fare per prime: sono bug che bloccano il lavoro o modifiche piccole e già ch
 - **Correzione:** altezza calcolata sul contenitore che scorre davvero (ricalcolata quando cambiano finestra, breakpoint o banner) e spazio in fondo (`pb-24`) per il pulsante della chat. File: `src/components/quote-editor/QuoteEditor.tsx`.
 - **Piattaforme:** sito · desktop (verificare anche iPhone)
 - **Cosa:** in alcuni preventivi, quelli con molte sezioni o con sezioni opzionali, il pannello "Riepilogo" a destra resta bloccato. Non si arriva a "Condizioni di pagamento" e ai campi sotto il totale.
-- **Schermata:** `docs/prossime-modifiche/04-riepilogo-bloccato.png`
+- **Schermata:** `pm/archivio/allegati-A-D/04-riepilogo-bloccato.png`
 - **Dove:** `src/components/quote-editor/TotalsPanel.tsx`, `QuoteEditor.tsx` (altezza e overflow del pannello sticky).
 - **Test specifici:** preventivo con oltre 10 sezioni e una opzionale; finestra bassa (altezza 700px); il bottone chat viola non deve coprire l'ultima riga.
 - **Analisi DB (2026-11-21):** nessun impatto. La correzione è solo di layout e non aggiunge query: il riepilogo usa i dati già caricati con il preventivo. Caso di prova trovato con una query in sola lettura: **PREV-2026-007** (11 sezioni, 1 opzionale, 69 voci; è quello della schermata). Seguono PREV-2026-011 (8 sezioni) e PREV-2026-024 (7). Prima/dopo: invariato.
@@ -170,7 +170,7 @@ Da fare per prime: sono bug che bloccano il lavoro o modifiche piccole e già ch
   1. **Studio di funzionalità:** mappare il flusso attuale (fasi → milestone SAL → fatturato → incassato) e scrivere in questa voce come funziona oggi e come deve funzionare.
   2. Elencare i bug trovati con i passi per riprodurli.
   3. Correggere, rendere coerenti i totali (Totale SAL, Da fatturare, Fatturato, Da incassare, barre %) e rendere tutti gli elementi cliccabili.
-- **Schermata:** `docs/prossime-modifiche/05-sal-fatture.webp`. Esempio da verificare: due SAL segnati come "Fatturato" ma la card Fatturato mostra 0,00 €.
+- **Schermata:** `pm/archivio/allegati-A-D/05-sal-fatture.webp`. Esempio da verificare: due SAL segnati come "Fatturato" ma la card Fatturato mostra 0,00 €.
 - **Dove:** `src/app/(app)/cantieri/[id]/MilestonesTab.tsx`, `PhasesTab.tsx`, `site-api.ts`, `src/lib/sites/`, `ios/Dieffe/Native/Sites/SiteSections.swift`.
 - **Test specifici:** completare o annullare una fase e controllare l'aggiornamento del SAL; segnare e togliere Fatturato e Incassato e controllare card e barre; IVA corretta; stessi valori su sito e iPhone; aggiornamento senza ricaricare la pagina.
 - **Analisi DB:** 27 SAL, 43 fasi, 7 SAL «a fine fase» (tutti con `phase_id`). Anomalie trovate nei dati: (a) 2 SAL fatturati+incassati ma non raggiunti (Palazzina Nasi, Capannone); (b) «Metà lavori» del cantiere Balconi raggiunto il 21/11 con la fase Demolizioni aperta e **non** fatturato. Ogni modifica di un SAL ora rilancia `recomputeSite` (3 letture per `site_id` indicizzato + scritture solo se cambia qualcosa): impatto trascurabile.
@@ -193,7 +193,7 @@ Da fare per prime: sono bug che bloccano il lavoro o modifiche piccole e già ch
   - sotto una certa larghezza, solo icone con tooltip;
   - la barra non deve **mai** superare la larghezza disponibile: prevedere un passaggio automatico al menu in base allo spazio, non solo a breakpoint fissi.
 - **Dipendenze:** farla **dopo A2** (toglie "Riassegna") e **insieme ad A3** (aggiunge "Vai al cantiere"), così si progetta la barra con l'elenco definitivo dei tasti. Proporre all'utente la disposizione prima di implementare.
-- **Schermata:** `docs/prossime-modifiche/06-barra-tasti-preventivo.webp`
+- **Schermata:** `pm/archivio/allegati-A-D/06-barra-tasti-preventivo.webp`
 - **Dove:** `src/components/quote-editor/QuoteEditor.tsx` (barra `toolbarRef`, righe ~920–1210, menu `DropdownMenu` già presente).
 - **Test specifici:**
   - larghezze 1024, 1280, 1440 e 1920, con barra laterale aperta e chiusa;
@@ -301,7 +301,7 @@ Da fare insieme, per avere un linguaggio visivo coerente. **Proporre all'utente 
 ### C1. Nuova sezione introduttiva della dashboard  _(#2)_
 - **Stato:** ✅ Fatto (chiusa il 2026-11-22)
 - **Cosa:** ridisegnare "Buongiorno, Admin" + "Consigli per te" + le 4 card numeriche: più bella e soprattutto **più utile e dinamica**. Mostrare le cose importanti del momento: preventivi in scadenza, clienti da richiamare, SAL da fatturare, cantieri attivi oggi, richieste di sblocco (B1). Card cliccabili che portano alla lista filtrata, andamento rispetto al mese prima.
-- **Schermata:** `docs/prossime-modifiche/01-dashboard-intro.webp`
+- **Schermata:** `pm/archivio/allegati-A-D/01-dashboard-intro.webp`
 - **Dove:** `src/app/(app)/dashboard/WelcomeBriefing.tsx`, `src/app/api/ai/briefing/route.ts`; Home iPhone `ios/Dieffe/Native/Home/`.
 - **Mockup:** https://claude.ai/artifact/6VQ77oSy2MuAXPxJiMqc4v (tavole «C1 · Dashboard» e «C1 · Home iPhone»), proposti il 2026-11-21.
 - **Analisi DB (2026-11-21, sola lettura in produzione):** tutti i dati ci sono già, **nessuna tabella nuova**.
@@ -322,7 +322,7 @@ Da fare insieme, per avere un linguaggio visivo coerente. **Proporre all'utente 
   - percorso della pagina (es. Preventivi › PREV-2026-062);
   - azione rapida "+ Nuovo".
   Rifinire anche campanella, icona desktop e menu utente.
-- **Schermata:** `docs/prossime-modifiche/02-intestazione-app.webp`
+- **Schermata:** `pm/archivio/allegati-A-D/02-intestazione-app.webp`
 - **Dove:** `src/components/shared/Header.tsx`, `Sidebar.tsx`.
 - **Mockup:** https://claude.ai/artifact/6VQ77oSy2MuAXPxJiMqc4v (tavola «C2 · Barra in alto»): percorso della pagina a sinistra, ricerca ⌘K al centro, «+ Nuovo», campanella con numero, menu utente con iniziali (il tema passa dentro al menu utente).
 - **Analisi DB (2026-11-21):** la ricerca globale legge `quotes` (codice, titolo), `clients` (nome), `sites` (nome, indirizzo): tabelle piccole, basta `ilike` con un limite di 5 risultati per gruppo. Nessuna tabella o indice nuovo.
@@ -331,7 +331,7 @@ Da fare insieme, per avere un linguaggio visivo coerente. **Proporre all'utente 
 ### C3. Intestazione del preventivo  _(#6)_
 - **Stato:** ✅ Fatto (chiusa il 2026-11-22)
 - **Cosa:** ridisegnare il blocco "Intestazione preventivo" (titolo, codice, cliente, indirizzo cantiere, validità, IVA, note generali): gerarchia più chiara, titolo in evidenza, cliente e indirizzo con icone e collegamenti (scheda cliente, mappa), layout più compatto.
-- **Schermata:** `docs/prossime-modifiche/03-intestazione-preventivo.png`
+- **Schermata:** `pm/archivio/allegati-A-D/03-intestazione-preventivo.png`
 - **Dove:** `src/components/quote-editor/QuoteHeaderForm.tsx`; equivalente iPhone in `ios/Dieffe/Native/Editor/`.
 - **Mockup:** https://claude.ai/artifact/6VQ77oSy2MuAXPxJiMqc4v (tavola «C3 · Intestazione preventivo»): titolo grande, codice e stato in alto, quattro riquadri (cliente, cantiere con mappa, validità con scelte rapide, IVA), note sotto con avviso se citano un'IVA diversa da quella scelta.
 - **Analisi DB (2026-11-21):** nessuna colonna nuova. Solo 5 inviati su 9 hanno `valid_until`: le scelte rapide «30/60 giorni» servono a riempirla. Il riquadro cantiere usa `quotes.project_address`; «Apri nella mappa» può usare `sites.lat/lng` quando il preventivo ha un cantiere.
@@ -342,7 +342,7 @@ Da fare insieme, per avere un linguaggio visivo coerente. **Proporre all'utente 
 ## 4. Fase D — Lungo termine: progetti grandi
 
 ### D1. Sopralluogo con IA vocale (iPhone, visibile anche su macOS)  _(#10)_
-- **Stato:** 🔨 Scelte dell'utente fatte il 2026-11-22 (§10 dello studio `docs/prossime-modifiche/D1-studio-sopralluogo.md`); in corso **D1a**.
+- **Stato:** 🔨 Scelte dell'utente fatte il 2026-11-22 (§10 dello studio `pm/archivio/allegati-A-D/D1-studio-sopralluogo.md`); in corso **D1a**.
 - **Piattaforme:** iPhone (registrazione); sito e desktop (consultazione e modifica)
 - **Cosa:** nella scheda cantiere, sezione Sopralluogo. Durante il sopralluogo:
   1. si **parla con l'IA** e si spiega qualsiasi cosa;
@@ -372,7 +372,7 @@ Da fare insieme, per avere un linguaggio visivo coerente. **Proporre all'utente 
   2. In alto il **logo Dieffe**, al posto del titolo "Claude" dell'esempio.
   3. Il **tasto del profilo** va in basso a sinistra, come il cerchio "D" dell'esempio; accanto può stare un'azione principale, come "+ Nuova sessione" nell'esempio (da decidere: "+ Nuovo preventivo"?).
   4. **Vibrazione** (feedback aptico) all'apertura del menu, e alla chiusura se ha senso.
-- **Schermata:** `docs/prossime-modifiche/07-menu-laterale-iphone.webp` (app Claude per iPhone).
+- **Schermata:** `pm/archivio/allegati-A-D/07-menu-laterale-iphone.webp` (app Claude per iPhone).
 - **Da decidere con l'utente:**
   - cosa resta nella barra in basso tolto "Altro" (oggi: Home, Clienti, Cantieri, Listino, Altro);
   - se il menu si apre anche con un tasto (es. icona ☰ in alto a sinistra) oltre al gesto, per chi non conosce lo scorrimento;

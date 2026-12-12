@@ -1,6 +1,6 @@
 # D1 — Sopralluogo con IA vocale: studio (2026-11-22)
 
-> Documento di studio richiesto dalla voce D1 di `PROSSIME-MODIFICHE.md`.
+> Documento di studio richiesto dalla voce D1 di questo archivio.
 > Scelte del §8 fatte dall'utente il 2026-11-22 (§10). Si parte con D1a.
 
 ## 1. Cosa c'è già (analisi del codice e del database, sola lettura)
