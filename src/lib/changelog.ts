@@ -43,6 +43,23 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.15.1",
+    date: "2026-12-12",
+    headline: "Scritte più leggibili",
+    highlights: [
+      {
+        icon: "format",
+        title: "Dieffe Sans più arioso",
+        description: "Lettere un po' più distanziate e testi piccoli più grandi su sito, app Mac e iPhone. Nell'editor del preventivo descrizioni, quantità e prezzi sono più grandi.",
+      },
+      {
+        icon: "layout",
+        title: "Home dell'iPhone più pulita",
+        description: "Niente più saluto sotto il titolo e un po' di spazio in più tra i tasti e i titoli grandi delle pagine.",
+      },
+    ],
+  },
+  {
     version: "4.15.0",
     date: "2026-12-12",
     headline: "Il carattere di Dieffe",
