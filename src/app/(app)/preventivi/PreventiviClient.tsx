@@ -449,16 +449,7 @@ export function PreventiviClient({
           />
         </div>
       ) : (
-        <div className="space-y-2.5 mac:space-y-0 mac:divide-y mac:divide-black/[.08] mac:overflow-hidden mac:rounded-[14px] mac:border mac:bg-card dark:mac:divide-white/[.08]">
-          {/* Mac (DF-022, stile B): un'unica tabella a righe sottili con l'intestazione delle colonne */}
-          <div className="hidden h-[33px] items-center gap-5 bg-muted/50 px-4 text-[12px] text-muted-foreground mac:lg:flex">
-            <span className="min-w-0 flex-1">Preventivo</span>
-            <span className="w-48 shrink-0">Cliente</span>
-            <span className="w-[92px] shrink-0">Data</span>
-            <span className="w-24 shrink-0">Stato</span>
-            <span className="w-28 shrink-0 text-right">Imponibile</span>
-            <span className="w-[156px] shrink-0" />
-          </div>
+        <div className="space-y-2.5">
           {filtered.map((q) => (
             <QuoteGroupCard
               key={q.id}
@@ -516,7 +507,7 @@ function QuoteGroupCard({
         }
       />
       {open && extras.length > 0 && (
-        <div className="animate-slide-up mt-2 space-y-2 border-l-2 border-amber-300/70 pl-3 ml-5 sm:ml-[34px] dark:border-amber-500/40 mac:mt-0 mac:ml-0 mac:space-y-0 mac:divide-y mac:divide-black/[.06] mac:border-t mac:border-t-black/[.06] mac:bg-muted/30 mac:pl-4 sm:mac:ml-0 dark:mac:divide-white/[.06]">
+        <div className="animate-slide-up mt-2 space-y-2 border-l-2 border-amber-300/70 pl-3 ml-5 sm:ml-[34px] dark:border-amber-500/40">
           {extras.map((x) => (
             <QuoteCard key={x.id} quote={x} onDelete={onDelete ? () => onDelete(x.id) : undefined} onDuplicate={onDuplicate} />
           ))}
@@ -549,7 +540,7 @@ function QuoteCard({
 
   return (
     <div
-      className="surface group relative flex items-center gap-3 transition-all hover:border-primary/30 hover:shadow-sm active:scale-[.99] active:bg-accent lg:gap-5 mac:min-h-[57px] mac:rounded-none mac:border-0 mac:bg-transparent mac:px-4 mac:py-2 mac:shadow-none mac:transition-colors mac:hover:bg-accent/60 mac:hover:shadow-none mac:active:scale-100"
+      className="surface group relative flex items-center gap-3 transition-all hover:border-primary/30 hover:shadow-sm active:scale-[.99] active:bg-accent lg:gap-5"
       onContextMenu={(e) =>
         openNativeMenu(e, [
           { label: "Apri", onSelect: () => router.push(`/preventivi/${q.id}`) },
@@ -567,12 +558,12 @@ function QuoteCard({
       <Link
         href={`/preventivi/${q.id}`}
         aria-label={`Apri ${q.code} — ${q.title}`}
-        className="absolute inset-0 rounded-card mac:rounded-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+        className="absolute inset-0 rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
       />
 
       <span
         className={cn(
-          "hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg sm:flex mac:sm:hidden",
+          "hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg sm:flex",
           isExtra
             ? "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400"
             : (QUOTE_STATUS_COLORS[q.status] ?? "bg-muted text-muted-foreground")
@@ -582,9 +573,9 @@ function QuoteCard({
       </span>
 
       {/* Codice + titolo (+ dettagli su telefono) */}
-      <div className="min-w-0 flex-1 mac:flex mac:flex-col">
-        <div className="flex items-center gap-1.5 mac:mt-0.5">
-          <span className="font-mono text-[12px] font-semibold text-primary mac:font-medium mac:text-muted-foreground">{q.code}</span>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-1.5">
+          <span className="font-mono text-[12px] font-semibold text-primary">{q.code}</span>
           {isExtra && (
             <span className="rounded-full bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
               Extra
@@ -595,7 +586,7 @@ function QuoteCard({
           )}
           <span className="hidden truncate text-[12px] text-muted-foreground lg:inline">· {q.authorName}</span>
         </div>
-        <p className="mt-0.5 line-clamp-2 text-[15px] font-semibold leading-snug lg:line-clamp-1 mac:order-first mac:mt-0 mac:text-[14px] mac:font-medium">{q.title}</p>
+        <p className="mt-0.5 line-clamp-2 text-[15px] font-semibold leading-snug lg:line-clamp-1">{q.title}</p>
         <div className="mt-1.5 flex items-center gap-2 lg:hidden">
           {status}
           <span className="truncate text-xs text-muted-foreground">{q.clientName ?? q.authorName}</span>
@@ -607,28 +598,20 @@ function QuoteCard({
 
       {/* Colonne allineate da desktop */}
       <div className="hidden w-48 min-w-0 shrink-0 lg:block">
-        <p className="text-[12px] text-muted-foreground mac:hidden">Cliente</p>
+        <p className="text-[12px] text-muted-foreground">Cliente</p>
         <p className="truncate text-sm">{q.clientName ?? "—"}</p>
       </div>
       <div className="hidden w-[92px] shrink-0 lg:block">
-        <p className="text-[12px] text-muted-foreground mac:hidden">Data</p>
+        <p className="text-[12px] text-muted-foreground">Data</p>
         <p className="text-sm tabular-nums">{formatDate(q.createdAt)}</p>
       </div>
-      <div className="hidden w-24 shrink-0 lg:block">
-        <span className="mac:hidden">{status}</span>
-        <span className="hidden items-center gap-1.5 text-[13px] mac:inline-flex">
-          <span className={cn("h-2 w-2 rounded-full", STATUS_DOT[q.status] ?? "bg-zinc-400")} />
-          {QUOTE_STATUS_LABELS[q.status] ?? q.status}
-        </span>
-      </div>
+      <div className="hidden w-24 shrink-0 lg:block">{status}</div>
       <div className="hidden w-28 shrink-0 text-right sm:block">
-        <p className="text-[12px] text-muted-foreground mac:hidden">Imponibile</p>
+        <p className="text-[12px] text-muted-foreground">Imponibile</p>
         <p className="text-sm font-semibold tabular-nums">{formatCurrency(q.total)}</p>
         <p className="text-[12px] tabular-nums text-muted-foreground lg:hidden">{formatDate(q.createdAt)}</p>
       </div>
 
-      {/* Sul sito «contents» non cambia nulla; sul Mac la colonna delle azioni ha una larghezza fissa */}
-      <div className="contents mac:lg:flex mac:lg:w-[156px] mac:lg:shrink-0 mac:lg:items-center mac:lg:justify-end mac:lg:gap-1">
       {onDuplicate && (
         <Button
           variant="ghost"
@@ -666,16 +649,6 @@ function QuoteCard({
       ) : (
         <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground/50" />
       )}
-      </div>
     </div>
   );
 }
-
-/** Pallino dello stato nella tabella Mac (DF-022). */
-const STATUS_DOT: Record<string, string> = {
-  draft: "bg-zinc-400",
-  sent: "bg-blue-500",
-  accepted: "bg-green-500",
-  rejected: "bg-red-500",
-  archived: "bg-stone-400",
-};
