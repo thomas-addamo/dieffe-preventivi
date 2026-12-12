@@ -4,6 +4,10 @@
 > Prima di proporre qualcosa, controlla che non contraddica una decisione: se serve cambiarla, chiedilo all'utente e aggiungi la decisione nuova (non cancellare la vecchia: barrala con ~~…~~ e scrivi da quando non vale più).
 
 ## Dal 2026-12-12 (project management)
+- 2026-12-12 — DF-020: app Mac in **stile B · Ibrido**, con **pagine a tutta finestra** come nell'app di Claude (niente pannello staccato col trasparente intorno); barra laterale trasparente come nel mockup, con il **logo Dieffe** in cima sotto i semafori. Mockup: `pm/schede/allegati/DF-020/mockup.html` (DF-022).
+- 2026-12-12 — DF-020: **l'editor del preventivo e la sua impaginazione restano come oggi**; le tabelle dei preventivi non si stravolgono (cambia al massimo il font) (DF-022).
+- 2026-12-12 — DF-020: angoli sempre **concentrici** (raggio esterno = raggio interno + distanza): finestra 17 − margine 7 → voci della barra laterale 10; su macOS precedenti (`data-os-legacy`) si ricalcola dal raggio della finestra (DF-022).
+- 2026-12-12 — DF-020: **Dieffe Sans = Host Grotesk**, **Dieffe Serif = Crimson Pro** (entrambi SIL OFL 1.1, senza nome riservato). Serif solo per titoli delle pagine e cifre grandi isolate; importi in colonna in Dieffe Sans con cifre tabellari. Nessun ritocco ai glifi deciso: solo nuovo nome (DF-021).
 - 2026-12-12 — Grafica: prima di un redesign si guardano dei mockup, poi si scrive il codice (DF-020).
 - 2026-12-12 — App Mac: nativi la cornice, la barra laterale, i menu (anche tasto destro) e le finestre di dialogo; tasti e tendine restano quelli dell'app (DF-022).
 - 2026-12-12 — Font: un solo font dell'app su sito, Mac e iPhone, «Dieffe Sans / Dieffe Serif» ricavati da font open source (OFL) e rinominati; niente copie di font proprietari; i font dei PDF non si toccano (DF-021).

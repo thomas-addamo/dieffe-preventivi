@@ -18,9 +18,8 @@
 ## 📝 Pronte (in ordine di lavoro)
 | # | ID | Titolo | Tipo | Pr. | Taglia | Rischio | Modello · effort | Scheda |
 |---|---|---|---|---|---|---|---|---|
-| 1 | DF-020 | Mockup app Mac + scelta font | 🔬 | P1 | M | basso | Opus 5.5 · high | `schede/DF-020-studio-mac-e-font.md` |
-| 2 | DF-021 | Font Dieffe Sans / Serif ovunque (dopo DF-020) | 🎨 | P2 | M | medio | Opus 5.5 · high | `schede/DF-021-font-dieffe.md` |
-| 3 | DF-022 | App Mac più nativa e impaginata meglio (dopo DF-020) | 🎨 | P1 | L | medio | Opus 5.5 · xhigh · Piano | `schede/DF-022-redesign-mac.md` |
+| 1 | DF-021 | Font Dieffe Sans / Serif ovunque (Host Grotesk + Crimson Pro) | 🎨 | P2 | M | medio | Opus 5.5 · high | `schede/DF-021-font-dieffe.md` |
+| 2 | DF-022 | App Mac più nativa, pagine a tutta finestra (stile B) | 🎨 | P1 | L | medio | Opus 5.5 · xhigh · Piano | `schede/DF-022-redesign-mac.md` |
 
 ## 🔍 In analisi
 | ID | Titolo | Tipo | Cosa manca per essere pronta |
@@ -40,6 +39,7 @@ Le idee nuove vanno in `pm/IDEE.md` (con `/pm idea …`).
 ## ✅ Chiuse di recente (ultime 10)
 | ID | Titolo | Versione | Data |
 |---|---|---|---|
+| DF-020 | Mockup app Mac + scelta font: B a tutta finestra, Host Grotesk + Crimson Pro | — (studio) | 2026-12-12 |
 | D2 | iPhone: menu laterale | 4.9.1 | 2026-11-22 |
 | C1–C3 | Restyling sito e Mac | 4.9.0 | 2026-11-22 |
 | B1–B3 | Blocco automatico, correzione IA, PDF nel cantiere | 4.8.0 → 4.8.2 | 2026-11-22 |
