@@ -88,7 +88,7 @@ export function InsightsCard({ data, compact }: { data: SiteData; compact?: bool
       {!compact && insights?.weather && insights.weather.length > 0 && (
         <div className="flex gap-1.5 overflow-x-auto pt-1">
           {insights.weather.map((w) => (
-            <div key={w.date} className={cn("flex min-w-[56px] flex-col items-center rounded-xl px-2 py-1.5 text-[11px]", w.rain >= 2 ? "bg-sky-500/12" : "bg-foreground/[0.04]")}>
+            <div key={w.date} className={cn("flex min-w-[56px] flex-col items-center rounded-xl px-2 py-1.5 text-[12px]", w.rain >= 2 ? "bg-sky-500/12" : "bg-foreground/[0.04]")}>
               <span className="text-muted-foreground">{formatShortDate(w.date)}</span>
               {w.rain >= 2 ? <CloudRain className="my-0.5 h-4 w-4 text-sky-600" /> : <Sun className="my-0.5 h-4 w-4 text-amber-500" />}
               <span className="tabular-nums">{Math.round(w.tmax)}°</span>
@@ -180,7 +180,7 @@ export function NotesTab({
                     {n.userName ?? "—"} · {fmt(n.createdAt)}
                     {n.updatedAt && <span title={`Modificata il ${fmt(n.updatedAt)}`}> · modificata</span>}
                     {n.fromSurvey && (
-                      <span className="ml-1.5 rounded-full bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-700 dark:text-sky-300">Sopralluogo</span>
+                      <span className="ml-1.5 rounded-full bg-sky-500/10 px-1.5 py-0.5 text-[11px] font-medium text-sky-700 dark:text-sky-300">Sopralluogo</span>
                     )}
                   </span>
                   {mine && editing !== n.id && (

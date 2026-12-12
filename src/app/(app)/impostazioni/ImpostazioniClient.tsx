@@ -297,7 +297,7 @@ export function ImpostazioniClient({
               {label}
             </a>
           ))}
-          <div className="mt-4 px-3 text-[11px] text-muted-foreground/60">
+          <div className="mt-4 px-3 text-[12px] text-muted-foreground/60">
             Dieffe Preventivi · v{APP_VERSION}
           </div>
           <ThoaddFirma className="mt-1 px-3" />
@@ -501,7 +501,7 @@ export function ImpostazioniClient({
                       )}
                       {logoPath ? "Cambia logo" : "Carica logo"}
                     </Button>
-                    <p className="text-[11px] text-muted-foreground max-w-40">
+                    <p className="text-[12px] text-muted-foreground max-w-40">
                       PNG, JPG, WEBP, SVG — max 2MB
                     </p>
                   </div>
@@ -752,7 +752,7 @@ function FontLicenseLink({ className }: { className?: string }) {
       href="/licenze/font-ofl.txt"
       target="_blank"
       rel="noopener"
-      className={`block text-[11px] text-muted-foreground/60 hover:text-muted-foreground ${className ?? ""}`}
+      className={`block text-[12px] text-muted-foreground/60 hover:text-muted-foreground ${className ?? ""}`}
     >
       Font Dieffe Sans e Dieffe Serif · licenza OFL
     </a>

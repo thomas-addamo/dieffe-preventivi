@@ -65,7 +65,7 @@ export function ProfiloClient({ user }: ProfiloClientProps) {
         <div className="min-w-0">
           <p className="truncate text-lg font-semibold leading-tight">{user.name}</p>
           <p className="truncate text-sm text-muted-foreground">{user.email}</p>
-          <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+          <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[12px] font-medium text-primary">
             <ShieldCheck className="h-3 w-3" />
             {ROLE_LABELS[user.role] ?? user.role}
           </span>

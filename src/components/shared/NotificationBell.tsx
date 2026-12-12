@@ -100,7 +100,7 @@ export function NotificationBell() {
         >
           <Bell className="h-4 w-4" />
           {unreadCount > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-background">
+            <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[11px] font-bold flex items-center justify-center ring-2 ring-background">
               {unreadCount > 99 ? "99+" : unreadCount}
             </span>
           )}
@@ -116,7 +116,7 @@ export function NotificationBell() {
           <div className="flex items-center gap-2">
             <span className="text-sm font-semibold">Notifiche</span>
             {unreadCount > 0 && (
-              <span className="text-[11px] font-semibold text-primary bg-primary/10 rounded-full px-2 py-0.5">
+              <span className="text-[12px] font-semibold text-primary bg-primary/10 rounded-full px-2 py-0.5">
                 {unreadCount} nuove
               </span>
             )}
@@ -185,7 +185,7 @@ export function NotificationBell() {
                             {n.body}
                           </span>
                         )}
-                        <span className="block text-[11px] text-muted-foreground/70 mt-1">
+                        <span className="block text-[12px] text-muted-foreground/70 mt-1">
                           {formatDistanceToNow(new Date(n.createdAt), {
                             addSuffix: true,
                             locale: it,

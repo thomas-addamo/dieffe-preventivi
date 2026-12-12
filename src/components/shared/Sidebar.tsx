@@ -350,7 +350,7 @@ export function Sidebar({ userRole, onClose, trashCount = 0 }: SidebarProps) {
     <div className="relative flex h-8 items-end pb-1.5">
       <span
         className={cn(
-          "flex items-center gap-1 whitespace-nowrap pl-[var(--sb-ipad)] text-[11px] font-medium uppercase tracking-wider text-muted-foreground/80",
+          "flex items-center gap-1 whitespace-nowrap pl-[var(--sb-ipad)] text-[12px] font-medium uppercase tracking-wider text-muted-foreground/80",
           "desktop:normal-case desktop:tracking-normal desktop:font-semibold desktop:text-muted-foreground/70",
           reveal
         )}
@@ -464,7 +464,7 @@ export function Sidebar({ userRole, onClose, trashCount = 0 }: SidebarProps) {
               <Image src="/icona_dieffe.svg" alt="" width={28} height={28} className="h-7 w-7 shrink-0 drop-shadow-sm" />
               <div className={cn("min-w-0 whitespace-nowrap leading-tight", reveal)}>
                 <span className="block truncate text-[13px] font-semibold tracking-tight">Dieffe Preventivi</span>
-                <span className="block truncate text-[11px] text-muted-foreground">Dieffe Ristrutturazioni</span>
+                <span className="block truncate text-[12px] text-muted-foreground">Dieffe Ristrutturazioni</span>
               </div>
             </div>
 
@@ -584,7 +584,7 @@ export function Sidebar({ userRole, onClose, trashCount = 0 }: SidebarProps) {
                     <>
                       <button
                         onClick={() => setShowPendingSites((v) => !v)}
-                        className="mt-2 flex w-full items-center gap-1 px-2.5 py-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/80 desktop:normal-case desktop:tracking-normal"
+                        className="mt-2 flex w-full items-center gap-1 px-2.5 py-1.5 text-[12px] font-medium uppercase tracking-wider text-muted-foreground/80 desktop:normal-case desktop:tracking-normal"
                       >
                         In attesa ({visibleSites.filter((s) => s.status === "pending").length})
                         <ChevronDown className={cn("h-3 w-3 transition-transform", showPendingSites && "rotate-180")} />
@@ -668,7 +668,7 @@ export function Sidebar({ userRole, onClose, trashCount = 0 }: SidebarProps) {
                             {child ? `Extra ${it.code.split("-").pop()}` : it.title}
                           </span>
                         </div>
-                        <div className="mt-0.5 truncate pl-5 text-[11px] text-muted-foreground">
+                        <div className="mt-0.5 truncate pl-5 text-[12px] text-muted-foreground">
                           {child ? it.code : `${it.clientName ?? "Nessun cliente"} · ${it.code}`}
                         </div>
                       </button>
@@ -683,7 +683,7 @@ export function Sidebar({ userRole, onClose, trashCount = 0 }: SidebarProps) {
                             onClick={() => toggleGroup(q.id)}
                             aria-expanded={groupOpen}
                             aria-label={`${groupOpen ? "Nascondi" : "Mostra"} lavori extra`}
-                            className="absolute right-1 top-1.5 flex h-6 items-center gap-0.5 rounded-full bg-amber-100 px-1.5 text-[10px] font-semibold text-amber-800 transition-colors hover:bg-amber-200 dark:bg-amber-950 dark:text-amber-300"
+                            className="absolute right-1 top-1.5 flex h-6 items-center gap-0.5 rounded-full bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800 transition-colors hover:bg-amber-200 dark:bg-amber-950 dark:text-amber-300"
                           >
                             +{q.extras.length}
                             <ChevronDown className={cn("h-3 w-3 transition-transform", groupOpen && "rotate-180")} />
@@ -765,7 +765,7 @@ function SiteRowLink({ s, active, onOpen }: { s: SiteLite; active: boolean; onOp
         <span className={cn("flex-1 truncate text-sm font-medium", active && "text-primary", pending && "text-muted-foreground")}>
           {title}
         </span>
-        {!pending && <span className="text-[11px] tabular-nums text-muted-foreground">{Math.round(s.metrics.progress)}%</span>}
+        {!pending && <span className="text-[12px] tabular-nums text-muted-foreground">{Math.round(s.metrics.progress)}%</span>}
       </div>
       {!pending ? (
         <div className="mt-1 flex items-center gap-2 pl-3.5">
@@ -775,7 +775,7 @@ function SiteRowLink({ s, active, onOpen }: { s: SiteLite; active: boolean; onOp
           {s.metrics.toInvoice > 0 && <span className="h-1.5 w-1.5 rounded-full bg-amber-500" title="SAL da fatturare" />}
         </div>
       ) : (
-        <div className="mt-0.5 truncate pl-3.5 text-[11px] text-muted-foreground">{s.clientName ?? "Nessun cliente"} · in attesa</div>
+        <div className="mt-0.5 truncate pl-3.5 text-[12px] text-muted-foreground">{s.clientName ?? "Nessun cliente"} · in attesa</div>
       )}
     </Link>
   );

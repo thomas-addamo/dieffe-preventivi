@@ -42,7 +42,7 @@ export function GlobalSearchField() {
       >
         <Search className="h-4 w-4 shrink-0" />
         <span className="min-w-0 flex-1 truncate">Cerca preventivi, clienti, cantieri…</span>
-        <kbd className="hidden shrink-0 rounded-md border bg-background px-1.5 py-0.5 font-sans text-[11px] font-semibold text-foreground/80 sm:inline">
+        <kbd className="hidden shrink-0 rounded-md border bg-background px-1.5 py-0.5 font-sans text-[12px] font-semibold text-foreground/80 sm:inline">
           {isMac ? "⌘K" : "Ctrl K"}
         </kbd>
       </button>
@@ -184,7 +184,7 @@ function GlobalSearchDialog() {
           {entries.map((e, i) => (
             <div key={e.key}>
               {(i === 0 || entries[i - 1].group !== e.group) && (
-                <p className="px-4 pb-1 pt-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{e.group}</p>
+                <p className="px-4 pb-1 pt-2.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">{e.group}</p>
               )}
               <button
                 type="button"

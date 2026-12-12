@@ -1076,12 +1076,12 @@ export function QuoteEditor({ initialQuote, clients, related, site: initialSite,
               <Lock className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" aria-label={lock.title ?? "Bloccato"} />
             )}
             {quote.kind === "extra" && (
-              <span className="shrink-0 rounded-full bg-amber-100 px-1.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+              <span className="shrink-0 rounded-full bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
                 Extra
               </span>
             )}
           </h1>
-          <p className="md:hidden truncate text-[11px] leading-tight text-muted-foreground">
+          <p className="md:hidden truncate text-[12px] leading-tight text-muted-foreground">
             {quote.title}
           </p>
         </div>
@@ -1206,7 +1206,7 @@ export function QuoteEditor({ initialQuote, clients, related, site: initialSite,
             <ClipboardList className="w-3.5 h-3.5" />
             <span className={label}>Sopralluogo</span>
             {surveyN > 0 && (
-              <span className="min-w-[1.1rem] rounded-full bg-primary px-1 text-[10px] font-semibold leading-4 text-primary-foreground tabular-nums">{surveyN}</span>
+              <span className="min-w-[1.1rem] rounded-full bg-primary px-1 text-[11px] font-semibold leading-4 text-primary-foreground tabular-nums">{surveyN}</span>
             )}
           </Button>
 

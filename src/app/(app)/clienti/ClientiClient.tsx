@@ -103,7 +103,7 @@ function StatusBadge({ status }: { status: string }) {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[11px] font-medium",
+        "inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[12px] font-medium",
         QUOTE_STATUS_COLORS[status] ?? "bg-zinc-100 text-zinc-700"
       )}
     >
@@ -153,7 +153,7 @@ function QuoteList({
           <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium leading-tight">{q.title}</p>
-            <p className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
+            <p className="mt-0.5 truncate font-mono text-[12px] text-muted-foreground">
               {q.code} · {formatDate(q.createdAt)}
             </p>
           </div>
@@ -443,7 +443,7 @@ export function ClientiClient({
                     {c.quotes.length}
                   </span>
                   {value > 0 && (
-                    <span className="hidden text-[11px] tabular-nums text-muted-foreground sm:block">
+                    <span className="hidden text-[12px] tabular-nums text-muted-foreground sm:block">
                       {formatCurrency(value)}
                     </span>
                   )}

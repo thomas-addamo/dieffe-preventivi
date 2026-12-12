@@ -147,7 +147,7 @@ export function PhotosTab({
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={photoUrl(p.url, 400, true)} alt={p.caption ?? "Foto di cantiere"} loading="lazy" className="h-full w-full object-cover transition-transform group-hover:scale-[1.03]" />
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-2 pb-1.5 pt-6 text-left text-[11px] text-white">
+              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-2 pb-1.5 pt-6 text-left text-[12px] text-white">
                 <span className="line-clamp-1 font-medium">{p.caption || (p.phaseId ? phaseTitle.get(p.phaseId) : "")}</span>
                 <span className="opacity-80">{new Date(p.createdAt).toLocaleDateString("it-IT", { day: "numeric", month: "short" })}</span>
               </span>

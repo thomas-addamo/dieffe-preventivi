@@ -140,7 +140,7 @@ export function FeatureTips({ user }: { user: string }) {
         )}
         style={side === "right" ? undefined : { left: pos.arrow }}
       />
-      <p className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider opacity-80">
+      <p className="mb-1 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider opacity-80">
         <Sparkles className="h-3.5 w-3.5" /> Novità
       </p>
       <p>{pos.tip.text}</p>

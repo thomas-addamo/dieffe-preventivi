@@ -114,7 +114,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
     <label className="block space-y-1">
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
       {children}
-      {hint && <span className="block text-[11px] text-primary">{hint}</span>}
+      {hint && <span className="block text-[12px] text-primary">{hint}</span>}
     </label>
   );
 }

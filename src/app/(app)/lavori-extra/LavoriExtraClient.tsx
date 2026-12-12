@@ -38,7 +38,7 @@ function StatusBadge({ status }: { status: string }) {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[11px] font-medium",
+        "inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[12px] font-medium",
         QUOTE_STATUS_COLORS[status] ?? "bg-muted text-muted-foreground"
       )}
     >
@@ -140,14 +140,14 @@ export function LavoriExtraClient({ quotes }: { quotes: ExtraQuote[] }) {
                   <FileText className="h-[18px] w-[18px]" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-mono text-[11px] font-semibold text-primary">{main.code}</span>
+                  <span className="block font-mono text-[12px] font-semibold text-primary">{main.code}</span>
                   <span className="block truncate text-[15px] font-semibold leading-snug">{main.title}</span>
                   <span className="block truncate text-xs text-muted-foreground">
                     {main.clientName ?? "Nessun cliente"}
                   </span>
                 </span>
                 <span className="shrink-0 text-right">
-                  <span className="block text-[11px] text-muted-foreground">Preventivo</span>
+                  <span className="block text-[12px] text-muted-foreground">Preventivo</span>
                   <span className="block text-sm font-semibold tabular-nums">{formatCurrency(main.total)}</span>
                 </span>
               </Link>
@@ -163,13 +163,13 @@ export function LavoriExtraClient({ quotes }: { quotes: ExtraQuote[] }) {
                     <FilePlus2 className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2">
-                        <span className="font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+                        <span className="font-mono text-[12px] font-semibold text-amber-700 dark:text-amber-400">
                           {x.code}
                         </span>
                         <StatusBadge status={x.status} />
                       </span>
                       <span className="block truncate text-sm font-medium">{x.title}</span>
-                      <span className="block text-[11px] text-muted-foreground">{formatDate(x.createdAt)}</span>
+                      <span className="block text-[12px] text-muted-foreground">{formatDate(x.createdAt)}</span>
                     </span>
                     <span className="shrink-0 text-sm font-semibold tabular-nums">{formatCurrency(x.total)}</span>
                     <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/50" />
@@ -239,7 +239,7 @@ export function LavoriExtraClient({ quotes }: { quotes: ExtraQuote[] }) {
                   className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-accent disabled:opacity-50"
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="block font-mono text-[11px] text-primary">{m.code}</span>
+                    <span className="block font-mono text-[12px] text-primary">{m.code}</span>
                     <span className="block truncate text-sm font-medium">{m.title}</span>
                     <span className="block truncate text-xs text-muted-foreground">
                       {m.clientName ?? "Nessun cliente"}

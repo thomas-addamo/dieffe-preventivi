@@ -144,7 +144,7 @@ function RecentQuotes({ quotes }: { quotes: QuoteRow[] }) {
               <span className="font-mono text-xs text-muted-foreground truncate">{q.code}</span>
               <span
                 className={cn(
-                  "inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                  "inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[11px] font-semibold",
                   QUOTE_STATUS_COLORS[q.status]
                 )}
               >
@@ -530,7 +530,7 @@ function QuoteCard({
   const linkActive =
     !!q.publicToken && !!q.publicTokenExpiresAt && new Date() < new Date(q.publicTokenExpiresAt);
   const status = (
-    <Badge variant="secondary" className={cn("shrink-0 text-[11px]", QUOTE_STATUS_COLORS[q.status])}>
+    <Badge variant="secondary" className={cn("shrink-0 text-[12px]", QUOTE_STATUS_COLORS[q.status])}>
       {QUOTE_STATUS_LABELS[q.status] ?? q.status}
     </Badge>
   );
@@ -558,16 +558,16 @@ function QuoteCard({
       {/* Codice + titolo (+ dettagli su telefono) */}
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <span className="font-mono text-[11px] font-semibold text-primary">{q.code}</span>
+          <span className="font-mono text-[12px] font-semibold text-primary">{q.code}</span>
           {isExtra && (
-            <span className="rounded-full bg-amber-100 px-1.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+            <span className="rounded-full bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
               Extra
             </span>
           )}
           {linkActive && (
             <LinkIcon className="h-3 w-3 text-blue-500" aria-label="Link pubblico attivo" />
           )}
-          <span className="hidden truncate text-[11px] text-muted-foreground lg:inline">· {q.authorName}</span>
+          <span className="hidden truncate text-[12px] text-muted-foreground lg:inline">· {q.authorName}</span>
         </div>
         <p className="mt-0.5 line-clamp-2 text-[15px] font-semibold leading-snug lg:line-clamp-1">{q.title}</p>
         <div className="mt-1.5 flex items-center gap-2 lg:hidden">
@@ -581,18 +581,18 @@ function QuoteCard({
 
       {/* Colonne allineate da desktop */}
       <div className="hidden w-48 min-w-0 shrink-0 lg:block">
-        <p className="text-[11px] text-muted-foreground">Cliente</p>
+        <p className="text-[12px] text-muted-foreground">Cliente</p>
         <p className="truncate text-sm">{q.clientName ?? "—"}</p>
       </div>
       <div className="hidden w-[92px] shrink-0 lg:block">
-        <p className="text-[11px] text-muted-foreground">Data</p>
+        <p className="text-[12px] text-muted-foreground">Data</p>
         <p className="text-sm tabular-nums">{formatDate(q.createdAt)}</p>
       </div>
       <div className="hidden w-24 shrink-0 lg:block">{status}</div>
       <div className="hidden w-28 shrink-0 text-right sm:block">
-        <p className="text-[11px] text-muted-foreground">Imponibile</p>
+        <p className="text-[12px] text-muted-foreground">Imponibile</p>
         <p className="text-sm font-semibold tabular-nums">{formatCurrency(q.total)}</p>
-        <p className="text-[11px] tabular-nums text-muted-foreground lg:hidden">{formatDate(q.createdAt)}</p>
+        <p className="text-[12px] tabular-nums text-muted-foreground lg:hidden">{formatDate(q.createdAt)}</p>
       </div>
 
       {onDuplicate && (

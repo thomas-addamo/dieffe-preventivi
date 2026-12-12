@@ -11,7 +11,7 @@ import { HEALTH_COLORS, HEALTH_LABELS, type SiteHealth } from "@/lib/sites/metri
 export function HealthBadge({ health, className }: { health: SiteHealth; className?: string }) {
   return (
     <span
-      className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium", className)}
+      className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[12px] font-medium", className)}
       style={{ background: `${HEALTH_COLORS[health]}1f`, color: HEALTH_COLORS[health] }}
     >
       <span className="h-1.5 w-1.5 rounded-full" style={{ background: HEALTH_COLORS[health] }} />

@@ -126,7 +126,7 @@ export function WhatsNewBanner() {
         <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.2fr)] lg:gap-10 lg:p-8">
           {/* Annuncio */}
           <div className="wn-rise flex flex-col pr-8 lg:pr-0">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium">
+            <div className="flex flex-wrap items-center gap-2 text-[12px] font-medium">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 ring-1 ring-inset ring-white/15 backdrop-blur">
                 <span className="relative flex h-1.5 w-1.5">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-300 opacity-60 motion-reduce:hidden" />
@@ -183,7 +183,7 @@ export function WhatsNewBanner() {
                   </span>
                   <div className="min-w-0">
                     <p className="flex items-baseline gap-2 text-sm font-semibold">
-                      <span className="font-mono text-[10px] font-medium text-white/35">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="font-mono text-[11px] font-medium text-white/35">{String(i + 1).padStart(2, "0")}</span>
                       {title}
                     </p>
                     <p className="mt-0.5 text-[13px] leading-relaxed text-white/65">{description}</p>

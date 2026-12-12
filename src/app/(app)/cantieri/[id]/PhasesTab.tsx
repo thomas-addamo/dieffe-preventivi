@@ -134,8 +134,8 @@ export function PhasesTab({
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline gap-x-2">
                     <p className={cn("font-medium", done && "text-muted-foreground line-through decoration-foreground/30")}>{p.title}</p>
-                    {p.source === "manual" && <span className="text-[10px] text-muted-foreground">aggiunta a mano</span>}
-                    {late && <span className="text-[11px] font-medium text-red-600 dark:text-red-400">in ritardo</span>}
+                    {p.source === "manual" && <span className="text-[11px] text-muted-foreground">aggiunta a mano</span>}
+                    {late && <span className="text-[12px] font-medium text-red-600 dark:text-red-400">in ritardo</span>}
                   </div>
                   <p className="mt-0.5 text-xs text-muted-foreground">
                     {p.plannedStart ? `${formatShortDate(p.plannedStart)} → ${formatShortDate(p.plannedEnd)}` : "Date da fissare"}

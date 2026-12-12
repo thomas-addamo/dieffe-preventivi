@@ -278,28 +278,28 @@ export function CantiereClient({
               <p className="text-2xl font-bold tabular-nums">{Math.round(m.progress)}%</p>
             </div>
             <ProgressBar value={m.progress} expected={m.expectedProgress} health={m.health} className="mt-2" />
-            <p className="mt-1.5 text-[11px] text-muted-foreground">
+            <p className="mt-1.5 text-[12px] text-muted-foreground">
               {m.expectedProgress != null ? `Atteso oggi ${Math.round(m.expectedProgress)}%` : "Imposta l'inizio lavori per il confronto"}
             </p>
           </div>
           <div className="surface">
             <p className="text-xs text-muted-foreground">Imponibile lavori</p>
             <p className="mt-1 text-lg font-bold tabular-nums">{formatCurrency(m.contractNet)}</p>
-            <p className="text-[11px] text-muted-foreground">{formatCurrency(m.contractGross)} con IVA</p>
+            <p className="text-[12px] text-muted-foreground">{formatCurrency(m.contractGross)} con IVA</p>
           </div>
           <button className="surface text-left transition-colors hover:border-primary/40" onClick={() => selectTab("sal")}>
             <p className="text-xs text-muted-foreground">Da fatturare</p>
             <p className={cn("mt-1 text-lg font-bold tabular-nums", m.toInvoice > 0 && "text-amber-600 dark:text-amber-400")}>
               {formatCurrency(m.toInvoice)}
             </p>
-            <p className="text-[11px] text-muted-foreground">Fatturato {formatCurrency(m.invoiced)}</p>
+            <p className="text-[12px] text-muted-foreground">Fatturato {formatCurrency(m.invoiced)}</p>
           </button>
           <button className="surface text-left transition-colors hover:border-primary/40" onClick={() => selectTab("calendario")}>
             <p className="text-xs text-muted-foreground">Fine lavori</p>
             <p className={cn("mt-1 text-lg font-bold", m.delayDays > 0 && "text-red-600 dark:text-red-400")}>
               {s.plannedEndDate ? formatShortDate(m.delayDays > 0 ? m.forecastEnd : s.plannedEndDate) : "Da fissare"}
             </p>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-[12px] text-muted-foreground">
               {m.delayDays > 0 ? `+${formatDays(m.delayDays)} · costo ${formatCurrency(m.delayCost)}` : s.startDate ? `Inizio ${formatShortDate(s.startDate)}` : "Nessuna data di inizio"}
             </p>
           </button>

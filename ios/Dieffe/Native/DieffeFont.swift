@@ -9,7 +9,9 @@ enum DieffeFont {
     static let sans = "Dieffe Sans"
     static let serif = "Dieffe Serif"
 
-    /// Corpo predefinito di ogni stile di testo (dimensione «Grande» di Dynamic Type).
+    /// Corpo di ogni stile di testo alla dimensione «Grande» di Dynamic Type.
+    /// I testi piccoli sono 1 punto più grandi di quelli di sistema: Dieffe Sans
+    /// ha la x più bassa di SF e senza questo aiuto si legge male (2026-12-12).
     static func size(_ style: Font.TextStyle) -> CGFloat {
         switch style {
         case .largeTitle: 34
@@ -17,11 +19,11 @@ enum DieffeFont {
         case .title2: 22
         case .title3: 20
         case .headline, .body: 17
-        case .callout: 16
-        case .subheadline: 15
-        case .footnote: 13
-        case .caption: 12
-        case .caption2: 11
+        case .callout: 16.5
+        case .subheadline: 16
+        case .footnote: 14
+        case .caption: 13
+        case .caption2: 12
         @unknown default: 17
         }
     }

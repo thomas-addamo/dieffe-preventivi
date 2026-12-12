@@ -13,7 +13,7 @@
 |---|---|---|---|
 | D1 | Sopralluogo con IA vocale (iPhone) | 🚀 4.10–4.13 | prova su iPhone vero (vedi `RILASCI.md`) |
 | D3 | Sopralluogo: annotazioni, foto, logistica | 🚀 4.14.0 | foto e sopralluogo vero su iPhone |
-| DF-021 | Font Dieffe Sans / Serif ovunque | 🚀 4.15.0 | sito e Mac veri; correzione Home da pubblicare |
+| DF-021 | Font Dieffe Sans / Serif ovunque | 🚀 4.15.0 | da pubblicare: correzione Home e ritocco leggibilità (font più largo, testi piccoli ed editor più grandi) |
 | D5 | Firma thoadd. in Impostazioni | 🚀 4.14.1 | vista dopo l'accesso, iPhone 17 pro |
 
 ## 📝 Pronte (in ordine di lavoro)

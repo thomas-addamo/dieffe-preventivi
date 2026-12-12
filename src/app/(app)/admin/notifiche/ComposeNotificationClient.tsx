@@ -162,7 +162,7 @@ export function ComposeNotificationClient({
                   : "Es: Manutenzione programmata sabato"
               }
             />
-            <p className="text-[11px] text-muted-foreground text-right">
+            <p className="text-[12px] text-muted-foreground text-right">
               {title.length}/{TITLE_MAX}
             </p>
           </div>
@@ -178,7 +178,7 @@ export function ComposeNotificationClient({
               rows={3}
               placeholder="Descrivi la novità o la comunicazione (opzionale)…"
             />
-            <p className="text-[11px] text-muted-foreground text-right">
+            <p className="text-[12px] text-muted-foreground text-right">
               {body.length}/{BODY_MAX}
             </p>
           </div>
@@ -192,7 +192,7 @@ export function ComposeNotificationClient({
               onChange={(e) => setLink(e.target.value)}
               placeholder="/dashboard"
             />
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-[12px] text-muted-foreground">
               Percorso interno all&apos;app. Cliccando la notifica l&apos;utente
               verrà portato qui.
             </p>
@@ -243,7 +243,7 @@ export function ComposeNotificationClient({
             hasLink={!!link.trim()}
             onClose={() => {}}
           />
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-[12px] text-muted-foreground">
             Comparirà come toast in alto a destra e resterà nel centro notifiche
             (campanella) di ogni destinatario.
           </p>

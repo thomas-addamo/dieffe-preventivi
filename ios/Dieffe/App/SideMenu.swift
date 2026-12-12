@@ -73,7 +73,7 @@ private struct SideMenuButton: ViewModifier {
                         .overlay(alignment: .topTrailing) {
                             if model.sideMenuBadge > 0 {
                                 Text("\(min(model.sideMenuBadge, 99))")
-                                    .font(.system(size: 11, weight: .bold))
+                                    .font(.df(size: 12, weight: .bold))
                                     .monospacedDigit()
                                     .foregroundStyle(.white)
                                     .padding(.horizontal, 4)
@@ -353,7 +353,7 @@ private struct SideMenuPanel: View {
                 model.showProfile = true
             } label: {
                 Text(InitialsAvatar.initials(of: model.currentUser?.name ?? ""))
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.df(size: 18, weight: .semibold))
                     .frame(width: bottomBarHeight, height: bottomBarHeight)
             }
             .buttonStyle(.plain)

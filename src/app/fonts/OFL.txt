@@ -1,5 +1,5 @@
 Dieffe Sans è una versione rinominata di Host Grotesk; Dieffe Serif è una versione rinominata di Crimson Pro.
-Nessun glifo modificato. Entrambi sono distribuiti sotto la SIL Open Font License 1.1, riportata sotto con il copyright originale.
+Disegno dei glifi invariato (Dieffe Sans ha solo le lettere un po' più distanziate). Entrambi sono distribuiti sotto la SIL Open Font License 1.1, riportata sotto con il copyright originale.
 
 =================== Dieffe Sans (da Host Grotesk) ===================
 Copyright 2023 The Host Grotesk Project Authors (https://github.com/Element-Type/HostGrotesk)

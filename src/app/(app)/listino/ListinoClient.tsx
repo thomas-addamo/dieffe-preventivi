@@ -425,7 +425,7 @@ export function ListinoClient({ userRole }: { userRole: string }) {
                   aria-expanded={!isCollapsed}
                   className="mb-2 flex w-full items-center gap-2 px-1 text-left"
                 >
-                  <span className="rounded-md bg-primary/10 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-primary">
+                  <span className="rounded-md bg-primary/10 px-1.5 py-0.5 font-mono text-[12px] font-semibold text-primary">
                     {cat.prefix}
                   </span>
                   <span className="text-[15px] font-semibold">{cat.name}</span>
@@ -442,7 +442,7 @@ export function ListinoClient({ userRole }: { userRole: string }) {
                     {cat.subs.map((sub, si) => (
                       <div key={sub.name || "_"} className={cn(si > 0 && "border-t")}>
                         {(sub.name || cat.subs.length > 1) && (
-                          <div className="border-b bg-muted/40 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                          <div className="border-b bg-muted/40 px-4 py-1.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                             {sub.name || "Altre voci"}
                           </div>
                         )}
@@ -719,7 +719,7 @@ function ItemRow({
 }) {
   return (
     <div className={cn("flex items-center gap-3 px-4 py-2.5", !item.isActive && "opacity-55")}>
-      <span className="hidden w-[72px] shrink-0 font-mono text-[11px] text-muted-foreground sm:block">
+      <span className="hidden w-[72px] shrink-0 font-mono text-[12px] text-muted-foreground sm:block">
         {item.code ?? `${categoryPrefix(item.category)}.—`}
       </span>
       <button type="button" onClick={onEdit} className="min-w-0 flex-1 text-left">
@@ -727,7 +727,7 @@ function ItemRow({
           <span className="truncate text-sm font-medium">{item.description}</span>
           {item.pinned && <Pin className="h-3 w-3 shrink-0 fill-current text-primary" aria-label="Fissata" />}
           {!item.isActive && (
-            <span className="shrink-0 rounded-full bg-muted px-1.5 text-[10px] font-medium text-muted-foreground">
+            <span className="shrink-0 rounded-full bg-muted px-1.5 text-[11px] font-medium text-muted-foreground">
               Disattivata
             </span>
           )}
@@ -747,7 +747,7 @@ function ItemRow({
         <span className="block text-sm font-semibold tabular-nums">
           {formatCurrency(parseFloat(item.unitPrice))}
         </span>
-        <span className="block text-[11px] text-muted-foreground">/{item.unitOfMeasure}</span>
+        <span className="block text-[12px] text-muted-foreground">/{item.unitOfMeasure}</span>
       </span>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>

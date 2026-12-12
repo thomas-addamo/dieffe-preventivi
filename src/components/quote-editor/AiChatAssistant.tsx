@@ -116,7 +116,7 @@ export function AiChatAssistant() {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-[15px] md:text-sm font-semibold leading-tight">Assistente Edilizia</p>
-              <p className="text-[11px] md:text-[10px] opacity-80">AI specializzata in costruzioni</p>
+              <p className="text-[12px] md:text-[11px] opacity-80">AI specializzata in costruzioni</p>
             </div>
             <button
               type="button"
@@ -144,7 +144,7 @@ export function AiChatAssistant() {
                 </div>
 
                 <div className="pl-8 space-y-1.5">
-                  <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wide">Domande frequenti</p>
+                  <p className="text-[11px] text-muted-foreground font-medium uppercase tracking-wide">Domande frequenti</p>
                   {SUGGESTIONS.map((s) => (
                     <button
                       key={s}
@@ -189,14 +189,14 @@ export function AiChatAssistant() {
                         h2: ({ children }) => <h2 className="font-semibold text-xs mb-1 mt-2 first:mt-0 text-violet-700">{children}</h2>,
                         h3: ({ children }) => <h3 className="font-semibold mb-0.5 mt-1.5 first:mt-0">{children}</h3>,
                         code: ({ children }) => (
-                          <code className="bg-black/10 rounded-xs px-1 py-0.5 font-mono text-[10px]">{children}</code>
+                          <code className="bg-black/10 rounded-xs px-1 py-0.5 font-mono text-[11px]">{children}</code>
                         ),
                         blockquote: ({ children }) => (
                           <blockquote className="border-l-2 border-violet-300 pl-2 my-1 text-muted-foreground">{children}</blockquote>
                         ),
                         table: ({ children }) => (
                           <div className="overflow-x-auto my-2">
-                            <table className="w-full border-collapse text-[11px]">{children}</table>
+                            <table className="w-full border-collapse text-[12px]">{children}</table>
                           </div>
                         ),
                         thead: ({ children }) => <thead className="bg-violet-100">{children}</thead>,

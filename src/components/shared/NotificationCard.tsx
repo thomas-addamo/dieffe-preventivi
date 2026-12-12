@@ -80,7 +80,7 @@ export function NotificationCard({
         </span>
 
         <div className="min-w-0 flex-1 py-0.5 pr-6">
-          <div className="flex items-center gap-1.5 text-[11px] font-medium leading-4">
+          <div className="flex items-center gap-1.5 text-[12px] font-medium leading-4">
             <span className={cn("truncate", textColorOf(meta.iconClass))}>{meta.label}</span>
             <span aria-hidden className="text-muted-foreground/50">·</span>
             <span className="shrink-0 text-muted-foreground">{timeLabel}</span>

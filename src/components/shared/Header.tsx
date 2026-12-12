@@ -78,7 +78,7 @@ function Breadcrumb() {
               </Link>
             )}
             {p.status && (
-              <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold", QUOTE_STATUS_COLORS[p.status])}>
+              <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[12px] font-semibold", QUOTE_STATUS_COLORS[p.status])}>
                 {QUOTE_STATUS_LABELS[p.status] ?? p.status}
               </span>
             )}
@@ -146,7 +146,7 @@ export function Header({ userName, userEmail, title, onMenuClick }: HeaderProps)
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="sm" className="gap-2 h-9 px-2 md:px-3">
-              <div className="w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center shrink-0 text-[11px] font-bold">
+              <div className="w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center shrink-0 text-[12px] font-bold">
                 {initials(userName)}
               </div>
               <span className="hidden sm:block text-sm font-medium max-w-32 truncate">

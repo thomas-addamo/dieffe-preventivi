@@ -159,7 +159,7 @@ export function MilestonesTab({ data, canManage }: { data: SiteData; canManage: 
                     {x.label}
                     {x.percent != null && x.amount == null && <span className="ml-1.5 text-sm text-muted-foreground">{x.percent}%</span>}
                     {data.quotes.length > 1 && x.quoteId && x.quoteId !== data.quotes[0]?.id && (
-                      <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                      <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
                         {data.quotes.find((q) => q.id === x.quoteId)?.code.split("-").pop()}
                       </span>
                     )}
@@ -186,7 +186,7 @@ export function MilestonesTab({ data, canManage }: { data: SiteData; canManage: 
 
               <div className="text-right md:w-36">
                 <p className="font-semibold tabular-nums">{formatCurrency(x.value)}</p>
-                <p className="text-[11px] text-muted-foreground">{formatCurrency(x.value * (1 + vat / 100))} con IVA</p>
+                <p className="text-[12px] text-muted-foreground">{formatCurrency(x.value * (1 + vat / 100))} con IVA</p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 md:w-[300px] md:justify-end">

@@ -263,7 +263,7 @@ export function SurveyBoardPanel({
                         const mine = canWrite && !n.id.startsWith("tmp-") && (n.userId === userId || isAdmin);
                         return (
                           <li key={n.id} className="group rounded-xl border bg-card px-3 py-2.5">
-                            <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                            <div className="flex items-center justify-between gap-2 text-[12px] text-muted-foreground">
                               <span>
                                 {n.userName ?? "—"} · {fmt(n.createdAt)}
                                 {n.updatedAt && " · modificata"}

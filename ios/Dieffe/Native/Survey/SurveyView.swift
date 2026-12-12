@@ -915,13 +915,13 @@ private struct SectionLabel: View {
     var body: some View {
         HStack(spacing: 6) {
             Text(title.uppercased())
-                .font(.system(size: 12, weight: .semibold))
+                .font(.df(size: 13, weight: .semibold))
                 .kerning(0.8)
                 // Colore pieno: sul vetro il grigio "secondario" diventerebbe quasi trasparente.
                 .foregroundStyle(Color(uiColor: .secondaryLabel))
             if optional {
                 Text("Opzionale")
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.df(size: 11, weight: .semibold))
                     .padding(.horizontal, 7)
                     .padding(.vertical, 2)
                     .background(Color.orange.opacity(0.16), in: Capsule())

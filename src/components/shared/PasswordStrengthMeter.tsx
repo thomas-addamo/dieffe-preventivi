@@ -61,7 +61,7 @@ export function PasswordStrengthMeter({ password }: { password: string }) {
           <li
             key={r.text}
             className={cn(
-              "flex items-center gap-1 text-[11px]",
+              "flex items-center gap-1 text-[12px]",
               r.ok ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"
             )}
           >
@@ -76,7 +76,7 @@ export function PasswordStrengthMeter({ password }: { password: string }) {
       </ul>
 
       {errors.length === 0 && score < 3 && (
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-[12px] text-muted-foreground">
           Suggerimento: allunga la password o aggiungi maiuscole e simboli per renderla più sicura.
         </p>
       )}

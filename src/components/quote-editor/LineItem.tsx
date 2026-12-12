@@ -136,7 +136,7 @@ function SaveToListinoModal({ item, categories, onClose, onSaved }: SaveToListin
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               rows={2}
-              className="w-full rounded-lg border border-input bg-card px-3 py-2 text-base shadow-2xs resize-none focus:outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring md:text-sm"
+              className="w-full rounded-lg border border-input bg-card px-3 py-2 text-base shadow-2xs resize-none focus:outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring md:text-[15.5px]"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -272,7 +272,7 @@ function ListinoAutocomplete({
             e.preventDefault();
             onDisable();
           }}
-          className="flex items-center gap-1 font-normal text-[11px] hover:text-foreground"
+          className="flex items-center gap-1 font-normal text-[12px] hover:text-foreground"
           title="Non mostrare più il listino mentre scrivi (riattivabile da Impostazioni)"
         >
           <EyeOff className="w-3 h-3" /> Non mostrare più
@@ -313,7 +313,7 @@ function MobileField({
 }) {
   return (
     <div className="min-w-0 space-y-1">
-      <span className="block truncate text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+      <span className="block truncate text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
         {label}
       </span>
       {children}
@@ -699,7 +699,7 @@ export function LineItem({
         />
 
         <div className="text-right pt-1.5">
-          <span className="text-sm font-medium tabular-nums">
+          <span className="text-[15.5px] font-medium tabular-nums">
             {formatCurrency(item.total)}
           </span>
         </div>
@@ -713,7 +713,7 @@ export function LineItem({
               onClick={() => setShowImages(true)}
             >
               <ImageIcon className="w-3.5 h-3.5 text-muted-foreground" />
-              <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-primary text-white text-[8px] flex items-center justify-center font-bold">
+              <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-primary text-white text-[9px] flex items-center justify-center font-bold">
                 {item.images.length}
               </span>
             </Button>
@@ -777,7 +777,7 @@ export function LineItem({
               onValueChange={(v) => onUpdate({ unitOfMeasure: v })}
               disabled={isViewer}
             >
-              <SelectTrigger className="h-11 px-2 text-sm border-muted">
+              <SelectTrigger className="h-11 px-2 text-[15.5px] border-muted">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -794,7 +794,7 @@ export function LineItem({
               value={item.quantity}
               onChange={(e) => onUpdate({ quantity: Number(e.target.value) || 0 })}
               disabled={isViewer}
-              className="h-11 px-2 text-sm text-right tabular-nums border-muted"
+              className="h-11 px-2 text-[15.5px] text-right tabular-nums border-muted"
               placeholder="0"
               step="0.01"
             />
@@ -806,7 +806,7 @@ export function LineItem({
               value={item.unitPrice}
               onChange={(e) => onUpdate({ unitPrice: Number(e.target.value) || 0 })}
               disabled={isViewer}
-              className="h-11 px-2 text-sm text-right tabular-nums border-muted"
+              className="h-11 px-2 text-[15.5px] text-right tabular-nums border-muted"
               placeholder="0"
               step="0.01"
             />
@@ -818,7 +818,7 @@ export function LineItem({
               value={item.discount}
               onChange={(e) => onUpdate({ discount: Number(e.target.value) || 0 })}
               disabled={isViewer}
-              className="h-11 px-2 text-sm text-right tabular-nums border-muted"
+              className="h-11 px-2 text-[15.5px] text-right tabular-nums border-muted"
               placeholder="0"
               step="0.5"
               min="0"
@@ -830,7 +830,7 @@ export function LineItem({
         {/* Riga 3: totale voce + azioni */}
         <div className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-1.5">
           <div className="min-w-0">
-            <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
               Totale voce
             </p>
             <span className="text-base font-semibold tabular-nums">
@@ -847,7 +847,7 @@ export function LineItem({
               >
                 <ImageIcon className="w-4 h-4 text-muted-foreground" />
                 {item.images.length > 0 && (
-                  <span className="absolute top-1 right-1 w-3.5 h-3.5 rounded-full bg-primary text-white text-[8px] flex items-center justify-center font-bold">
+                  <span className="absolute top-1 right-1 w-3.5 h-3.5 rounded-full bg-primary text-white text-[9px] flex items-center justify-center font-bold">
                     {item.images.length}
                   </span>
                 )}
@@ -899,7 +899,7 @@ export function LineItem({
               )}
             </span>
             <span
-              className={`px-1.5 py-0.5 rounded-sm text-[10px] font-medium ${
+              className={`px-1.5 py-0.5 rounded-sm text-[11px] font-medium ${
                 aiSuggestion!.priceSource === "listino"
                   ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300"
                   : aiSuggestion!.priceSource === "storico"
@@ -955,7 +955,7 @@ export function LineItem({
             <div className="mt-2 pt-2 border-t border-violet-200/70 dark:border-violet-800/70 space-y-1.5 text-violet-700 dark:text-violet-300">
               <p className="leading-snug">{aiSuggestion!.reasoning}</p>
               {aiSuggestion!.priceRange && (
-                <p className="text-[11px] text-violet-500">
+                <p className="text-[12px] text-violet-500">
                   Intervallo prezzi: €{aiSuggestion!.priceRange.min.toFixed(2)} – €{aiSuggestion!.priceRange.max.toFixed(2)} · affidabilità{" "}
                   <strong>
                     {aiSuggestion!.confidence === "high" ? "alta" : aiSuggestion!.confidence === "medium" ? "media" : "bassa"}
@@ -963,11 +963,11 @@ export function LineItem({
                 </p>
               )}
               <div className="flex items-center gap-2 pt-0.5">
-                <span className="text-[11px] text-violet-500">Descrizione estesa disponibile:</span>
+                <span className="text-[12px] text-violet-500">Descrizione estesa disponibile:</span>
                 <button
                   type="button"
                   onClick={() => applySuggestion(true)}
-                  className="text-[11px] underline text-violet-600 dark:text-violet-300 hover:text-violet-800"
+                  className="text-[12px] underline text-violet-600 dark:text-violet-300 hover:text-violet-800"
                   title={aiSuggestion!.improvedDescription}
                 >
                   applica versione completa

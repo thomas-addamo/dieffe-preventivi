@@ -2,7 +2,9 @@
 
 Partenza: i woff2 latini di Host Grotesk e Crimson Pro (Google Fonts, SIL OFL 1.1),
 gli stessi del mockup approvato in DF-020 (pm/schede/allegati/DF-020/mockup.html).
-Nessun glifo modificato: cambia solo il nome. Copyright e licenza restano gli originali.
+Glifi disegnati come l'originale; Dieffe Sans ha le lettere un po' più distanziate
+(TRACK unità su 1000, metà per lato), per leggersi meglio nei testi piccoli.
+Copyright e licenza restano gli originali.
 
 Uso (serve: pip install fonttools brotli):
   python scripts/fonts/build-dieffe-fonts.py <cartella con HostGrotesk.woff2 e CrimsonPro.woff2>
@@ -25,7 +27,7 @@ for fn, old, new, newps in jobs:
         s2 = s.replace(old, new).replace(oldps, newps)
         if s2 != s:
             rec.string = s2
-    f["name"].setName(f"{new} è una versione rinominata di {old} (SIL OFL 1.1), fatta per Dieffe Preventivi. Nessun glifo modificato.".replace("è","e"), 10, 3, 1, 0x409)
+    f["name"].setName(f"{new} è una versione rinominata di {old} (SIL OFL 1.1), fatta per Dieffe Preventivi. Disegno dei glifi invariato; Dieffe Sans ha la spaziatura allargata.".replace("è","e"), 10, 3, 1, 0x409)
     # Copyright: originale + nota della versione modificata
     cp = f["name"].getDebugName(0)
     f["name"].setName(cp + f". Modified version: {new} (renamed), 2026 Dieffe Ristrutturazioni.", 0, 3, 1, 0x409)
@@ -36,6 +38,31 @@ for fn, old, new, newps in jobs:
     assert old not in str(names) and oldps not in str(names), names
     print(new, names)
     f.flavor = "woff2"; f.save(f"{out_web}/{newps}.woff2")
+
+# ── 1b. Dieffe Sans: lettere un po' più distanziate (DF-021, 2026-12-12) ──
+TRACK = 18
+def allarga(f, track=TRACK):
+    """Aggiunge `track` unità all'avanzamento di ogni glifo (non ai segni senza
+    larghezza) e sposta il disegno di metà, così lo spazio è uguale ai due lati."""
+    dx = track // 2
+    glyf, hm = f["glyf"], f["hmtx"].metrics
+    for g in f.getGlyphOrder():
+        adv, lsb = hm[g]
+        if adv == 0:
+            continue
+        gl = glyf[g]
+        if not gl.isComposite() and gl.numberOfContours > 0:
+            gl.coordinates.translate((dx, 0))
+            gl.recalcBounds(glyf)
+        hm[g] = (adv + track, lsb + dx)
+    for g in f.getGlyphOrder():  # i compositi seguono i componenti già spostati
+        gl = glyf[g]
+        if gl.isComposite():
+            gl.recalcBounds(glyf)
+            hm[g] = (hm[g][0], gl.xMin)
+f = TTFont(f"{out_web}/DieffeSans.woff2")
+allarga(f)
+f.flavor = "woff2"; f.save(f"{out_web}/DieffeSans.woff2")
 
 # ── 2. istanza predefinita 400 (web) e istanze statiche (iOS) ──
 from fontTools.varLib import instancer

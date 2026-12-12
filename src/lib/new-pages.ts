@@ -29,4 +29,4 @@ export function hasNewPage(hrefs: string[], now: Date = new Date()): boolean {
 
 /** Etichetta "Novità" condivisa (sidebar, Altro). */
 export const NEW_BADGE_CLASS =
-  "shrink-0 rounded-full bg-primary/10 px-1 py-px text-[10px] font-semibold leading-tight text-primary";
+  "shrink-0 rounded-full bg-primary/10 px-1 py-px text-[11px] font-semibold leading-tight text-primary";

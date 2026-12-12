@@ -185,13 +185,13 @@ export function SectionBlock({
         />
 
         {isOptional && (
-          <span className="shrink-0 inline-flex items-center rounded-sm px-1.5 py-0.5 text-[10px] sm:text-xs font-medium bg-violet-100 text-violet-600">
+          <span className="shrink-0 inline-flex items-center rounded-sm px-1.5 py-0.5 text-[11px] sm:text-xs font-medium bg-violet-100 text-violet-600">
             OPZ.
           </span>
         )}
 
         {isLumpSum && (
-          <span className="shrink-0 inline-flex items-center rounded-sm px-1.5 py-0.5 text-[10px] sm:text-xs font-medium bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400">
+          <span className="shrink-0 inline-flex items-center rounded-sm px-1.5 py-0.5 text-[11px] sm:text-xs font-medium bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400">
             A CORPO
           </span>
         )}

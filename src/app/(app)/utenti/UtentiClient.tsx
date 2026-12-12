@@ -482,7 +482,7 @@ export function UtentiClient({
                 <p className="text-xs text-destructive">{createForm.formState.errors.password.message}</p>
               )}
               <PasswordStrengthMeter password={createPassword} />
-              <p className="text-[11px] text-muted-foreground flex items-start gap-1">
+              <p className="text-[12px] text-muted-foreground flex items-start gap-1">
                 <Info className="w-3 h-3 mt-0.5 shrink-0" />
                 L&apos;utente dovrà cambiarla al primo accesso.
               </p>
@@ -643,7 +643,7 @@ export function UtentiClient({
               )}
               <PasswordStrengthMeter password={editPassword} />
               {editPassword && (
-                <p className="text-[11px] text-muted-foreground flex items-start gap-1">
+                <p className="text-[12px] text-muted-foreground flex items-start gap-1">
                   <Info className="w-3 h-3 mt-0.5 shrink-0" />
                   L&apos;utente verrà disconnesso e dovrà cambiarla al prossimo accesso.
                 </p>

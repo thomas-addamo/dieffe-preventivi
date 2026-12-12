@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 
 /** Tipografia condivisa tra editor e vista statica: niente salti al focus. */
 const CONTENT_CLASS =
-  "text-sm leading-5 whitespace-pre-wrap break-words " +
+  "text-[15.5px] leading-[1.45] whitespace-pre-wrap break-words " +
   "[&_strong]:font-semibold [&_ul]:list-disc [&_ol]:list-decimal " +
   "[&_ul]:pl-[1.25em] [&_ol]:pl-[1.25em] [&_li]:pl-[0.15em] [&_li>p]:m-0";
 

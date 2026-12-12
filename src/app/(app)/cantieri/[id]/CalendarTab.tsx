@@ -108,7 +108,7 @@ export function CalendarTab({ data, canManage, onEditSettings }: { data: SiteDat
                 >
                   <span
                     className={cn(
-                      "flex h-5 w-5 items-center justify-center self-start rounded-full text-[11px] tabular-nums",
+                      "flex h-5 w-5 items-center justify-center self-start rounded-full text-[12px] tabular-nums",
                       day === today && "bg-primary font-semibold text-primary-foreground"
                     )}
                   >
@@ -120,7 +120,7 @@ export function CalendarTab({ data, canManage, onEditSettings }: { data: SiteDat
                     <Marker color="#ef4444">Fine stimata</Marker>
                   )}
                   {phs.slice(0, 1).map((p) => (
-                    <span key={p.id} className={cn("truncate rounded px-1 text-[10px]", p.doneAt ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300" : "bg-foreground/[0.06] text-muted-foreground")}>
+                    <span key={p.id} className={cn("truncate rounded px-1 text-[11px]", p.doneAt ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300" : "bg-foreground/[0.06] text-muted-foreground")}>
                       {p.title}
                     </span>
                   ))}
@@ -133,7 +133,7 @@ export function CalendarTab({ data, canManage, onEditSettings }: { data: SiteDat
                           ev.stopPropagation();
                           if (canManage) setDraft({ id: e.id, date: e.date, endDate: e.endDate ?? "", type: e.type as EventType, title: e.title, notes: e.notes ?? "" });
                         }}
-                        className="truncate rounded px-1 text-[10px] font-medium text-white"
+                        className="truncate rounded px-1 text-[11px] font-medium text-white"
                         style={{ background: meta.color }}
                         title={`${meta.label}: ${e.title}`}
                       >
@@ -141,12 +141,12 @@ export function CalendarTab({ data, canManage, onEditSettings }: { data: SiteDat
                       </span>
                     );
                   })}
-                  {evs.length > 2 && <span className="text-[10px] text-muted-foreground">+{evs.length - 2}</span>}
+                  {evs.length > 2 && <span className="text-[11px] text-muted-foreground">+{evs.length - 2}</span>}
                 </button>
               );
             })}
           </div>
-          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-muted-foreground">
             {Object.entries(EVENT_TYPES).map(([k, v]) => (
               <span key={k} className="inline-flex items-center gap-1">
                 <span className="h-2 w-2 rounded-sm" style={{ background: v.color }} /> {v.label}
@@ -236,7 +236,7 @@ export function CalendarTab({ data, canManage, onEditSettings }: { data: SiteDat
                       type="button"
                       onClick={() => setDraft({ ...draft, type: k })}
                       className={cn(
-                        "flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-[11px] transition-colors",
+                        "flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-[12px] transition-colors",
                         draft.type === k ? "border-transparent text-white" : "text-muted-foreground hover:bg-accent"
                       )}
                       style={draft.type === k ? { background: meta.color } : undefined}
@@ -301,7 +301,7 @@ export function CalendarTab({ data, canManage, onEditSettings }: { data: SiteDat
 
 function Marker({ color, children }: { color: string; children: React.ReactNode }) {
   return (
-    <span className="truncate rounded px-1 text-[10px] font-semibold" style={{ color, background: `${color}1a` }}>
+    <span className="truncate rounded px-1 text-[11px] font-semibold" style={{ color, background: `${color}1a` }}>
       {children}
     </span>
   );

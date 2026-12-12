@@ -96,6 +96,7 @@ Lavora la scheda DF-021 «Il font di Dieffe: Dieffe Sans e Dieffe Serif su sito,
 | 2026-12-12 | Pubblicata 4.15.0 (9ddfafe); iPhone di Thomas build 191. Dopo: Home senza saluto e più spazio sopra i titoli (955da4a, da pubblicare) |
 | 2026-12-12 | Thomas: descrizioni dei gruppi troppo grandi. Intestazioni e descrizioni delle sezioni riportate alle misure di sistema (headline / footnote) in Dieffe Sans |
 | 2026-12-12 | Fatta nella sessione del PM (branch `claude/project-changes-documentation-e7b724`); 🧪 Da pubblicare |
+| 2026-12-12 | Thomas: scritte troppo piccole e appiccicate in alcuni punti, soprattutto nell'editor; Dieffe Sans va tenuto ma allargato. Fatto: lettere più distanziate nel file del font e testi piccoli più grandi su sito, Mac e iPhone (vedi «Ritocco leggibilità» nell'esito); 🧪 da pubblicare |
 
 ## 13. Esito
 **Fatto il 2026-12-12** (non ancora pubblicato).
@@ -117,3 +118,17 @@ Lavora la scheda DF-021 «Il font di Dieffe: Dieffe Sans e Dieffe Serif su sito,
 - App Mac Electron vera.
 - Su iPhone: viste con l'account di Thomas nel simulatore Cantieri, Clienti, Preventivi (titoli in Serif, cifre in Sans) e Impostazioni (titolo piccolo invariato).
 - Confronto di un PDF prima/dopo: non serve, nessun file dei PDF è cambiato.
+
+### Ritocco leggibilità (2026-12-12, dopo la 4.15.0, da pubblicare)
+Thomas: «mi piace il Dieffe Sans di oggi, ma per alcune cose mi sembra troppo piccolo… allargarlo un po' e aumentare il carattere dove necessita. Per non parlare dell'editor».
+- **Font allargato:** Dieffe Sans ha 18 unità (su 1000) di spazio in più per lettera, metà per lato; disegno delle lettere invariato. Fatto in `scripts/fonts/build-dieffe-fonts.py` (`TRACK`), che rigenera sia il woff2 del sito sia i ttf dell'iPhone. Dieffe Serif non cambia. Nota aggiornata nella licenza.
+- **Sito e app Mac** (`globals.css`): `text-xs` da 12 a 13 px, `text-sm` da 14 a 14,5 px (vale per menu laterale, tabelle, moduli, editor); le misure fisse da 10 e 11 px salgono di 1 px in 36 file (esclusi PDF ed export).
+- **Editor del preventivo:** descrizione delle voci, unità di misura, quantità, prezzo, sconto e totale della riga a 15,5 px (prima 14 px); pallini numerici da 8 a 9 px.
+- **iPhone** (`DieffeFont.size`): testi piccoli 1 punto più grandi di quelli di sistema (callout 16,5, subheadline 16, footnote 14, caption 13, caption2 12); restano legati a Dynamic Type. Le misure fisse rimaste (numero sul tasto del menu, iniziali, mese in Home, etichette del sopralluogo) passate a Dieffe Sans, le più piccole +1. In Home «Ancora nessuno questo mese» va a capo invece di tagliarsi.
+
+**Prove**
+- Sito in locale su un ramo Neon di prova (`prova-df021-font`, utente e preventivo di prova creati solo lì): menu a 14,5 px, testi piccoli a 13 px, descrizione delle voci 15,5 px. 12 pagine aperte a 1440 px: nessuna esce dallo schermo. Impostazioni non si apre in locale solo perché manca il nome Cloudinary nella configurazione di prova (non dipende da queste modifiche).
+- iPhone nel simulatore: Home, menu laterale, sopralluogo di prova, Impostazioni. L'editor dei preventivi sull'iPhone non l'ho aperto per non toccare i preventivi veri (il simulatore è collegato alla produzione).
+- `tsc` pulito, eslint pulito, `pnpm test` 28/28.
+- Già com'era prima (non toccato): sotto i 1100 px circa di larghezza la riga di una voce nell'editor esce dal riquadro, perché le colonne hanno larghezze fisse.
+

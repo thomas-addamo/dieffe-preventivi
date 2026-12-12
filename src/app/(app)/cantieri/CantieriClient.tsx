@@ -109,7 +109,7 @@ function SiteRow({ s, selected, onSelect }: { s: SiteListItem; selected: boolean
         <div className="flex items-center gap-2">
           <p className="truncate font-medium">{siteTitle(s.name)}</p>
           {s.archivedAt ? (
-            <span className="shrink-0 rounded-full bg-violet-500/10 px-2 py-0.5 text-[11px] font-medium text-violet-700 dark:text-violet-300">
+            <span className="shrink-0 rounded-full bg-violet-500/10 px-2 py-0.5 text-[12px] font-medium text-violet-700 dark:text-violet-300">
               {s.archiveReason === "completed" ? `Concluso il ${formatShortDate(s.archivedAt)}` : "Preventivo ritirato"}
             </span>
           ) : (
@@ -126,7 +126,7 @@ function SiteRow({ s, selected, onSelect }: { s: SiteListItem; selected: boolean
             <span
               key={q.id}
               className={cn(
-                "rounded-md px-1.5 py-0.5 font-mono text-[10px]",
+                "rounded-md px-1.5 py-0.5 font-mono text-[11px]",
                 q.kind === "extra" ? "bg-amber-500/10 text-amber-700 dark:text-amber-300" : "bg-foreground/[0.06] text-muted-foreground"
               )}
             >
@@ -280,7 +280,7 @@ export function CantieriClient({ initial }: { initial: SitesOverview }) {
           <div className="mb-6 grid gap-4 lg:grid-cols-3">
             <div className="surface relative h-[360px] overflow-hidden !p-0 md:h-[460px] lg:col-span-2">
               <SitesMap sites={mapSites} selectedId={selected} onSelect={setSelected} className="h-full w-full" />
-              <div className="pointer-events-none absolute bottom-2 left-2 z-[400] flex flex-wrap gap-1.5 rounded-xl bg-card/90 px-2.5 py-1.5 text-[10px] text-muted-foreground shadow-sm backdrop-blur">
+              <div className="pointer-events-none absolute bottom-2 left-2 z-[400] flex flex-wrap gap-1.5 rounded-xl bg-card/90 px-2.5 py-1.5 text-[11px] text-muted-foreground shadow-sm backdrop-blur">
                 {(["on_track", "at_risk", "late", "not_started", "pending"] as const).map((h) => (
                   <HealthBadge key={h} health={h} className="!bg-transparent !px-0" />
                 ))}
@@ -334,7 +334,7 @@ export function CantieriClient({ initial }: { initial: SitesOverview }) {
                             {s.topTip!.title}
                           </p>
                           <p className="line-clamp-2 text-xs text-muted-foreground">{s.topTip!.body}</p>
-                          <p className="mt-0.5 truncate text-[11px] text-muted-foreground/80">{siteTitle(s.name)}</p>
+                          <p className="mt-0.5 truncate text-[12px] text-muted-foreground/80">{siteTitle(s.name)}</p>
                         </Link>
                       </li>
                     ))}

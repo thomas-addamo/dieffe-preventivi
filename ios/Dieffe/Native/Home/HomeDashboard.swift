@@ -82,8 +82,8 @@ struct MonthHeroCard: View {
                          : Format.count(insights.acceptedThisMonth, "preventivo accettato", "preventivi accettati"))
                         .font(.df(.footnote))
                         .foregroundStyle(.white.opacity(0.8))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .foregroundStyle(.white)
                 Spacer(minLength: 8)
@@ -98,7 +98,7 @@ struct MonthHeroCard: View {
                         AxisValueLabel {
                             if let date = value.as(Date.self) {
                                 Text(date.formatted(Self.monthShort).uppercased())
-                                    .font(.system(size: 9, weight: .semibold))
+                                    .font(.df(size: 10, weight: .semibold))
                                     .foregroundStyle(.white.opacity(0.7))
                             }
                         }

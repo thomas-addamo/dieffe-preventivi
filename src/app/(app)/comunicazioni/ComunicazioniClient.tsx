@@ -620,7 +620,7 @@ function StampPreview({ company }: { company: Company }) {
     <div className="flex justify-center rounded-lg bg-white px-3 py-4">
       <div className="rounded-md border-[1.5px] border-blue-900 p-[2px] opacity-90">
         <div className="rounded-[4px] border-[0.5px] border-blue-900 px-3 py-1.5 text-center text-blue-900">
-          <p className="text-[11px] font-bold uppercase tracking-wide">{company.name}</p>
+          <p className="text-[12px] font-bold uppercase tracking-wide">{company.name}</p>
           {company.address && <p className="text-[8px] leading-tight">{company.address}</p>}
           {company.vatNumber && <p className="text-[8px] font-bold leading-tight">P.IVA {company.vatNumber}</p>}
           {contacts && <p className="text-[8px] leading-tight">{contacts}</p>}
