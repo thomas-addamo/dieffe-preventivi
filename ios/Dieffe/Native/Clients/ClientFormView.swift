@@ -23,9 +23,9 @@ struct ClientFormView: View {
                         .focused($focus, equals: .name)
                         .submitLabel(.next)
                         .onSubmit { focus = .phone }
-                } header: {
+                } header: { SwiftUI.Group {
                     Text("Nome o ragione sociale")
-                }
+                }.font(.df(.headline)) }
 
                 Section("Contatti") {
                     TextField("Telefono", text: $draft.phone, prompt: Text("Telefono"))

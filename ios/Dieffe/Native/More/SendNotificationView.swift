@@ -63,11 +63,11 @@ struct SendNotificationView: View {
                 if let linkError {
                     Label(linkError, systemImage: "exclamationmark.circle").font(.df(.footnote)).foregroundStyle(.red)
                 }
-            } header: {
+            } header: { SwiftUI.Group {
                 Text("Contenuto")
-            } footer: {
+            }.font(.df(.headline)) } footer: { SwiftUI.Group {
                 Text("\(title.count)/120 · \(text.count)/500")
-            }
+            }.font(.df(.footnote)) }
             Section("Destinatari") {
                 Picker("A chi", selection: $target) {
                     Text("Tutto il team").tag("all")

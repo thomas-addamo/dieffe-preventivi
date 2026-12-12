@@ -89,11 +89,11 @@ struct ProfileView: View {
                 } label: {
                     Label("Cambia password", systemImage: "key")
                 }
-            } header: {
+            } header: { SwiftUI.Group {
                 Text("Sicurezza")
-            } footer: {
+            }.font(.df(.headline)) } footer: { SwiftUI.Group {
                 Text("\(AppLock.biometryName) all'apertura e quando torni all'app dopo più di un minuto.")
-            }
+            }.font(.df(.footnote)) }
 
             NotificationsSection()
 
@@ -172,7 +172,7 @@ struct ChangePasswordView: View {
                         .textContentType(.newPassword)
                     SecureField("Ripeti la nuova password", text: $repeatNew)
                         .textContentType(.newPassword)
-                } footer: {
+                } footer: { SwiftUI.Group {
                     VStack(alignment: .leading, spacing: 4) {
                         ForEach(rules, id: \.0) { rule in
                             Label(rule.0, systemImage: rule.1 ? "checkmark.circle.fill" : "circle")
@@ -180,7 +180,7 @@ struct ChangePasswordView: View {
                         }
                     }
                     .padding(.top, 4)
-                }
+                }.font(.df(.footnote)) }
                 if let error {
                     Section { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red) }
                 }
@@ -252,12 +252,12 @@ private struct NotificationsSection: View {
             if notifier.isEnabled, let last = notifier.lastCheck {
                 LabeledContent("Ultimo controllo", value: last.formatted(date: .omitted, time: .shortened))
             }
-        } header: {
+        } header: { SwiftUI.Group {
             Text("Notifiche")
-        } footer: {
+        }.font(.df(.headline)) } footer: { SwiftUI.Group {
             Text((notifier.isEnabled && !notifier.alertsAllowed
                   ? "iOS mostra solo il numero sull'icona: in Impostazioni › Notifiche › Dieffe attiva gli avvisi. "
                   : "") + "Con l'app aperta arrivano subito. In background è iOS a decidere quando controllare: a volte dopo pochi minuti, a volte dopo ore. Se chiudi l'app dal selettore app, iOS non la risveglia più e le notifiche arrivano solo quando la riapri.")
-        }
+        }.font(.df(.footnote)) }
     }
 }

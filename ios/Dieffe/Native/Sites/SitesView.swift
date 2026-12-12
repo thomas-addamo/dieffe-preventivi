@@ -126,9 +126,9 @@ struct SitesView: View {
                                 TipRow(tip: tip, footer: [site.headline, site.clientName].compactMap { $0 }.removingDuplicates().joined(separator: " · "))
                             }
                         }
-                    } header: {
+                    } header: { SwiftUI.Group {
                         Label("Consigli dell'IA", systemImage: "sparkles")
-                    }
+                    }.font(.df(.headline)) }
                 }
             }
 
@@ -173,11 +173,11 @@ struct SitesView: View {
                         }
                     }
                 }
-            } footer: {
+            } footer: { SwiftUI.Group {
                 if archived, !list.isEmpty {
                     Text("I cantieri in archivio si consultano in sola lettura. Quelli conclusi si possono riaprire dalla loro pagina.")
                 }
-            }
+            }.font(.df(.footnote)) }
         }
         .animation(.default, value: filter)
         .overlay {

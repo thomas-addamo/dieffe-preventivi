@@ -262,9 +262,9 @@ struct HelpView: View {
                 }
                 TextField("Messaggio", text: $supportText, prompt: Text("Descrivi il problema o la richiesta…"), axis: .vertical)
                     .lineLimit(4...10)
-            } footer: {
+            } footer: { SwiftUI.Group {
                 Text("Arriva all'amministratore come notifica.")
-            }
+            }.font(.df(.footnote)) }
             if let error {
                 Section { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red) }
             }

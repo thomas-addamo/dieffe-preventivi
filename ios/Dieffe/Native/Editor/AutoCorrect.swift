@@ -155,10 +155,10 @@ struct AutoCorrectSettingsSection: View {
             Picker("Attesa", selection: $delay) {
                 ForEach(AutoCorrect.delays, id: \.self) { s in Text(s == 1 ? "1 secondo" : "\(s) secondi").tag(s) }
             }
-        } header: {
+        } header: { SwiftUI.Group {
             Text("Correzione automatica")
-        } footer: {
+        }.font(.df(.headline)) } footer: { SwiftUI.Group {
             Text("Quando smetti di scrivere sistema maiuscole, punteggiatura e refusi. Non cambia significato né cifre; ogni correzione si può annullare.")
-        }
+        }.font(.df(.footnote)) }
     }
 }

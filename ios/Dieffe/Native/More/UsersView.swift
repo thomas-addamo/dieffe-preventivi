@@ -124,17 +124,17 @@ struct UserDetailView: View {
                     set: { active in update(["disabled": !active]) { $0.disabled = !active } }
                 ))
                 .disabled(isMe)
-            } header: {
+            } header: { SwiftUI.Group {
                 Text("Accesso")
-            } footer: {
+            }.font(.df(.headline)) } footer: { SwiftUI.Group {
                 Text(isMe ? "Non puoi cambiare ruolo o disattivare il tuo account."
                      : TeamUser.roles.first { $0.0 == user.role }?.2 ?? "")
-            }
+            }.font(.df(.footnote)) }
             Section {
                 Button("Imposta una nuova password", systemImage: "key") { resettingPassword = true }
-            } footer: {
+            } footer: { SwiftUI.Group {
                 Text("Al prossimo accesso l'utente dovrà sceglierne una sua. Le sue sessioni aperte vengono chiuse.")
-            }
+            }.font(.df(.footnote)) }
             Section("Ultimi accessi") {
                 if let log {
                     if log.isEmpty { Text("Nessun accesso registrato").foregroundStyle(.secondary) }
@@ -245,11 +245,11 @@ private struct PasswordResetView: View {
                         Button("Genera", systemImage: "arrow.triangle.2.circlepath") { password = PasswordPolicy.generate() }
                             .labelStyle(.iconOnly)
                     }
-                } footer: {
+                } footer: { SwiftUI.Group {
                     let problems = PasswordPolicy.problems(password)
                     Text(problems.isEmpty ? "Comunicala a \(user.name): al primo accesso dovrà cambiarla." : problems.joined(separator: " · "))
                         .foregroundStyle(problems.isEmpty ? Color.secondary : Color.red)
-                }
+                }.font(.df(.footnote)) }
                 if let error { Section { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red) } }
             }
             .dieffeTitle("Nuova password")
@@ -315,9 +315,9 @@ private struct NewUserView: View {
                     Picker("Ruolo", selection: $role) {
                         ForEach(TeamUser.roles, id: \.0) { Text($0.1).tag($0.0) }
                     }
-                } footer: {
+                } footer: { SwiftUI.Group {
                     Text(TeamUser.roles.first { $0.0 == role }?.2 ?? "")
-                }
+                }.font(.df(.footnote)) }
                 Section {
                     HStack {
                         TextField("Password provvisoria", text: $password)
@@ -327,13 +327,13 @@ private struct NewUserView: View {
                         Button("Genera", systemImage: "arrow.triangle.2.circlepath") { password = PasswordPolicy.generate() }
                             .labelStyle(.iconOnly)
                     }
-                } header: {
+                } header: { SwiftUI.Group {
                     Text("Password provvisoria")
-                } footer: {
+                }.font(.df(.headline)) } footer: { SwiftUI.Group {
                     let problems = PasswordPolicy.problems(password)
                     Text(problems.isEmpty ? "Al primo accesso dovrà sceglierne una sua." : problems.joined(separator: " · "))
                         .foregroundStyle(problems.isEmpty ? Color.secondary : Color.red)
-                }
+                }.font(.df(.footnote)) }
                 if let error { Section { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red) } }
             }
             .dieffeTitle("Nuovo utente")

@@ -38,9 +38,9 @@ struct ExtrasView: View {
                     LabeledContent("Valore extra") {
                         Text(Format.currency(all.reduce(0) { $0 + $1.extrasTotal })).monospacedDigit()
                     }
-                } footer: {
+                } footer: { SwiftUI.Group {
                     Text("Ogni lavoro extra è un preventivo a sé, con le stesse intestazioni del principale e un prezzo proprio.")
-                }
+                }.font(.df(.footnote)) }
             }
             ForEach(groups) { group in
                 Section {
@@ -54,14 +54,14 @@ struct ExtrasView: View {
                                 Capsule().fill(Color.orange.opacity(0.5)).frame(width: 3).padding(.vertical, 4)
                             }
                     }
-                } header: {
+                } header: { SwiftUI.Group {
                     HStack {
                         Text(group.main.clientName ?? "Nessun cliente")
                         Spacer()
                         Text("Extra \(Format.currency(group.extrasTotal))")
                             .monospacedDigit()
                     }
-                }
+                }.font(.df(.headline)) }
             }
         }
         .overlay {

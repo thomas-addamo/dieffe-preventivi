@@ -46,11 +46,11 @@ struct NewQuoteView: View {
                     TextField("Titolo", text: $title, prompt: Text("Es. Ristrutturazione appartamento"), axis: .vertical)
                         .focused($titleFocused)
                         .submitLabel(.next)
-                } header: {
+                } header: { SwiftUI.Group {
                     Text("Titolo")
-                } footer: {
+                }.font(.df(.headline)) } footer: { SwiftUI.Group {
                     Text("Bastano titolo e cliente: sezioni, voci e prezzi si compilano nell'editor.")
-                }
+                }.font(.df(.footnote)) }
 
                 Section("Cliente") {
                     NavigationLink {
@@ -87,9 +87,9 @@ struct NewQuoteView: View {
                     } label: {
                         Label("Importa da un file (PDF, Word, Excel)", systemImage: "doc.viewfinder")
                     }
-                } footer: {
+                } footer: { SwiftUI.Group {
                     Text("Hai già il preventivo in un documento? L'AI ne ricava sezioni, voci e cliente.")
-                }
+                }.font(.df(.footnote)) }
 
                 if let error {
                     Section {

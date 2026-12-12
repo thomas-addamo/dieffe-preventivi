@@ -103,14 +103,14 @@ struct HomeView: View {
                             ForEach(followUps) { item in
                                 FollowUpRow(item: item) { model.openQuote(item.quote.id) }
                             }
-                        } header: {
+                        } header: { SwiftUI.Group {
                             Label("Da seguire", systemImage: "bell.and.waves.left.and.right")
                                 .font(.df(.subheadline).weight(.semibold))
                                 .foregroundStyle(.primary)
                                 .textCase(nil)
-                        } footer: {
+                        }.font(.df(.headline)) } footer: { SwiftUI.Group {
                             Text("Inviati senza risposta da più di \(HomeInsights.followUpDays) giorni e bozze ferme da più di \(HomeInsights.staleDraftDays).")
-                        }
+                        }.font(.df(.footnote)) }
                     }
 
                     let recent = model.recents.ids.compactMap { id in data.quotes.first { $0.id == id } }.prefix(6)
@@ -125,13 +125,13 @@ struct HomeView: View {
                                 .padding(.horizontal, 16)
                             }
                             .scrollIndicators(.hidden)
-                        } header: {
+                        } header: { SwiftUI.Group {
                             Text("Aperti di recente")
                                 .font(.df(.subheadline).weight(.semibold))
                                 .foregroundStyle(.primary)
                                 .textCase(nil)
                                 .padding(.horizontal, 16)
-                        }
+                        }.font(.df(.headline)) }
                         .listRowInsets(EdgeInsets())
                         .listRowBackground(Color.clear)
                     }
@@ -139,7 +139,7 @@ struct HomeView: View {
 
                 Section {
                     StatusChips(selection: $statusFilter, counts: counts)
-                } header: {
+                } header: { SwiftUI.Group {
                     HStack {
                         Text("Archivio")
                             .font(.df(.title3).weight(.bold))
@@ -151,7 +151,7 @@ struct HomeView: View {
                     }
                     .textCase(nil)
                     .padding(.horizontal, 20)
-                }
+                }.font(.df(.headline)) }
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
                 .id("archive")

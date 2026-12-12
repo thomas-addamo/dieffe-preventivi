@@ -88,9 +88,9 @@ struct HeaderEditView: View {
                             Button(text) { editor.updateHeader { $0.paymentTerms = text } }
                         }
                     }
-                } header: {
+                } header: { SwiftUI.Group {
                     Text("Pagamento")
-                }
+                }.font(.df(.headline)) }
 
                 Section("Note generali") {
                     TextField("Note", text: optionalText(headerBinding(editor, \.notes, default: nil)),
@@ -164,17 +164,17 @@ struct SectionEditView: View {
                             .multilineTextAlignment(.trailing)
                         }
                     }
-                } footer: {
+                } footer: { SwiftUI.Group {
                     Text("A corpo, il subtotale della sezione è questo prezzo: gli importi delle singole voci non si sommano.")
-                }
+                }.font(.df(.footnote)) }
                 Section {
                     Toggle("Sezione opzionale", isOn: binding(\.isOptional, false))
                     if section?.isOptional == true {
                         Toggle("Inclusa nel totale", isOn: binding(\.isOptionalIncluded, false))
                     }
-                } footer: {
+                } footer: { SwiftUI.Group {
                     Text("Le sezioni opzionali compaiono a parte nel preventivo e contano nel totale solo se incluse.")
-                }
+                }.font(.df(.footnote)) }
             }
             .disabled(!editor.isEditable)
             .dieffeTitle("Sezione \(section?.code ?? "")")

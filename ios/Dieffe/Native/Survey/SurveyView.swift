@@ -1048,11 +1048,11 @@ struct SurveyReviewView: View {
                 Section {
                     TextEditor(text: $notes)
                         .frame(minHeight: 180)
-                } header: {
+                } header: { SwiftUI.Group {
                     Text("Note dal sopralluogo")
-                } footer: {
+                }.font(.df(.headline)) } footer: { SwiftUI.Group {
                     Text("Correggi il testo se serve: va nelle note del preventivo. Il testo trascritto non viene conservato altrove.")
-                }
+                }.font(.df(.footnote)) }
                 if let client {
                     Section("Cliente") {
                         Label(client.id == nil ? "\(client.name) — nuovo, va in rubrica" : client.name,
@@ -1072,28 +1072,28 @@ struct SurveyReviewView: View {
                         if !quoteFields.summary.isEmpty {
                             Label(quoteFields.summary.joined(separator: " · "), systemImage: "slider.horizontal.3")
                         }
-                    } footer: {
+                    } footer: { SwiftUI.Group {
                         Text("Le voci entrano nel preventivo con le loro sezioni; i prezzi non detti restano da completare nell'editor.")
-                    }
+                    }.font(.df(.footnote)) }
                 }
                 if !annotations.isEmpty {
                     Section {
                         ForEach(annotations, id: \.self) { a in
                             Label(a, systemImage: "square.and.pencil").font(.df(.subheadline))
                         }
-                    } header: {
+                    } header: { SwiftUI.Group {
                         Text("Annotazioni (\(annotations.count))")
-                    } footer: {
+                    }.font(.df(.headline)) } footer: { SwiftUI.Group {
                         Text("Restano nel pannello Sopralluogo del preventivo e poi nelle note del cantiere; non vanno nel PDF.")
-                    }
+                    }.font(.df(.footnote)) }
                 }
                 Section {
                     LogisticsPickerRows(selection: logistics) { logistics = $0 }
-                } header: {
+                } header: { SwiftUI.Group {
                     Text("Logistica di cantiere")
-                } footer: {
+                }.font(.df(.headline)) } footer: { SwiftUI.Group {
                     Text("Facoltativa: si può indicare anche dopo, dal pannello Sopralluogo.")
-                }
+                }.font(.df(.footnote)) }
                 if !shots.isEmpty {
                     Section("Foto (\(shots.count))") {
                         ScrollView(.horizontal) {

@@ -38,11 +38,11 @@ struct TrashView: View {
                                     }
                                 }
                         }
-                    } footer: {
+                    } footer: { SwiftUI.Group {
                         if !items.isEmpty {
                             Text("Scorri a destra per ripristinare\(isAdmin ? ", a sinistra per eliminare per sempre" : ""). Dopo 30 giorni i preventivi vengono eliminati in automatico.")
                         }
-                    }
+                    }.font(.df(.footnote)) }
                 }
                 .overlay {
                     if items.isEmpty {

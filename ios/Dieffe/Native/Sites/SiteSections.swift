@@ -103,9 +103,9 @@ struct SiteMilestonesSection: View {
             if canEdit {
                 Button("Aggiungi SAL", systemImage: "plus.circle") { present(.addMilestone) }
             }
-        } header: {
+        } header: { SwiftUI.Group {
             Text("Stati di avanzamento")
-        }
+        }.font(.df(.headline)) }
     }
 
     private func patch(_ x: SiteDetail.Milestone, _ body: [String: Any?]) {
@@ -241,9 +241,9 @@ struct SiteCalendarSection: View {
             if canEdit {
                 Button("Nuovo evento", systemImage: "plus.circle") { present(.event(EventDraft(date: .now))) }
             }
-        } header: {
+        } header: { SwiftUI.Group {
             Text("Eventi e scadenze")
-        }
+        }.font(.df(.headline)) }
 
         DelayAnalysisSection(detail: detail, canEdit: canEdit, onSettings: onSettings)
     }
@@ -563,13 +563,13 @@ private struct DelayAnalysisSection: View {
                     Text("Oltre **\(SiteText.days(be))** di ritardo il cantiere va **in perdita**: ogni giorno in più costa \(Format.currency(m.dailyBurn)).")
                         .font(.df(.subheadline))
                 }
-            } header: {
+            } header: { SwiftUI.Group {
                 HStack {
                     Text("Analisi tempi e costi")
                     Spacer()
                     if canEdit { Button("Modifica", action: onSettings).font(.df(.caption)).textCase(nil) }
                 }
-            }
+            }.font(.df(.headline)) }
 
             Section("E se sforassimo di…") {
                 let maxDays = Double(max(60, (m.breakEvenDelayDays ?? 0) + 10, m.delayDays + 10))
@@ -728,7 +728,7 @@ struct SiteNotesSection: View {
                         }
                     }
                 }
-            } header: {
+            } header: { SwiftUI.Group {
                 HStack {
                     Label("Consigli per questo cantiere", systemImage: "sparkles")
                     Spacer()
@@ -742,7 +742,7 @@ struct SiteNotesSection: View {
                         }
                     }
                 }
-            }
+            }.font(.df(.headline)) }
         }
 
         Section {
@@ -814,13 +814,13 @@ struct SiteNotesSection: View {
                     }
                 }
             }
-        } header: {
+        } header: { SwiftUI.Group {
             Text("Diario di cantiere")
-        } footer: {
+        }.font(.df(.headline)) } footer: { SwiftUI.Group {
             if detail.notes.contains(where: canManage) {
                 Text("Scorri una nota verso sinistra per modificarla o eliminarla.")
             }
-        }
+        }.font(.df(.footnote)) }
     }
 
     private func meta(_ n: SiteDetail.Note) -> String {

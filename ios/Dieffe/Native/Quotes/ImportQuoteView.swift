@@ -114,13 +114,13 @@ struct ImportQuoteView: View {
                 }
                 .pickerStyle(.inline)
                 .labelsHidden()
-            } header: {
+            } header: { SwiftUI.Group {
                 Text("Cliente")
-            } footer: {
+            }.font(.df(.headline)) } footer: { SwiftUI.Group {
                 if result.matchedClient != nil {
                     Text("Il cliente del documento corrisponde a uno già in archivio.")
                 }
-            }
+            }.font(.df(.footnote)) }
 
             if let address = result.projectAddress {
                 Section("Cantiere") { Text(address) }
@@ -135,9 +135,9 @@ struct ImportQuoteView: View {
                         Text(Format.count(section.itemCount, "voce", "voci") + (section.isLumpSum ? " · a corpo" : ""))
                     }
                 }
-            } header: {
+            } header: { SwiftUI.Group {
                 Text(Format.count(result.sections.count, "sezione", "sezioni") + ", " + Format.count(result.itemCount, "voce", "voci"))
-            }
+            }.font(.df(.headline)) }
 
             Section("Totali") {
                 LabeledContent("Imponibile") { Text(Format.currency(result.subtotal)).monospacedDigit() }

@@ -78,9 +78,9 @@ struct SiteDocumentsSection: View {
                     Button("Aggiungi PDF", systemImage: "doc.badge.plus") { state.importing = true }
                 }
             }
-        } header: {
+        } header: { SwiftUI.Group {
             Text("Documenti")
-        }
+        }.font(.df(.headline)) }
     }
 
     private func open(_ doc: SiteDetail.Document) {

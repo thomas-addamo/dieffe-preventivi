@@ -24,11 +24,11 @@ struct PublicLinkView: View {
                         if let expiry = quote.publicLinkExpiry {
                             LabeledContent("Scade il", value: expiry.formatted(date: .long, time: .shortened))
                         }
-                    } header: {
+                    } header: { SwiftUI.Group {
                         Text("Link attivo")
-                    } footer: {
+                    }.font(.df(.headline)) } footer: { SwiftUI.Group {
                         Text("Il cliente apre il preventivo dal link, lo consulta e può firmarlo per accettazione.")
-                    }
+                    }.font(.df(.footnote)) }
 
                     if let pin {
                         Section {
@@ -40,11 +40,11 @@ struct PublicLinkView: View {
                                 Button("Copia", systemImage: "doc.on.doc") { UIPasteboard.general.string = pin }
                                     .labelStyle(.iconOnly)
                             }
-                        } header: {
+                        } header: { SwiftUI.Group {
                             Text("PIN per il cliente")
-                        } footer: {
+                        }.font(.df(.headline)) } footer: { SwiftUI.Group {
                             Text("Annotalo ora: per sicurezza non si potrà più rivedere. Se lo perdi, genera un nuovo link.")
-                        }
+                        }.font(.df(.footnote)) }
                     }
 
                     Section {
@@ -67,9 +67,9 @@ struct PublicLinkView: View {
                             if working { ProgressView() } else { Label("Crea link per il cliente", systemImage: "link.badge.plus") }
                         }
                         .disabled(working || !editor.canEdit)
-                    } footer: {
+                    } footer: { SwiftUI.Group {
                         Text("Il link è protetto da un PIN di 6 cifre, mostrato una sola volta.")
-                    }
+                    }.font(.df(.footnote)) }
                 }
             }
             .dieffeTitle("Link per il cliente")

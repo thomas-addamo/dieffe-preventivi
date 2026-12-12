@@ -260,9 +260,9 @@ struct QuoteEditorView: View {
                     Button("Termina") { endSiteVisit() }
                         .buttonStyle(.glass)
                 }
-            } footer: {
+            } footer: { SwiftUI.Group {
                 Text("Lo trovi anche nella Dynamic Island e sulla schermata di blocco.")
-            }
+            }.font(.df(.footnote)) }
         }
         if let lock = quote.lock, lock.locked, editor.canEdit {
             // Blocco (B1): perché è in sola lettura e cosa si può fare.
@@ -356,9 +356,9 @@ struct QuoteEditorView: View {
                         }
                     }
                 }
-            } header: {
+            } header: { SwiftUI.Group {
                 Text("Lavori extra")
-            }
+            }.font(.df(.headline)) }
         }
     }
 
@@ -418,11 +418,11 @@ struct QuoteEditorView: View {
                     .font(.df(.footnote))
                     .foregroundStyle(.secondary)
             }
-        } header: {
+        } header: { SwiftUI.Group {
             SectionHeader(section: section, editable: editor.isEditable,
                           edit: { editingSection = section.id },
                           delete: { pendingDeleteSection = section })
-        }
+        }.font(.df(.headline)) }
     }
 
     // MARK: Barra

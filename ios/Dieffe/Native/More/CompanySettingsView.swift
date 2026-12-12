@@ -80,11 +80,11 @@ struct CompanySettingsView: View {
                     .disabled(logoWorking)
                     if logoWorking { ProgressView() }
                 }
-            } header: {
+            } header: { SwiftUI.Group {
                 Text("Logo")
-            } footer: {
+            }.font(.df(.headline)) } footer: { SwiftUI.Group {
                 Text("Compare nell'intestazione dei PDF. PNG o JPG, sfondo chiaro.")
-            }
+            }.font(.df(.footnote)) }
 
             Section("Dati azienda") {
                 field("Ragione sociale", binding(\.companyName, ""))
@@ -119,11 +119,11 @@ struct CompanySettingsView: View {
                 TextField("Indirizzo mittente", text: text(\.emailFromAddress))
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
-            } header: {
+            } header: { SwiftUI.Group {
                 Text("Email")
-            } footer: {
+            }.font(.df(.headline)) } footer: { SwiftUI.Group {
                 Text("Mittente delle email inviate dall'app (es. preventivi@impresadieffe.it).")
-            }
+            }.font(.df(.footnote)) }
 
             Section {
                 TextField("Prefisso", text: Binding(
@@ -135,21 +135,21 @@ struct CompanySettingsView: View {
                 LabeledContent("Anteprima",
                                value: "\(settings?.quotePrefix.isEmpty == false ? settings!.quotePrefix : "PREV")-\(Calendar.current.component(.year, from: .now))-001")
                 Button("Azzera il contatore dell'anno", role: .destructive) { resetting = true }
-            } header: {
+            } header: { SwiftUI.Group {
                 Text("Numerazione preventivi")
-            } footer: {
+            }.font(.df(.headline)) } footer: { SwiftUI.Group {
                 Text("Dopo l'azzeramento il prossimo preventivo avrà il numero 001. Non si può annullare.")
-            }
+            }.font(.df(.footnote)) }
 
             Section {
                 Toggle("Avvisa il team quando un preventivo è accettato", isOn: binding(\.notifyTeamOnAccept, true))
                 Toggle("Avvisa il team quando un preventivo è rifiutato", isOn: binding(\.notifyTeamOnReject, false))
                 Toggle("Assistente AI attivo per tutto il team", isOn: binding(\.aiEnabled, true))
-            } header: {
+            } header: { SwiftUI.Group {
                 Text("Team")
-            } footer: {
+            }.font(.df(.headline)) } footer: { SwiftUI.Group {
                 Text("Valgono per tutti gli utenti.")
-            }
+            }.font(.df(.footnote)) }
 
             if let error {
                 Section { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red) }

@@ -110,11 +110,11 @@ struct PriceListHome: View {
                     }
                     .disabled(counts[category.name] == nil)
                 }
-            } header: {
+            } header: { SwiftUI.Group {
                 Text("Categorie")
-            } footer: {
+            }.font(.df(.headline)) } footer: { SwiftUI.Group {
                 Text("Le voci sono ordinate come in un computo metrico, dalle demolizioni alle finiture. I codici (es. PAV.02.05) li assegna il listino.")
-            }
+            }.font(.df(.footnote)) }
         }
     }
 }
@@ -165,20 +165,20 @@ struct PriceItemsList: View {
                 if showCategoryHeaders {
                     Section {
                         ForEach(cat.groups.flatMap(\.items)) { row($0) }
-                    } header: {
+                    } header: { SwiftUI.Group {
                         Label(cat.name, systemImage: PriceCatalog.symbol(for: cat.name))
-                    }
+                    }.font(.df(.headline)) }
                 } else {
                     ForEach(cat.groups, id: \.name) { group in
                         Section {
                             ForEach(group.items) { row($0) }
-                        } header: {
+                        } header: { SwiftUI.Group {
                             HStack {
                                 Text(group.name.isEmpty ? "Altre voci" : group.name)
                                 Spacer()
                                 Text(group.items.count.formatted()).monospacedDigit()
                             }
-                        }
+                        }.font(.df(.headline)) }
                     }
                 }
             }
@@ -332,9 +332,9 @@ struct PriceItemDetail: View {
                             get: { item.pinned },
                             set: { value in Task { try? await model.priceList.setFlags(item, pinned: value) } }
                         ))
-                    } footer: {
+                    } footer: { SwiftUI.Group {
                         Text("Le voci disattivate non compaiono quando aggiungi voci a un preventivo. Quelle fissate non vengono unite né eliminate dal riordino automatico.")
-                    }
+                    }.font(.df(.footnote)) }
                     Section {
                         DestructiveButton("Elimina voce", systemImage: "trash") { confirmDelete = true }
                     }

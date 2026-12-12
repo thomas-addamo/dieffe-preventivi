@@ -216,9 +216,9 @@ struct CommunicationEditor: View {
                     } label: {
                         Label("Aggiungi destinatario", systemImage: "person.badge.plus")
                     }
-                } header: {
+                } header: { SwiftUI.Group {
                     Text("Destinatari")
-                }
+                }.font(.df(.headline)) }
 
                 Section {
                     if advanced {
@@ -237,13 +237,13 @@ struct CommunicationEditor: View {
                             .focused($textFocused)
                             .frame(minHeight: 220)
                     }
-                } header: {
+                } header: { SwiftUI.Group {
                     Text("Testo")
-                } footer: {
+                }.font(.df(.headline)) } footer: { SwiftUI.Group {
                     if !advanced {
                         Text("Seleziona il testo e usa la barra sopra la tastiera per grassetto, corsivo, sottolineato, barrato ed elenchi.")
                     }
-                }
+                }.font(.df(.footnote)) }
 
                 Section("Chiusura") {
                     TextField("Luogo", text: $draft.place, prompt: Text("Luogo (es. Nichelino)"))

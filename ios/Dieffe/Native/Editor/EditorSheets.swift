@@ -49,11 +49,11 @@ struct TotalsSummaryView: View {
                                 }
                                 .disabled(!editor.isEditable)
                             }
-                        } header: {
+                        } header: { SwiftUI.Group {
                             Text("Opzionali")
-                        } footer: {
+                        }.font(.df(.headline)) } footer: { SwiftUI.Group {
                             Text("Contano nel totale solo se incluse.")
-                        }
+                        }.font(.df(.footnote)) }
                     }
 
                     Section("Totali") {

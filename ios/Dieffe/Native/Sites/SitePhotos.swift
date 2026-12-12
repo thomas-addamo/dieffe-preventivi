@@ -234,11 +234,11 @@ struct SitePhotosSection: View {
                     .listRowBackground(Color.clear)
                     .accessibilityLabel("Caricamento foto, \(uploader.done) di \(uploader.total)")
                 }
-            } footer: {
+            } footer: { SwiftUI.Group {
                 if let phase, let title = phaseTitle[phase] {
                     Text("Le nuove foto vengono collegate a «\(title)».")
                 }
-            }
+            }.font(.df(.footnote)) }
             .onChange(of: picked) { _, items in
                 guard !items.isEmpty else { return }
                 picked = []
@@ -290,7 +290,7 @@ struct SitePhotosSection: View {
                 }
                 .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
             }
-        } header: {
+        } header: { SwiftUI.Group {
             HStack {
                 Text(Format.count(photos.count, "foto", "foto"))
                 Spacer()
@@ -311,11 +311,11 @@ struct SitePhotosSection: View {
                     .accessibilityLabel("Filtra per fase")
                 }
             }
-        } footer: {
+        }.font(.df(.headline)) } footer: { SwiftUI.Group {
             if !photos.isEmpty, editable {
                 Text("Tieni premuta una foto per la didascalia, la fase o per eliminarla.")
             }
-        }
+        }.font(.df(.footnote)) }
     }
 
     private func accessibility(_ p: SiteDetail.Photo, phaseTitle: [String: String]) -> String {

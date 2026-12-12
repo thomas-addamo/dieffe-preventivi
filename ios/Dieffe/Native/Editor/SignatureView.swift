@@ -16,9 +16,9 @@ struct SignatureSection: View {
                     SignatureSummary(signature: signature)
                 }
                 .tint(.primary)
-            } header: {
+            } header: { SwiftUI.Group {
                 Text(signature.accepted ? "Firma del cliente" : "Risposta del cliente")
-            }
+            }.font(.df(.headline)) }
         } else if quote.status == .accepted {
             Section("Firma del cliente") {
                 Label("Accettato senza firma digitale: lo stato è stato impostato a mano.", systemImage: "signature")
@@ -95,9 +95,9 @@ struct SignatureDetailView: View {
                         SignatureImage(image: image)
                             .frame(height: 170)
                             .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
-                    } footer: {
+                    } footer: { SwiftUI.Group {
                         Text("Disegnata dal cliente sul link pubblico del preventivo.")
-                    }
+                    }.font(.df(.footnote)) }
                 } else if signature.accepted {
                     Section {
                         Label("Il cliente ha accettato senza disegnare la firma.", systemImage: "signature")
@@ -141,9 +141,9 @@ struct SignatureDetailView: View {
                             }
                         }
                         .disabled(revoking)
-                    } footer: {
+                    } footer: { SwiftUI.Group {
                         Text("Il preventivo torna «Inviato» e il link per il cliente viene disattivato.")
-                    }
+                    }.font(.df(.footnote)) }
                 }
             }
             .dieffeTitle(signature.accepted ? "Firma del cliente" : "Risposta del cliente")

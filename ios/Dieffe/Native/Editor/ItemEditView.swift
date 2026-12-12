@@ -99,11 +99,11 @@ struct ItemEditView: View {
                         .font(.df(.subheadline))
                 }
             }
-        } header: {
+        } header: { SwiftUI.Group {
             Text("Descrizione")
-        } footer: {
+        }.font(.df(.headline)) } footer: { SwiftUI.Group {
             Text("Seleziona del testo e usa la barra sopra la tastiera per grassetto, corsivo, sottolineato, barrato ed elenchi.")
-        }
+        }.font(.df(.footnote)) }
     }
 
     private var formatBar: some View {
@@ -198,9 +198,9 @@ struct ItemEditView: View {
                         .font(.df(.footnote))
                         .foregroundStyle(.orange)
                 }
-            } header: {
+            } header: { SwiftUI.Group {
                 Label("Assistente AI", systemImage: "sparkles")
-            }
+            }.font(.df(.headline)) }
         }
     }
 
@@ -296,13 +296,13 @@ struct ItemEditView: View {
                     .monospacedDigit()
                     .foregroundStyle(Color.primary)
             }
-        } header: {
+        } header: { SwiftUI.Group {
             Text("Importi")
-        } footer: {
+        }.font(.df(.headline)) } footer: { SwiftUI.Group {
             if editor.sectionID(ofItem: itemID).flatMap({ id in editor.quote?.sections.first { $0.id == id } })?.lumpSum == true {
                 Text("La sezione è a corpo: il totale della voce non si somma.")
             }
-        }
+        }.font(.df(.footnote)) }
     }
 
     // MARK: Foto
@@ -344,11 +344,11 @@ struct ItemEditView: View {
                 }
                 .disabled(uploading > 0)
             }
-        } header: {
+        } header: { SwiftUI.Group {
             Text("Foto")
-        } footer: {
+        }.font(.df(.headline)) } footer: { SwiftUI.Group {
             if !item.images.isEmpty && editable { Text("Tieni premuta una foto per eliminarla.") }
-        }
+        }.font(.df(.footnote)) }
     }
 
     private func upload(_ items: [PhotosPickerItem]) {

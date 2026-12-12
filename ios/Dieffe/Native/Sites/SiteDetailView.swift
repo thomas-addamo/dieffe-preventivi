@@ -710,9 +710,9 @@ private struct SitePhasesSection: View {
                 Button(action: onSettings) {
                     Label("Quando partono i lavori? Imposta le date", systemImage: "calendar.badge.plus")
                 }
-            } footer: {
+            } footer: { SwiftUI.Group {
                 Text("Con la data di inizio le fasi si distribuiscono nel calendario e si misura il ritardo.")
-            }
+            }.font(.df(.footnote)) }
         }
 
         Section {
@@ -783,7 +783,7 @@ private struct SitePhasesSection: View {
                         .disabled(newTitle.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
-        } header: {
+        } header: { SwiftUI.Group {
             HStack {
                 Text(Format.count(detail.phases.count, "fase", "fasi"))
                 Spacer()
@@ -796,13 +796,13 @@ private struct SitePhasesSection: View {
                     .frame(minHeight: 44)
                 }
             }
-        } footer: {
+        }.font(.df(.headline)) } footer: { SwiftUI.Group {
             if !detail.phases.isEmpty {
                 Text(editMode.isEditing
                      ? "Trascina le fasi nell'ordine dei lavori: le date si ricalcolano da sole."
                      : "Ogni fase pesa quanto il suo importo nel preventivo. Scorri o tieni premuto per modificarla; Riordina per spostarle.")
             }
-        }
+        }.font(.df(.footnote)) }
     }
 
     private func subtitle(_ p: SiteDetail.Phase, total: Double) -> String {
@@ -851,11 +851,11 @@ struct PhaseEditSheet: View {
                 }
                 Section {
                     TextField("Ditta, materiali, problemi…", text: $note, axis: .vertical).lineLimit(3...8)
-                } header: {
+                } header: { SwiftUI.Group {
                     Text("Nota")
-                } footer: {
+                }.font(.df(.headline)) } footer: { SwiftUI.Group {
                     Text("Il peso è l'importo delle lavorazioni: decide quanto la fase conta nell'avanzamento.")
-                }
+                }.font(.df(.footnote)) }
             }
             .dieffeTitle("Modifica fase")
             .navigationBarTitleDisplayMode(.inline)
@@ -925,24 +925,24 @@ private struct SiteSettingsSheet: View {
                     if hasEnd {
                         DatePicker("Entro", selection: $end, in: (hasStart ? start : .distantPast)..., displayedComponents: .date)
                     }
-                } header: {
+                } header: { SwiftUI.Group {
                     Text("Date")
-                } footer: {
+                }.font(.df(.headline)) } footer: { SwiftUI.Group {
                     if hasStart, !hasEnd, totalDays > 0 {
                         Text("Senza fine prevista la propone il programma delle fasi (\(totalDays) giorni lavorativi).")
                     }
-                }
+                }.font(.df(.footnote)) }
                 Section {
                     money("Costo al giorno", $dailyCost, placeholder: "es. 380")
                     money("Penale al giorno", $penalty, placeholder: "0")
                     LabeledContent("Margine atteso (%)") {
                         TextField("20", text: $margin).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                     }
-                } header: {
+                } header: { SwiftUI.Group {
                     Text("Costi")
-                } footer: {
+                }.font(.df(.headline)) } footer: { SwiftUI.Group {
                     Text("Costo al giorno = squadra in cantiere + noli (ponteggio, attrezzature) + suolo pubblico. Servono per calcolare quanto costa un ritardo.")
-                }
+                }.font(.df(.footnote)) }
             }
             .dieffeTitle("Tempi e costi")
             .navigationBarTitleDisplayMode(.inline)

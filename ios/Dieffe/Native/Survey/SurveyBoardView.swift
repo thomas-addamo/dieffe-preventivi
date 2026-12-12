@@ -113,15 +113,15 @@ struct SurveyBoardView: View {
                 LogisticsPickerRows(selection: b.logistics.flatMap(SiteLogistics.init(rawValue:)), disabled: !canWrite) { level in
                     Task { await setLogistics(level) }
                 }
-            } header: {
+            } header: { SwiftUI.Group {
                 Text("Logistica di cantiere")
-            } footer: {
+            }.font(.df(.headline)) } footer: { SwiftUI.Group {
                 if let by = b.logisticsBy, b.logistics != nil {
                     Text("Indicata da \(by)." + (isExtra ? " Vale per tutto il cantiere." : ""))
                 } else {
                     Text("Spunta com'è l'accesso, una volta fatto il sopralluogo." + (isExtra ? " Vale per tutto il cantiere." : ""))
                 }
-            }
+            }.font(.df(.footnote)) }
 
             Section {
                 if canWrite {
@@ -149,9 +149,9 @@ struct SurveyBoardView: View {
                         }
                     }
                 }
-            } header: {
+            } header: { SwiftUI.Group {
                 Text(b.notes.isEmpty ? "Annotazioni" : "Annotazioni (\(b.notes.count))")
-            }
+            }.font(.df(.headline)) }
 
             Section {
                 if canWrite {
@@ -197,13 +197,13 @@ struct SurveyBoardView: View {
                     }
                     .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
                 }
-            } header: {
+            } header: { SwiftUI.Group {
                 Text(b.photos.isEmpty ? "Foto" : "Foto (\(b.photos.count))")
-            } footer: {
+            }.font(.df(.headline)) } footer: { SwiftUI.Group {
                 Text(b.siteId == nil
                      ? "Note e foto passano nella pagina del cantiere quando il preventivo viene inviato."
                      : "Note e foto sono anche nella pagina del cantiere.")
-            }
+            }.font(.df(.footnote)) }
         }
         .refreshable { await load() }
     }

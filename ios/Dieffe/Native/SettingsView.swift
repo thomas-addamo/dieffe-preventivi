@@ -30,9 +30,9 @@ struct SettingsView: View {
             Section {
                 Toggle("Blocca con \(AppLock.biometryName)", isOn: $lock.isEnabled)
                     .disabled(!AppLock.biometryAvailable)
-            } footer: {
+            } footer: { SwiftUI.Group {
                 Text("Chiede \(AppLock.biometryName) all'apertura e quando torni all'app dopo più di un minuto.")
-            }
+            }.font(.df(.footnote)) }
 
             Section {
                 LabeledContent("Versione app", value: "\(AppConfig.version) (\(AppConfig.build))")
@@ -41,9 +41,9 @@ struct SettingsView: View {
                 Link(destination: AppConfig.url(for: "/licenze/font-ofl.txt")) {
                     LabeledContent("Font", value: "Dieffe Sans e Serif · OFL")
                 }
-            } header: {
+            } header: { SwiftUI.Group {
                 Text("Informazioni")
-            } footer: {
+            }.font(.df(.headline)) } footer: {
                 ThoaddSignature()
             }
 
@@ -56,11 +56,11 @@ struct SettingsView: View {
                 } else {
                     LabeledContent("Firma", value: "non disponibile qui")
                 }
-            } header: {
+            } header: { SwiftUI.Group {
                 Text("Firma e aggiornamenti")
-            } footer: {
+            }.font(.df(.headline)) } footer: { SwiftUI.Group {
                 Text("Con l'Apple ID gratuito la firma dura 7 giorni. Il servizio sul Mac (ios/Tools/auto-update) la rinnova e installa le nuove versioni da solo quando l'iPhone è sulla stessa Wi‑Fi del Mac o collegato con il cavo. Il giorno prima della scadenza arriva un promemoria.")
-            }
+            }.font(.df(.footnote)) }
 
             Section {
                 Button("Ricarica i dati") {
@@ -68,9 +68,9 @@ struct SettingsView: View {
                     if !embedded { dismiss() }
                 }
                 Button("Svuota cache dell'app", role: .destructive) { confirmReset = true }
-            } footer: {
+            } footer: { SwiftUI.Group {
                 Text("La cache si ricrea da sola. Non serve rifare l'accesso.")
-            }
+            }.font(.df(.footnote)) }
         }
         .dieffeTitle("App iPhone")
         .navigationBarTitleDisplayMode(.inline)

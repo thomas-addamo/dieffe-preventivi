@@ -79,9 +79,9 @@ struct ClientsView: View {
                         }
                     }
                 }
-            } header: {
+            } header: { SwiftUI.Group {
                 Text(Format.count(rows.count, "cliente", "clienti"))
-            }
+            }.font(.df(.headline)) }
         }
         .overlay {
             if rows.isEmpty {

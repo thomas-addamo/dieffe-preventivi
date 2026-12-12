@@ -87,9 +87,9 @@ struct ClientDetailView: View {
                         Label("Nuovo preventivo per \(client.name)", systemImage: "doc.badge.plus")
                     }
                 }
-            } header: {
+            } header: { SwiftUI.Group {
                 Text(Format.count(client.quotes.count, "preventivo", "preventivi"))
-            }
+            }.font(.df(.headline)) }
 
             if model.canEdit {
                 Section {

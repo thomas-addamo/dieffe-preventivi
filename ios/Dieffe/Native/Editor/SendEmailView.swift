@@ -89,11 +89,11 @@ struct SendEmailView: View {
                 }
                 .onDelete { to.remove(atOffsets: $0) }
                 addressField("Aggiungi destinatario", text: $newAddress, list: $to, other: copies, draft: draft)
-            } header: {
+            } header: { SwiftUI.Group {
                 Text("A")
-            } footer: {
+            }.font(.df(.headline)) } footer: { SwiftUI.Group {
                 Text("Da: \(draft.from.name) <\(draft.from.address)>")
-            }
+            }.font(.df(.footnote)) }
 
             Section {
                 Picker("Tipo di copia", selection: $copyMode) {
@@ -106,11 +106,11 @@ struct SendEmailView: View {
                 }
                 .onDelete { copies.remove(atOffsets: $0) }
                 addressField("Aggiungi in copia", text: $newCopy, list: $copies, other: to, draft: draft)
-            } header: {
+            } header: { SwiftUI.Group {
                 Text("Copia")
-            } footer: {
+            }.font(.df(.headline)) } footer: { SwiftUI.Group {
                 Text(copyMode == "cc" ? "Tutti vedono chi ha ricevuto la mail." : "Copia nascosta: ognuno vede solo sé stesso.")
-            }
+            }.font(.df(.footnote)) }
 
             Section("Oggetto") {
                 TextField("Oggetto", text: $subject, axis: .vertical)
@@ -119,11 +119,11 @@ struct SendEmailView: View {
             Section {
                 TextField("Messaggio", text: $message, axis: .vertical)
                     .lineLimit(4...12)
-            } header: {
+            } header: { SwiftUI.Group {
                 Text("Messaggio")
-            } footer: {
+            }.font(.df(.headline)) } footer: { SwiftUI.Group {
                 Text("Seguono in automatico: riferimenti del preventivo, link per aprirlo online, codice di accesso, le tue note e la firma.")
-            }
+            }.font(.df(.footnote)) }
 
             if draft.closed {
                 Section {
@@ -150,9 +150,9 @@ struct SendEmailView: View {
                             }
                         }
                     }
-                } header: {
+                } header: { SwiftUI.Group {
                     Text("Codice di accesso")
-                } footer: {
+                }.font(.df(.headline)) } footer: { SwiftUI.Group {
                     if draft.link.active && (pinMode == "attach" || newPin) {
                         Label("Verrà generato un nuovo codice: quello attuale smetterà di funzionare.",
                               systemImage: "exclamationmark.triangle")
@@ -160,7 +160,7 @@ struct SendEmailView: View {
                     } else if !draft.link.active && pinMode == "personal" {
                         Text("Verrà creato il link e ti mostrerò il codice da comunicare al cliente.")
                     }
-                }
+                }.font(.df(.footnote)) }
             }
 
             Section {
@@ -178,11 +178,11 @@ struct SendEmailView: View {
                     }
                 }
                 .disabled(checking || notes.trimmingCharacters(in: .whitespacesAndNewlines).count < 2)
-            } header: {
+            } header: { SwiftUI.Group {
                 Text("Note aggiuntive")
-            } footer: {
+            }.font(.df(.headline)) } footer: { SwiftUI.Group {
                 Text("L'IA corregge solo ortografia e grammatica, senza cambiare il tono.")
-            }
+            }.font(.df(.footnote)) }
 
             if let proof {
                 Section("\(proof.changes.count) \(proof.changes.count == 1 ? "correzione suggerita" : "correzioni suggerite")") {
@@ -312,11 +312,11 @@ struct SendEmailView: View {
                         Button("Copia", systemImage: "doc.on.doc") { UIPasteboard.general.string = pin }
                             .labelStyle(.iconOnly)
                     }
-                } header: {
+                } header: { SwiftUI.Group {
                     Text("Codice da comunicare al cliente")
-                } footer: {
+                }.font(.df(.headline)) } footer: { SwiftUI.Group {
                     Text("Per sicurezza viene mostrato solo ora: annotalo prima di chiudere.")
-                }
+                }.font(.df(.footnote)) }
             }
         }
     }

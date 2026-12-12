@@ -165,9 +165,9 @@ struct PriceListItemForm: View {
                 Section {
                     Toggle("Attiva", isOn: $draft.isActive)
                     Toggle("Fissata", isOn: $draft.pinned)
-                } footer: {
+                } footer: { SwiftUI.Group {
                     Text("Le voci fissate non vengono unite né eliminate dal riordino automatico del listino.")
-                }
+                }.font(.df(.footnote)) }
                 Section("Note") {
                     TextField("Note", text: $draft.notes, prompt: Text("Note (facoltative)"), axis: .vertical)
                 }
@@ -233,9 +233,9 @@ struct PriceListPicker: View {
                                     }
                                     .tint(.primary)
                                 }
-                            } header: {
+                            } header: { SwiftUI.Group {
                                 Label(cat.name, systemImage: PriceCatalog.symbol(for: cat.name))
-                            }
+                            }.font(.df(.headline)) }
                         }
                     }
                     .overlay {
