@@ -98,7 +98,7 @@ struct NewQuoteView: View {
                     }
                 }
             }
-            .navigationTitle("Nuovo preventivo")
+            .dieffeTitle("Nuovo preventivo")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -189,7 +189,7 @@ struct ClientPickerView: View {
         .overlay {
             if clients.isEmpty && !search.isEmpty { ContentUnavailableView.search(text: search) }
         }
-        .navigationTitle("Cliente")
+        .dieffeTitle("Cliente")
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Cerca cliente")
         .sheet(isPresented: $showNewClient) {

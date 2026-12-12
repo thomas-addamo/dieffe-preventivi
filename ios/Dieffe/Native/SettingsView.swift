@@ -72,7 +72,7 @@ struct SettingsView: View {
                 Text("La cache si ricrea da sola. Non serve rifare l'accesso.")
             }
         }
-        .navigationTitle("App iPhone")
+        .dieffeTitle("App iPhone")
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("Svuotare la cache?", isPresented: $confirmReset, titleVisibility: .visible) {
             Button("Svuota cache", role: .destructive) { clearCache() }

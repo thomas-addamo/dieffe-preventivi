@@ -146,7 +146,7 @@ struct SignatureDetailView: View {
                     }
                 }
             }
-            .navigationTitle(signature.accepted ? "Firma del cliente" : "Risposta del cliente")
+            .dieffeTitle(signature.accepted ? "Firma del cliente" : "Risposta del cliente")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

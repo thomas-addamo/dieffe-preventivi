@@ -25,7 +25,7 @@ struct HomeView: View {
                     LoadingOrError(error: store.error) { await store.load() }
                 }
             }
-            .navigationTitle("Preventivi")
+            .dieffeTitle("Preventivi")
             .navigationSubtitle(greeting)
             .sideMenuButton()
             .toolbar { toolbar }

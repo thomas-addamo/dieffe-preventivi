@@ -86,7 +86,7 @@ struct SendNotificationView: View {
                 .disabled(!canSend)
             }
         }
-        .navigationTitle("Invia notifica")
+        .dieffeTitle("Invia notifica")
         .task {
             let all: [TeamUser] = (try? await APIClient.shared.get("/api/users")) ?? []
             users = all.filter { !$0.disabled }.sorted { $0.name.localizedCompare($1.name) == .orderedAscending }

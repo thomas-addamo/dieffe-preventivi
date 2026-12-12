@@ -33,7 +33,7 @@ struct SitesView: View {
                 LoadingOrError(error: store.error) { await store.load() }
             }
         }
-        .navigationTitle("Cantieri")
+        .dieffeTitle("Cantieri")
         .searchable(text: $search, placement: .navigationBarDrawer, prompt: "Cantiere, cliente o indirizzo")
         .refreshable {
             await store.load()
@@ -675,6 +675,6 @@ struct SitesMaintenanceView: View {
         } description: {
             Text("Gestione Cantieri è momentaneamente disabilitata per manutenzione: tornerà disponibile a breve su tutti i dispositivi.")
         }
-        .navigationTitle("Cantieri")
+        .dieffeTitle("Cantieri")
     }
 }

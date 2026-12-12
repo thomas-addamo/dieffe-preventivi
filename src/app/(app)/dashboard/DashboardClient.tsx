@@ -73,7 +73,7 @@ function KpiCard({ href, label, value, note, noteClass }: { href: string; label:
   return (
     <Link href={href} className="surface block transition-colors hover:border-primary/40">
       <span className="block text-[13px] text-muted-foreground">{label}</span>
-      <span className="font-display mt-1 block text-[30px] leading-tight">{value}</span>
+      <span className="mt-1 block text-[26px] font-bold leading-tight tabular-nums">{value}</span>
       <span className={cn("mt-1 block text-xs text-muted-foreground", noteClass)}>{note}</span>
     </Link>
   );

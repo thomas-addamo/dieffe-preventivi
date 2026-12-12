@@ -67,7 +67,7 @@ struct TotalsSummaryView: View {
                         row("Totale", totals.total, bold: true)
                     }
                 }
-                .navigationTitle("Riepilogo")
+                .dieffeTitle("Riepilogo")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
@@ -169,7 +169,7 @@ struct AIChatView: View {
                 composer
             }
             .background(Color(.systemGroupedBackground))
-            .navigationTitle("Assistente AI")
+            .dieffeTitle("Assistente AI")
             .navigationSubtitle("Specializzato in edilizia")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

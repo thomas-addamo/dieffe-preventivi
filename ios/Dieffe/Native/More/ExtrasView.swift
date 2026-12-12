@@ -81,7 +81,7 @@ struct ExtrasView: View {
                 }
             }
         }
-        .navigationTitle("Lavori extra")
+        .dieffeTitle("Lavori extra")
         .searchable(text: $search, placement: .navigationBarDrawer, prompt: "Preventivo, codice o cliente")
         .refreshable { await model.home.load() }
         .toolbar {
@@ -127,7 +127,7 @@ private struct ExtraParentPicker: View {
                     .disabled(creating != nil)
                 }
             }
-            .navigationTitle("Lavoro extra per…")
+            .dieffeTitle("Lavoro extra per…")
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Cerca il preventivo")
             .toolbar {

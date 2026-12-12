@@ -39,7 +39,7 @@ struct NotificationsView: View {
                     LoadingOrError(error: error) { await load() }
                 }
             }
-            .navigationTitle("Notifiche")
+            .dieffeTitle("Notifiche")
             .navigationBarTitleDisplayMode(.inline)
             .refreshable { await load() }
             .toolbar {

@@ -38,7 +38,7 @@ struct PriceListHome: View {
                     LoadingOrError(error: store.error) { await store.load() }
                 }
             }
-            .navigationTitle("Listino")
+            .dieffeTitle("Listino")
             .sideMenuButton()
             .searchable(text: $search, placement: .navigationBarDrawer, prompt: "Cerca in tutto il listino")
             .refreshable { await store.load() }
@@ -229,7 +229,7 @@ struct PriceCategoryView: View {
                     }
                 }
             }
-            .navigationTitle(category)
+            .dieffeTitle(category)
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $search, placement: .navigationBarDrawer, prompt: "Cerca in \(category)")
             .toolbar {
@@ -263,7 +263,7 @@ struct PriceFilteredView: View {
     var body: some View {
         PriceItemsList(tree: PriceTree(items: model.priceList.items ?? [], search: "", filter: filter, category: nil),
                        showCategoryHeaders: true)
-            .navigationTitle(filter.label)
+            .dieffeTitle(filter.label)
             .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -297,7 +297,7 @@ struct PriceItemDetail: View {
                             .textSelection(.enabled)
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Text(Format.currency(item.unitPrice))
-                                .font(.dfSerif(.largeTitle))
+                                .font(.df(.largeTitle).weight(.bold))
                                 .monospacedDigit()
                             Text("/ \(item.unitOfMeasure)")
                                 .font(.df(.title3))
@@ -340,7 +340,7 @@ struct PriceItemDetail: View {
                     }
                 }
             }
-            .navigationTitle(item.code ?? "Voce")
+            .dieffeTitle(item.code ?? "Voce")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if model.canEdit {

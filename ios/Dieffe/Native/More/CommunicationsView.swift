@@ -58,7 +58,7 @@ struct CommunicationsView: View {
                 LoadingOrError(error: error) { await load() }
             }
         }
-        .navigationTitle("Comunicazioni")
+        .dieffeTitle("Comunicazioni")
         .searchable(text: $search, placement: .navigationBarDrawer, prompt: "Oggetto, protocollo, destinatario")
         .refreshable { await load() }
         .task { await load() }
@@ -260,7 +260,7 @@ struct CommunicationEditor: View {
                 }
             }
             .disabled(readOnly)
-            .navigationTitle(isNew ? "Nuova comunicazione" : draft.code)
+            .dieffeTitle(isNew ? "Nuova comunicazione" : draft.code)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

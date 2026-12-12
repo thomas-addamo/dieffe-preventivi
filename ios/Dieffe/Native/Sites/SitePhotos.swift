@@ -379,7 +379,7 @@ struct SitePhotoViewer: View {
             .safeAreaInset(edge: .bottom) {
                 if chrome, let photo { info(photo) }
             }
-            .navigationTitle(photos.count > 1 ? "\(index + 1) di \(photos.count)" : "Foto")
+            .dieffeTitle(photos.count > 1 ? "\(index + 1) di \(photos.count)" : "Foto")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(chrome ? .visible : .hidden, for: .navigationBar)
             .toolbar {
@@ -551,7 +551,7 @@ struct PhotoEditSheet: View {
                     }
                 }
             }
-            .navigationTitle("Foto")
+            .dieffeTitle("Foto")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Annulla") { dismiss() } }

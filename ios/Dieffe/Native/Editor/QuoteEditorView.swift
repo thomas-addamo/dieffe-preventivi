@@ -238,7 +238,7 @@ struct QuoteEditorView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardVisible = true }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardVisible = false }
-        .navigationTitle(quote.code)
+        .dieffeTitle(quote.code)
         .navigationSubtitle(quote.title)
     }
 
@@ -637,7 +637,7 @@ private struct SectionsOrderView: View {
                 .onMove { editor.moveSections(from: $0, to: $1) }
             }
             .environment(\.editMode, .constant(.active))
-            .navigationTitle("Ordine delle sezioni")
+            .dieffeTitle("Ordine delle sezioni")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

@@ -49,13 +49,13 @@ struct SendEmailView: View {
                     ProgressView().controlSize(.large)
                 }
             }
-            .navigationTitle(sent == nil ? "Invia per email" : "Mail inviata")
+            .dieffeTitle(sent == nil ? "Invia per email" : "Mail inviata")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
             .navigationDestination(item: Binding(get: { previewHTML.map(HTMLBox.init) },
                                                  set: { previewHTML = $0?.html })) { box in
                 EmailPreview(html: box.html)
-                    .navigationTitle("Anteprima")
+                    .dieffeTitle("Anteprima")
                     .navigationBarTitleDisplayMode(.inline)
                     .ignoresSafeArea(edges: .bottom)
             }

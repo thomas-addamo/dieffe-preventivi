@@ -21,7 +21,7 @@ struct ClientsView: View {
                     LoadingOrError(error: store.error) { await store.load() }
                 }
             }
-            .navigationTitle("Clienti")
+            .dieffeTitle("Clienti")
             .sideMenuButton()
             .navigationDestination(for: String.self) { id in
                 ClientDetailView(clientID: id)

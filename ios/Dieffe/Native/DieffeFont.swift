@@ -3,8 +3,8 @@ import UIKit
 
 /// Font dell'app (DF-021): Dieffe Sans = Host Grotesk rinominato, Dieffe Serif =
 /// Crimson Pro rinominato, SIL OFL 1.1 (licenza in Resources/Fonts/OFL.txt).
-/// Dieffe Sans per tutto il testo; Dieffe Serif solo per i titoli grandi delle
-/// pagine e per le cifre grandi isolate. Seguono Dynamic Type come i font di sistema.
+/// Dieffe Sans per tutto il testo, cifre comprese; Dieffe Serif solo per i titoli
+/// (decisione di Thomas del 2026-12-12: le cifre restano in Sans). Seguono Dynamic Type come i font di sistema.
 enum DieffeFont {
     static let sans = "Dieffe Sans"
     static let serif = "Dieffe Serif"
@@ -32,7 +32,16 @@ enum DieffeFont {
             .scaledFont(for: UIFont(name: "DieffeSerif-Medium", size: 36) ?? .preferredFont(forTextStyle: .largeTitle))
         let inline = UIFontMetrics(forTextStyle: .headline)
             .scaledFont(for: UIFont(name: "DieffeSans-SemiBold", size: 17) ?? .preferredFont(forTextStyle: .headline))
+        // Su iOS 26 le barre leggono solo UINavigationBarAppearance: sfondo
+        // trasparente come quello di sistema (il vetro lo fa la barra stessa).
+        let appearance = UINavigationBarAppearance()
+        appearance.configureWithTransparentBackground()
+        appearance.largeTitleTextAttributes = [.font: large]
+        appearance.titleTextAttributes = [.font: inline]
         let bar = UINavigationBar.appearance()
+        bar.standardAppearance = appearance
+        bar.scrollEdgeAppearance = appearance
+        bar.compactAppearance = appearance
         bar.largeTitleTextAttributes = [.font: large]
         bar.titleTextAttributes = [.font: inline]
     }
@@ -45,7 +54,12 @@ extension Font {
         return style == .headline ? font.weight(.semibold) : font
     }
 
-    /// Dieffe Serif: solo titoli grandi e cifre grandi isolate.
+    /// Dieffe Sans a una dimensione fissa che segue Dynamic Type.
+    static func df(size: CGFloat, weight: Font.Weight = .regular, relativeTo style: Font.TextStyle = .body) -> Font {
+        .custom(DieffeFont.sans, size: size, relativeTo: style).weight(weight)
+    }
+
+    /// Dieffe Serif: solo titoli.
     static func dfSerif(_ style: Font.TextStyle) -> Font {
         .custom(DieffeFont.serif, size: DieffeFont.size(style), relativeTo: style).weight(.medium)
     }
@@ -53,5 +67,23 @@ extension Font {
     /// Dieffe Serif a una dimensione fissa che segue comunque Dynamic Type.
     static func dfSerif(size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle) -> Font {
         .custom(DieffeFont.serif, size: size, relativeTo: style).weight(.medium)
+    }
+}
+
+extension View {
+    /// Titolo della pagina: nella barra resta il titolo di sistema (indietro,
+    /// titolo piccolo scorrendo), quello grande è in Dieffe Serif.
+    /// Su iOS 26 le barre di SwiftUI ignorano il font di UINavigationBarAppearance.
+    func dieffeTitle(_ title: String) -> some View {
+        navigationTitle(title)
+            .toolbar {
+                ToolbarItem(placement: .largeTitle) {
+                    Text(title)
+                        .font(.dfSerif(size: 38, relativeTo: .largeTitle))
+                        .lineLimit(2)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityAddTraits(.isHeader)
+                }
+            }
     }
 }

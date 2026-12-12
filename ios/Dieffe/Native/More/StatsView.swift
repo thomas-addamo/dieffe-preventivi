@@ -131,7 +131,7 @@ struct StatsView: View {
                 }
             }
         }
-        .navigationTitle("Statistiche")
+        .dieffeTitle("Statistiche")
         .refreshable { await model.home.load() }
     }
 }

@@ -145,7 +145,7 @@ struct WebScreen: View {
                 Color(.systemBackground)
             }
         }
-        .navigationTitle(title)
+        .dieffeTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let page {
@@ -199,7 +199,7 @@ struct HelpView: View {
 
             if mode == .ai { chat } else { support }
         }
-        .navigationTitle("Aiuto")
+        .dieffeTitle("Aiuto")
         .navigationBarTitleDisplayMode(.inline)
         .background(Color(.systemGroupedBackground))
     }

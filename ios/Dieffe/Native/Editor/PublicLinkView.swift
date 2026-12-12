@@ -72,7 +72,7 @@ struct PublicLinkView: View {
                     }
                 }
             }
-            .navigationTitle("Link per il cliente")
+            .dieffeTitle("Link per il cliente")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

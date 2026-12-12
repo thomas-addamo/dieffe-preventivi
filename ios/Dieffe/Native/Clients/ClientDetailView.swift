@@ -25,7 +25,7 @@ struct ClientDetailView: View {
                 VStack(spacing: 10) {
                     InitialsAvatar(name: client.name, size: 84)
                     Text(client.name)
-                        .font(.df(.title2).weight(.bold))
+                        .font(.dfSerif(size: 28, relativeTo: .title))
                         .multilineTextAlignment(.center)
                     if let vat = client.vatNumber {
                         Text(vat)
@@ -97,7 +97,7 @@ struct ClientDetailView: View {
                 }
             }
         }
-        .navigationTitle(client.name)
+        .dieffeTitle(client.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if model.canEdit {

@@ -275,7 +275,7 @@ export function CantiereClient({
           <div className="surface col-span-2 lg:col-span-1">
             <div className="flex items-baseline justify-between">
               <p className="text-xs text-muted-foreground">Avanzamento</p>
-              <p className="font-display text-[28px] leading-tight">{Math.round(m.progress)}%</p>
+              <p className="text-2xl font-bold tabular-nums">{Math.round(m.progress)}%</p>
             </div>
             <ProgressBar value={m.progress} expected={m.expectedProgress} health={m.health} className="mt-2" />
             <p className="mt-1.5 text-[11px] text-muted-foreground">

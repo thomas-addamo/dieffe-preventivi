@@ -161,7 +161,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Dieffe Serif (DF-021): solo titoli delle pagine e cifre grandi isolate.
+/* Dieffe Serif (DF-021): solo titoli delle pagine; le cifre restano in Dieffe Sans.
    Non usarlo in tabelle, elenchi o nell'editor del preventivo. */
 .font-display {
   font-family: var(--font-dieffe-serif, Georgia, serif);

@@ -175,7 +175,7 @@ struct PriceListItemForm: View {
                     Section { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red) }
                 }
             }
-            .navigationTitle(editing == nil ? "Nuova voce" : "Modifica voce")
+            .dieffeTitle(editing == nil ? "Nuova voce" : "Modifica voce")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -245,7 +245,7 @@ struct PriceListPicker: View {
                     LoadingOrError(error: model.priceList.error) { await model.priceList.load() }
                 }
             }
-            .navigationTitle("Dal listino")
+            .dieffeTitle("Dal listino")
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Cerca nel listino")
             .toolbar {

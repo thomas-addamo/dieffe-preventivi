@@ -58,7 +58,7 @@ Nessun impatto.
 
 ## 8. Criteri di accettazione
 - [ ] Dieffe Sans visibile su sito (1440 e 375 px, chiaro e scuro), app Mac e iPhone
-- [ ] Dieffe Serif solo nei titoli delle pagine e nelle cifre grandi isolate (non tabelle, non editor)
+- [ ] Dieffe Serif solo nei titoli (le cifre restano in Dieffe Sans, decisione del 2026-12-12)
 - [ ] importi allineati (cifre tabellari)
 - [ ] PDF generati identici a prima
 - [ ] licenza OFL inclusa nel repo e nell'app (Impostazioni → Informazioni, o file)
@@ -92,6 +92,7 @@ Lavora la scheda DF-021 «Il font di Dieffe: Dieffe Sans e Dieffe Serif su sito,
 |---|---|
 | 2026-12-12 | Idea registrata (I-002); strada decisa: font OFL rinominato |
 | 2026-12-12 | DF-020 chiusa: Host Grotesk → Dieffe Sans, Crimson Pro → Dieffe Serif; nessun ritocco ai glifi |
+| 2026-12-12 | Thomas: Serif anche nei titoli grandi delle pagine iPhone; le cifre invece restano in Sans. Corretto |
 | 2026-12-12 | Fatta nella sessione del PM (branch `claude/project-changes-documentation-e7b724`); 🧪 Da pubblicare |
 
 ## 13. Esito
@@ -100,8 +101,8 @@ Lavora la scheda DF-021 «Il font di Dieffe: Dieffe Sans e Dieffe Serif su sito,
   - Web e Mac: `src/app/fonts/DieffeSans.woff2` (variabile 300–800, 25 KB) e `DieffeSerif.woff2` (200–900, 48 KB), istanza predefinita 400.
   - iPhone: istanze statiche in `ios/Dieffe/Resources/Fonts/` (Sans 300–800, Serif 400–700), registrate in `ios/project.yml` (`UIAppFonts`).
   - Licenza: `src/app/fonts/OFL.txt`, `ios/Dieffe/Resources/Fonts/OFL.txt`, `public/licenze/font-ofl.txt` (link in Impostazioni sul sito e riga «Font» in Impostazioni → Informazioni su iPhone).
-- **Sito e app Mac:** `next/font/local` in `src/app/layout.tsx` (Inter tolto); `--font-sans` → Dieffe Sans, nuovo `--font-serif`; tolto l'override SF Pro dell'app Mac; nuova classe `.font-display` (Serif 500, cifre tabellari) usata su: titolo delle pagine (`Page.tsx`), titolo del cantiere e percentuale di avanzamento (`CantiereClient.tsx`), saluto della dashboard (`WelcomeBriefing.tsx`), cifre dei riquadri della dashboard (`DashboardClient.tsx`). Titoli portati da 26 a 30 px (il serif sembra più piccolo a parità di corpo).
-- **iPhone:** `ios/Dieffe/Native/DieffeFont.swift` con `Font.df(_:)` (Dieffe Sans, segue Dynamic Type con `relativeTo:`) e `Font.dfSerif`; 273 `.font(.stile…)` convertiti, saltati quelli delle icone SF Symbols e i `.monospaced()`; carattere predefinito su tutta l'app; titoli grandi delle barre di navigazione in Dieffe Serif Medium, titoli piccoli in Dieffe Sans SemiBold. Serif anche su: scritta «Dieffe» del menu laterale, cifra grande della dashboard, prezzo grande del listino, titolo delle Novità.
+- **Sito e app Mac:** `next/font/local` in `src/app/layout.tsx` (Inter tolto); `--font-sans` → Dieffe Sans, nuovo `--font-serif`; tolto l'override SF Pro dell'app Mac; nuova classe `.font-display` (Serif 500) usata solo sui titoli: titolo delle pagine (`Page.tsx`), titolo del cantiere (`CantiereClient.tsx`), saluto della dashboard (`WelcomeBriefing.tsx`). Le cifre restano in Dieffe Sans (correzione di Thomas). Titoli portati da 26 a 30 px (il serif sembra più piccolo a parità di corpo).
+- **iPhone:** `ios/Dieffe/Native/DieffeFont.swift` con `Font.df(_:)` (Dieffe Sans, segue Dynamic Type con `relativeTo:`) e `Font.dfSerif`; 273 `.font(.stile…)` convertiti, saltati quelli delle icone SF Symbols e i `.monospaced()`; carattere predefinito su tutta l'app. Titoli grandi delle pagine in Dieffe Serif con `.dieffeTitle(_:)` (56 pagine): su iOS 26 le barre di SwiftUI ignorano il font di `UINavigationBarAppearance`, quindi il titolo grande è un `ToolbarItem(placement: .largeTitle)`; il titolo piccolo e il tasto indietro restano quelli di sistema. Serif anche su: scritta «Dieffe» del menu laterale, titolo delle Novità, nome del cantiere e del cliente nelle schede. Le cifre restano in Dieffe Sans.
 - **Non toccati:** PDF (usano Helvetica di react-pdf, nessun file PDF modificato), JetBrains Mono, editor del preventivo (solo il font Sans, impaginazione uguale), widget e Live Activities iPhone (restano col font di sistema).
 
 **Prove fatte**
@@ -112,5 +113,5 @@ Lavora la scheda DF-021 «Il font di Dieffe: Dieffe Sans e Dieffe Serif su sito,
 **Non provato**
 - Il sito vero con i dati (nella worktree non c'è `.env`): titoli in Serif e dashboard vanno visti dopo il deploy o nell'anteprima Vercel.
 - App Mac Electron vera.
-- Su iPhone le schermate dopo l'accesso (titoli grandi in Serif): il simulatore non ha un account.
+- Su iPhone: viste con l'account di Thomas nel simulatore Cantieri, Clienti, Preventivi (titoli in Serif, cifre in Sans) e Impostazioni (titolo piccolo invariato).
 - Confronto di un PDF prima/dopo: non serve, nessun file dei PDF è cambiato.

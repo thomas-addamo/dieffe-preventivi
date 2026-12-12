@@ -54,7 +54,7 @@ struct TrashView: View {
                 LoadingOrError(error: error) { await load() }
             }
         }
-        .navigationTitle("Cestino")
+        .dieffeTitle("Cestino")
         .refreshable { await load() }
         .task { await load() }
         .confirmationDialog(

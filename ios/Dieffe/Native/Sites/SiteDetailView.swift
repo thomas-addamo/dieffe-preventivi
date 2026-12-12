@@ -73,7 +73,7 @@ struct SiteDetailView: View {
                 LoadingOrError(error: error) { await load() }
             }
         }
-        .navigationTitle(data.map { SiteText.title($0.site.name) } ?? "Cantiere")
+        .dieffeTitle(data.map { SiteText.title($0.site.name) } ?? "Cantiere")
         .navigationBarTitleDisplayMode(.inline)
         .task {
             tab = Tab(param: initialTab)
@@ -512,7 +512,7 @@ private struct HeaderSection: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(SiteText.title(s.name))
-                        .font(.df(.title3).weight(.bold))
+                        .font(.dfSerif(size: 26, relativeTo: .title2))
                     Spacer(minLength: 6)
                     if let reason = detail.archiveReason {
                         Label("Archivio", systemImage: "archivebox.fill")
@@ -857,7 +857,7 @@ struct PhaseEditSheet: View {
                     Text("Il peso è l'importo delle lavorazioni: decide quanto la fase conta nell'avanzamento.")
                 }
             }
-            .navigationTitle("Modifica fase")
+            .dieffeTitle("Modifica fase")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Annulla") { dismiss() } }
@@ -944,7 +944,7 @@ private struct SiteSettingsSheet: View {
                     Text("Costo al giorno = squadra in cantiere + noli (ponteggio, attrezzature) + suolo pubblico. Servono per calcolare quanto costa un ritardo.")
                 }
             }
-            .navigationTitle("Tempi e costi")
+            .dieffeTitle("Tempi e costi")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Annulla") { dismiss() } }

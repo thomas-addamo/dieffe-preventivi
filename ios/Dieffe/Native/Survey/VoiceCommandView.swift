@@ -54,7 +54,7 @@ struct VoiceCommandView: View {
                     .padding(.bottom, 12)
             }
             .frame(maxWidth: .infinity)
-            .navigationTitle("Comando vocale")
+            .dieffeTitle("Comando vocale")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

@@ -117,7 +117,7 @@ struct ProfileView: View {
                 }
             }
         }
-        .navigationTitle("Profilo")
+        .dieffeTitle("Profilo")
         .navigationBarTitleDisplayMode(inSheet ? .inline : .large)
         .toolbar {
             if inSheet {
@@ -185,7 +185,7 @@ struct ChangePasswordView: View {
                     Section { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red) }
                 }
             }
-            .navigationTitle("Cambia password")
+            .dieffeTitle("Cambia password")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

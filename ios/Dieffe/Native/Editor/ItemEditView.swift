@@ -55,7 +55,7 @@ struct ItemEditView: View {
                 }
             }
             .disabled(!editable && aiWorking == nil)
-            .navigationTitle("Voce")
+            .dieffeTitle("Voce")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

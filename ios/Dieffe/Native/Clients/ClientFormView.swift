@@ -73,7 +73,7 @@ struct ClientFormView: View {
                     }
                 }
             }
-            .navigationTitle(editing == nil ? "Nuovo cliente" : "Modifica cliente")
+            .dieffeTitle(editing == nil ? "Nuovo cliente" : "Modifica cliente")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

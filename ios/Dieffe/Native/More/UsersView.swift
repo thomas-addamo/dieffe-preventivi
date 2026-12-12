@@ -33,7 +33,7 @@ struct UsersView: View {
                 LoadingOrError(error: error) { await load() }
             }
         }
-        .navigationTitle("Utenti")
+        .dieffeTitle("Utenti")
         .refreshable { await load() }
         .task { await load() }
         .toolbar {
@@ -163,7 +163,7 @@ struct UserDetailView: View {
                 }
             }
         }
-        .navigationTitle(user.name)
+        .dieffeTitle(user.name)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { name = user.name }
         .task { log = (try? await APIClient.shared.get("/api/admin/users/\(user.id)/access-log")) ?? [] }
@@ -252,7 +252,7 @@ private struct PasswordResetView: View {
                 }
                 if let error { Section { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red) } }
             }
-            .navigationTitle("Nuova password")
+            .dieffeTitle("Nuova password")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Annulla", systemImage: "xmark") { dismiss() } }
@@ -336,7 +336,7 @@ private struct NewUserView: View {
                 }
                 if let error { Section { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red) } }
             }
-            .navigationTitle("Nuovo utente")
+            .dieffeTitle("Nuovo utente")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Annulla", systemImage: "xmark") { dismiss() } }

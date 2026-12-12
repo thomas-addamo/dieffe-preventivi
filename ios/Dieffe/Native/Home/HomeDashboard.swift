@@ -72,7 +72,7 @@ struct MonthHeroCard: View {
             HStack(alignment: .bottom, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(Format.currency(insights.acceptedValueThisMonth))
-                        .font(.dfSerif(size: 38))
+                        .font(.df(size: 34, weight: .bold))
                         .monospacedDigit()
                         .minimumScaleFactor(0.6)
                         .lineLimit(1)

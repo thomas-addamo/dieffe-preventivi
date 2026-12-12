@@ -169,7 +169,7 @@ struct MilestoneAddSheet: View {
                     ForEach(phases) { p in Text("A fine «\(p.title)»").tag(p.id) }
                 }
             }
-            .navigationTitle("Nuovo SAL")
+            .dieffeTitle("Nuovo SAL")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Annulla") { dismiss() } }
@@ -312,7 +312,7 @@ struct EventSheet: View {
                     TextField("Note (protocollo, ditta, contatto…)", text: $draft.notes, axis: .vertical).lineLimit(2...5)
                 }
             }
-            .navigationTitle(draft.id == nil ? "Nuovo evento" : "Modifica evento")
+            .dieffeTitle(draft.id == nil ? "Nuovo evento" : "Modifica evento")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Annulla") { dismiss() } }
@@ -853,7 +853,7 @@ struct NoteEditSheet: View {
                     .lineLimit(4...16)
                     .focused($focused)
             }
-            .navigationTitle("Modifica nota")
+            .dieffeTitle("Modifica nota")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Annulla") { dismiss() } }

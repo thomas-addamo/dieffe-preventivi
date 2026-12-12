@@ -100,7 +100,7 @@ struct HeaderEditView: View {
                 }
             }
             .disabled(!editor.isEditable)
-            .navigationTitle("Intestazione")
+            .dieffeTitle("Intestazione")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -177,7 +177,7 @@ struct SectionEditView: View {
                 }
             }
             .disabled(!editor.isEditable)
-            .navigationTitle("Sezione \(section?.code ?? "")")
+            .dieffeTitle("Sezione \(section?.code ?? "")")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
