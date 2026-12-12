@@ -21,7 +21,7 @@
 Dettagli delle versioni fino alla 4.14.1: `pm/archivio/2026-11-roadmap-A-D.md`.
 
 ## Rami Neon di prova attivi
-- `prova-df022-mac` (`br-blue-term-alb4up9c`), DF-022: da cancellare quando Thomas lo dice
+_(nessuno al 2026-12-12: `prova-df022-mac` cancellato su richiesta di Thomas)_
 
 ## Da verificare (controlli rimasti aperti)
 > Cose pubblicate ma non ancora provate fino in fondo. Si tolgono da qui quando sono provate.

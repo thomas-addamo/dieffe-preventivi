@@ -107,6 +107,6 @@ Fatte le tappe a, b e c; la d (liste a tabella) provata e annullata su richiesta
 
 **Per pubblicare servono due passi:** il sito (push su `main`, Vercel) e **una nuova app Mac** (tag `v4.16.0` → GitHub Actions «Build app desktop» → Release; l'app si aggiorna da lì). Senza la nuova app Mac il tasto destro e le conferme restano quelli di prima; la cornice a tutta finestra invece arriva subito col sito.
 
-**Pubblicata il 2026-12-12:** sito su `main` (9e7d91d) e tag `v4.16.0` per la nuova app Mac.
+**Pubblicata il 2026-12-12:** sito su `main` (9e7d91d) e tag `v4.16.0` per la nuova app Mac. Ramo Neon `prova-df022-mac` cancellato il 2026-12-12 su richiesta di Thomas.
 
 **Non provato:** macOS precedente a 26 (`data-os-legacy`), build Windows, l'app Mac compilata vera (provata la copia di sviluppo collegata al sito locale).
