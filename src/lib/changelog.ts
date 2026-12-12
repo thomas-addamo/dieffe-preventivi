@@ -43,6 +43,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.15.0",
+    date: "2026-12-12",
+    headline: "Il carattere di Dieffe",
+    highlights: [
+      {
+        icon: "format",
+        title: "Dieffe Sans e Dieffe Serif",
+        description: "Un carattere tutto nostro su sito, app Mac e iPhone: Dieffe Sans per i testi e le cifre, Dieffe Serif per i titoli delle pagine. I PDF dei preventivi non cambiano.",
+      },
+    ],
+  },
+  {
     version: "4.14.1",
     date: "2026-12-04",
     headline: "La firma di chi ha fatto l'app",
