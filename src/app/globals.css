@@ -144,7 +144,8 @@
   --shadow-float: 0 -1px 3px rgb(16 24 40 / 0.04), 0 -8px 30px rgb(16 24 40 / 0.10);
   --shadow-fab: 0 4px 12px rgb(30 64 175 / 0.30), 0 2px 4px rgb(30 64 175 / 0.20);
 
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-dieffe-sans);
+  --font-serif: var(--font-dieffe-serif);
   --font-mono: var(--font-jetbrains-mono);
 }
 
@@ -155,10 +156,18 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-inter, system-ui, sans-serif);
-  font-feature-settings: "cv11", "ss01";
+  font-family: var(--font-dieffe-sans, system-ui, sans-serif);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* Dieffe Serif (DF-021): solo titoli delle pagine e cifre grandi isolate.
+   Non usarlo in tabelle, elenchi o nell'editor del preventivo. */
+.font-display {
+  font-family: var(--font-dieffe-serif, Georgia, serif);
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.015em;
 }
 
 /* Superficie standard (card): raggio e padding legati, così i controlli da
@@ -447,16 +456,12 @@ body {
   overscroll-behavior: none;
 }
 
-/* Font di sistema (SF Pro su Mac, Segoe UI Variable su Windows) */
 [data-shell="desktop"][data-os-legacy] {
   --desk-window-radius: 10px;
   --desk-gap: 5px;             /* → pannello 5px */
 }
 
 [data-shell="desktop"] body {
-  --font-inter: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text",
-    "Segoe UI", system-ui, sans-serif;
-  font-feature-settings: normal;
   overscroll-behavior: none;
 }
 

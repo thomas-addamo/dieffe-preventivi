@@ -65,7 +65,7 @@ struct HomeView: View {
                     Section {
                         Label("La firma dell'app scade \(expiry.formatted(.relative(presentation: .named))). Tieni l'iPhone sulla stessa Wi‑Fi del Mac o collegalo: il Mac la rinnova da solo.",
                               systemImage: "clock.badge.exclamationmark")
-                            .font(.subheadline)
+                            .font(.df(.subheadline))
                             .foregroundStyle(.orange)
                     }
                 }
@@ -105,7 +105,7 @@ struct HomeView: View {
                             }
                         } header: {
                             Label("Da seguire", systemImage: "bell.and.waves.left.and.right")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.df(.subheadline).weight(.semibold))
                                 .foregroundStyle(.primary)
                                 .textCase(nil)
                         } footer: {
@@ -127,7 +127,7 @@ struct HomeView: View {
                             .scrollIndicators(.hidden)
                         } header: {
                             Text("Aperti di recente")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.df(.subheadline).weight(.semibold))
                                 .foregroundStyle(.primary)
                                 .textCase(nil)
                                 .padding(.horizontal, 16)
@@ -142,11 +142,11 @@ struct HomeView: View {
                 } header: {
                     HStack {
                         Text("Archivio")
-                            .font(.title3.weight(.bold))
+                            .font(.df(.title3).weight(.bold))
                             .foregroundStyle(.primary)
                         Spacer()
                         Text(Format.count(groups.count, "preventivo", "preventivi"))
-                            .font(.footnote)
+                            .font(.df(.footnote))
                             .monospacedDigit()
                     }
                     .textCase(nil)

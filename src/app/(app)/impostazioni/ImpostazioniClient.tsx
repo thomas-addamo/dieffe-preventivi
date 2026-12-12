@@ -301,6 +301,7 @@ export function ImpostazioniClient({
             Dieffe Preventivi · v{APP_VERSION}
           </div>
           <ThoaddFirma className="mt-1 px-3" />
+          <FontLicenseLink className="mt-1 px-3" />
         </nav>
 
         {/* Contenuto */}
@@ -734,11 +735,26 @@ export function ImpostazioniClient({
               Dieffe Preventivi · v{APP_VERSION}
             </p>
             <ThoaddFirma className="mt-1" />
+            <FontLicenseLink className="mt-1" />
           </div>
         </div>
       </div>
 
       <ChangePasswordDialog open={showChangePassword} onOpenChange={setShowChangePassword} />
     </Page>
+  );
+}
+
+/** Licenza dei font dell'app (DF-021): Dieffe Sans e Dieffe Serif sono SIL OFL 1.1. */
+function FontLicenseLink({ className }: { className?: string }) {
+  return (
+    <a
+      href="/licenze/font-ofl.txt"
+      target="_blank"
+      rel="noopener"
+      className={`block text-[11px] text-muted-foreground/60 hover:text-muted-foreground ${className ?? ""}`}
+    >
+      Font Dieffe Sans e Dieffe Serif · licenza OFL
+    </a>
   );
 }

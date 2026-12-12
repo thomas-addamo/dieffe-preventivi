@@ -5,7 +5,7 @@ struct StatusBadge: View {
 
     var body: some View {
         Text(status.label)
-            .font(.caption2.weight(.semibold))
+            .font(.df(.caption2).weight(.semibold))
             .padding(.horizontal, 7)
             .padding(.vertical, 2)
             .foregroundStyle(status.color)
@@ -34,7 +34,7 @@ struct QuoteRow: View {
                         .foregroundStyle(Color.accentColor)
                     if quote.isExtra {
                         Text("Extra")
-                            .font(.caption2.weight(.semibold))
+                            .font(.df(.caption2).weight(.semibold))
                             .padding(.horizontal, 5)
                             .foregroundStyle(.orange)
                             .background(Color.orange.opacity(0.14), in: Capsule())
@@ -47,13 +47,13 @@ struct QuoteRow: View {
                     }
                 }
                 Text(quote.title)
-                    .font(.body.weight(.semibold))
+                    .font(.df(.body).weight(.semibold))
                     .foregroundStyle(.primary)
                     .lineLimit(2)
                 HStack(spacing: 6) {
                     StatusBadge(status: quote.status)
                     Text(quote.clientName ?? quote.authorName)
-                        .font(.caption)
+                        .font(.df(.caption))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
@@ -63,11 +63,11 @@ struct QuoteRow: View {
 
             VStack(alignment: .trailing, spacing: 4) {
                 Text(Format.currency(quote.total))
-                    .font(.subheadline.weight(.semibold))
+                    .font(.df(.subheadline).weight(.semibold))
                     .monospacedDigit()
                     .foregroundStyle(.primary)
                 Text(Format.date(quote.createdAt))
-                    .font(.caption2)
+                    .font(.df(.caption2))
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
                 if let extras {
@@ -77,7 +77,7 @@ struct QuoteRow: View {
                             Image(systemName: "chevron.down")
                                 .rotationEffect(.degrees(extras.expanded ? 180 : 0))
                         }
-                        .font(.caption2.weight(.semibold))
+                        .font(.df(.caption2).weight(.semibold))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
                         .foregroundStyle(.orange)

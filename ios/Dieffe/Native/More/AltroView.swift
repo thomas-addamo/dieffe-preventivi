@@ -108,14 +108,14 @@ private struct MoreRow: View {
                 Text(title)
                     .foregroundStyle(Color.primary)
                 Text(subtitle)
-                    .font(.caption)
+                    .font(.df(.caption))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
             Spacer(minLength: 4)
             if badge > 0 {
                 Text(badge > 99 ? "99+" : "\(badge)")
-                    .font(.caption.weight(.bold))
+                    .font(.df(.caption).weight(.bold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 2)
@@ -211,17 +211,17 @@ struct HelpView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         if messages.isEmpty {
                             Text("Chiedi come si usa l'app: l'assistente conosce tutte le funzioni.")
-                                .font(.subheadline)
+                                .font(.df(.subheadline))
                                 .foregroundStyle(.secondary)
                             ForEach(suggestions, id: \.self) { s in
                                 Button(s) { ask(s) }
                                     .buttonStyle(.bordered)
-                                    .font(.subheadline)
+                                    .font(.df(.subheadline))
                             }
                         }
                         ForEach(messages) { m in
                             Text(LocalizedStringKey(m.content))
-                                .font(.subheadline)
+                                .font(.df(.subheadline))
                                 .padding(12)
                                 .foregroundStyle(m.role == "user" ? .white : .primary)
                                 .background(m.role == "user" ? Color.accentColor : Color(.secondarySystemGroupedBackground),

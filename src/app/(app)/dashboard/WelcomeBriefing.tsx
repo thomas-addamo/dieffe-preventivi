@@ -89,7 +89,7 @@ export function WelcomeBriefing({
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground" suppressHydrationWarning>
             {today}
           </p>
-          <h1 className="mt-1 min-w-0 text-[26px] font-bold leading-tight tracking-tight md:text-[30px]">
+          <h1 className="font-display mt-1 min-w-0 text-[30px] leading-tight md:text-[34px]">
             {hour === null ? "Ciao" : greeting(hour)}, {firstName}
           </h1>
         </div>

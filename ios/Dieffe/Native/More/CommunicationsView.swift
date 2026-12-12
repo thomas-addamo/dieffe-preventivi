@@ -139,20 +139,20 @@ private struct CommunicationRow: View {
                     .foregroundStyle(Color.accentColor)
                 Spacer()
                 Text(Format.date(item.documentDate))
-                    .font(.caption)
+                    .font(.df(.caption))
                     .foregroundStyle(.secondary)
             }
             Text(item.subject.isEmpty ? "Senza oggetto" : item.subject)
-                .font(.body.weight(.semibold))
+                .font(.df(.body).weight(.semibold))
                 .lineLimit(2)
             if !item.recipients.isEmpty {
                 Text(item.recipients.map { $0.name.isEmpty ? $0.kindLabel : $0.name }.joined(separator: ", "))
-                    .font(.caption)
+                    .font(.df(.caption))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
             Text(item.preview)
-                .font(.caption)
+                .font(.df(.caption))
                 .foregroundStyle(.tertiary)
                 .lineLimit(2)
         }
@@ -223,10 +223,10 @@ struct CommunicationEditor: View {
                 Section {
                     if advanced {
                         Text(RichText.attributed(LetterDoc.toText(draft.body)))
-                            .font(.subheadline)
+                            .font(.df(.subheadline))
                         Label("Questa lettera ha una formattazione avanzata (colori, dimensioni o allineamenti): il testo si modifica dal sito.",
                               systemImage: "info.circle")
-                            .font(.footnote)
+                            .font(.df(.footnote))
                             .foregroundStyle(.secondary)
                         Button("Modifica il testo nel sito", systemImage: "safari") {
                             dismiss()
@@ -381,13 +381,13 @@ private struct RecipientEditor: View {
                     } label: {
                         Label("Dai clienti", systemImage: "person.crop.circle")
                     }
-                    .font(.subheadline)
+                    .font(.df(.subheadline))
                 }
             }
             TextField("Formula", text: $recipient.salutation, prompt: Text("Formula (es. Spett.le)"))
                 .foregroundStyle(.secondary)
             TextField("Nome", text: $recipient.name, prompt: Text(recipient.kind == "condomini" ? "Condominio…" : "Nome"))
-                .font(.body.weight(.semibold))
+                .font(.df(.body).weight(.semibold))
             TextField("Indirizzo", text: $recipient.address, prompt: Text("Indirizzo"), axis: .vertical)
             TextField("Email", text: $recipient.email, prompt: Text("Email"))
                 .keyboardType(.emailAddress)

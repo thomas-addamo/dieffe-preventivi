@@ -7,11 +7,13 @@ struct DieffeApp: App {
 
     init() {
         LocalNotifier.registerBackgroundTask()
+        DieffeFont.applyAppearance()
     }
 
     var body: some Scene {
         WindowGroup {
             RootView()
+                .font(.df(.body))
                 .environment(model)
                 .tint(Color.accentColor)
                 .preferredColorScheme(appearance.colorScheme)

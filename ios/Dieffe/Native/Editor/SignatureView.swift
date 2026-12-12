@@ -22,7 +22,7 @@ struct SignatureSection: View {
         } else if quote.status == .accepted {
             Section("Firma del cliente") {
                 Label("Accettato senza firma digitale: lo stato è stato impostato a mano.", systemImage: "signature")
-                    .font(.footnote)
+                    .font(.df(.footnote))
                     .foregroundStyle(.secondary)
             }
         }
@@ -39,8 +39,8 @@ private struct SignatureSummary: View {
                     .font(.title3)
                     .foregroundStyle(signature.accepted ? .green : .red)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(signature.signerName).font(.subheadline.weight(.semibold))
-                    Text(subtitle).font(.caption).foregroundStyle(.secondary)
+                    Text(signature.signerName).font(.df(.subheadline).weight(.semibold))
+                    Text(subtitle).font(.df(.caption)).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
@@ -50,7 +50,7 @@ private struct SignatureSummary: View {
                     .frame(height: 84)
             } else if signature.accepted {
                 Text("Il cliente ha accettato senza disegnare la firma.")
-                    .font(.caption)
+                    .font(.df(.caption))
                     .foregroundStyle(.secondary)
             }
         }

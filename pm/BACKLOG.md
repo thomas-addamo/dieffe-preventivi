@@ -13,13 +13,13 @@
 |---|---|---|---|
 | D1 | Sopralluogo con IA vocale (iPhone) | 🚀 4.10–4.13 | prova su iPhone vero (vedi `RILASCI.md`) |
 | D3 | Sopralluogo: annotazioni, foto, logistica | 🚀 4.14.0 | foto e sopralluogo vero su iPhone |
+| DF-021 | Font Dieffe Sans / Serif ovunque | 🧪 | pubblicazione; vedere titoli in Serif con i dati veri |
 | D5 | Firma thoadd. in Impostazioni | 🚀 4.14.1 | vista dopo l'accesso, iPhone 17 pro |
 
 ## 📝 Pronte (in ordine di lavoro)
 | # | ID | Titolo | Tipo | Pr. | Taglia | Rischio | Modello · effort | Scheda |
 |---|---|---|---|---|---|---|---|---|
-| 1 | DF-021 | Font Dieffe Sans / Serif ovunque (Host Grotesk + Crimson Pro) | 🎨 | P2 | M | medio | Opus 5.5 · high | `schede/DF-021-font-dieffe.md` |
-| 2 | DF-022 | App Mac più nativa, pagine a tutta finestra (stile B) | 🎨 | P1 | L | medio | Opus 5.5 · xhigh · Piano | `schede/DF-022-redesign-mac.md` |
+| 1 | DF-022 | App Mac più nativa, pagine a tutta finestra (stile B) | 🎨 | P1 | L | medio | Opus 5.5 · xhigh · Piano | `schede/DF-022-redesign-mac.md` |
 
 ## 🔍 In analisi
 | ID | Titolo | Tipo | Cosa manca per essere pronta |

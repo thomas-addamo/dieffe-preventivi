@@ -86,10 +86,10 @@ struct ImportQuoteView: View {
             ProgressView()
                 .controlSize(.large)
             Text("Analisi di \(name)")
-                .font(.headline)
+                .font(.df(.headline))
                 .multilineTextAlignment(.center)
             Text("Può richiedere fino a un minuto.")
-                .font(.subheadline)
+                .font(.df(.subheadline))
                 .foregroundStyle(.secondary)
         }
         .padding(32)
@@ -150,7 +150,7 @@ struct ImportQuoteView: View {
                 if result.totalMismatch {
                     Label("Il totale indicato nel documento non coincide: controlla le voci nell'editor dopo l'importazione.",
                           systemImage: "exclamationmark.triangle.fill")
-                        .font(.footnote)
+                        .font(.df(.footnote))
                         .foregroundStyle(.orange)
                 }
             }

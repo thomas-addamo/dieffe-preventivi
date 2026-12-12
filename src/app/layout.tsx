@@ -1,14 +1,29 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/shared/ThemeProvider";
 import { SplashScreen } from "@/components/shared/SplashScreen";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
+// Font dell'app (DF-021): Dieffe Sans = Host Grotesk rinominato, Dieffe Serif =
+// Crimson Pro rinominato, entrambi SIL OFL 1.1 (licenza in ./fonts/OFL.txt).
+// Variabili, quindi un solo file per tutti i pesi. I PDF usano i loro font.
+const dieffeSans = localFont({
+  src: "./fonts/DieffeSans.woff2",
+  weight: "300 800",
+  variable: "--font-dieffe-sans",
   display: "swap",
+  fallback: ["system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+});
+
+const dieffeSerif = localFont({
+  src: "./fonts/DieffeSerif.woff2",
+  weight: "200 900",
+  variable: "--font-dieffe-serif",
+  display: "swap",
+  adjustFontFallback: "Times New Roman",
+  fallback: ["Georgia", "serif"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -59,7 +74,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||((!t||t==='system')&&window.matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}})()` }} />
       </head>
       <body
-        className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
+        className={`${dieffeSans.variable} ${dieffeSerif.variable} ${jetbrainsMono.variable} h-full antialiased`}
       >
         <ThemeProvider>
           <SplashScreen />

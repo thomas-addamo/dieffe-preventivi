@@ -18,14 +18,14 @@ struct PriceRow: View {
                     }
                     if showFlags && !item.isActive {
                         Text("Disattivata")
-                            .font(.caption2.weight(.semibold))
+                            .font(.df(.caption2).weight(.semibold))
                             .padding(.horizontal, 5)
                             .background(Color.gray.opacity(0.15), in: Capsule())
                             .foregroundStyle(.secondary)
                     }
                 }
                 Text(item.description)
-                    .font(.subheadline)
+                    .font(.df(.subheadline))
                     .foregroundStyle(item.isActive ? Color.primary : Color.secondary)
                     .lineLimit(3)
                     .multilineTextAlignment(.leading)
@@ -33,10 +33,10 @@ struct PriceRow: View {
             Spacer(minLength: 6)
             VStack(alignment: .trailing, spacing: 2) {
                 Text(Format.currency(item.unitPrice))
-                    .font(.subheadline.weight(.semibold))
+                    .font(.df(.subheadline).weight(.semibold))
                     .monospacedDigit()
                 Text("/ \(item.unitOfMeasure)")
-                    .font(.caption2)
+                    .font(.df(.caption2))
                     .foregroundStyle(.secondary)
             }
         }

@@ -42,7 +42,7 @@ struct SendNotificationView: View {
                                 .background(t.color.gradient, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(t.label).foregroundStyle(Color.primary)
-                                Text(t.detail).font(.caption).foregroundStyle(Color.secondary)
+                                Text(t.detail).font(.df(.caption)).foregroundStyle(Color.secondary)
                             }
                             Spacer()
                             if type == t.value {
@@ -61,7 +61,7 @@ struct SendNotificationView: View {
                     .autocorrectionDisabled()
                     .font(.body.monospaced())
                 if let linkError {
-                    Label(linkError, systemImage: "exclamationmark.circle").font(.footnote).foregroundStyle(.red)
+                    Label(linkError, systemImage: "exclamationmark.circle").font(.df(.footnote)).foregroundStyle(.red)
                 }
             } header: {
                 Text("Contenuto")

@@ -78,7 +78,7 @@ struct SendEmailView: View {
                 Section {
                     Label("L'invio non è ancora attivo: manca la password per le app di Gmail. Puoi preparare la mail e vedere l'anteprima.",
                           systemImage: "exclamationmark.triangle.fill")
-                        .font(.footnote)
+                        .font(.df(.footnote))
                         .foregroundStyle(.orange)
                 }
             }
@@ -128,7 +128,7 @@ struct SendEmailView: View {
             if draft.closed {
                 Section {
                     Text("Il preventivo è già \(draft.status == "accepted" ? "accettato" : "rifiutato"): verrà inviato solo il PDF, senza link.")
-                        .font(.footnote)
+                        .font(.df(.footnote))
                         .foregroundStyle(.secondary)
                 }
             } else {
@@ -229,7 +229,7 @@ struct SendEmailView: View {
         VStack(alignment: .leading, spacing: 2) {
             if let name = draft.contacts.first(where: { $0.email?.lowercased() == address })?.name {
                 Text(name)
-                Text(address).font(.caption).foregroundStyle(.secondary)
+                Text(address).font(.df(.caption)).foregroundStyle(.secondary)
             } else {
                 Text(address)
             }
@@ -259,7 +259,7 @@ struct SendEmailView: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(contact.name).foregroundStyle(.primary)
-                        Text(contact.email ?? "").font(.caption).foregroundStyle(.secondary)
+                        Text(contact.email ?? "").font(.df(.caption)).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -294,9 +294,9 @@ struct SendEmailView: View {
             Section {
                 Label {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Preventivo inviato").font(.headline)
+                        Text("Preventivo inviato").font(.df(.headline))
                         Text("\(sent.recipients) \(sent.recipients == 1 ? "destinatario" : "destinatari") · la trovi anche in “Inviati” su Gmail")
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(.df(.footnote)).foregroundStyle(.secondary)
                     }
                 } icon: {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(.green).font(.title2)

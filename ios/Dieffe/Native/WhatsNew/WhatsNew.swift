@@ -99,10 +99,10 @@ struct WhatsNewView: View {
                 VStack(spacing: 36) {
                     VStack(spacing: 10) {
                         Text("Novità di\nDieffe Preventivi")
-                            .font(.largeTitle.bold())
+                            .font(.dfSerif(.largeTitle))
                             .multilineTextAlignment(.center)
                         Text("Versione \(entry.version) · \(entry.headline)")
-                            .font(.subheadline)
+                            .font(.df(.subheadline))
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                     }
@@ -117,9 +117,9 @@ struct WhatsNewView: View {
                                     .symbolRenderingMode(.hierarchical)
                                     .frame(width: 44)
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(item.title).font(.headline)
+                                    Text(item.title).font(.df(.headline))
                                     Text(item.description)
-                                        .font(.subheadline)
+                                        .font(.df(.subheadline))
                                         .foregroundStyle(.secondary)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
@@ -138,7 +138,7 @@ struct WhatsNewView: View {
                 dismiss()
             } label: {
                 Text("Continua")
-                    .font(.headline)
+                    .font(.df(.headline))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
             }

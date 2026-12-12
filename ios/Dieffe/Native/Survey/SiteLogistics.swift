@@ -83,11 +83,11 @@ struct LogisticsPickerRows: View {
                         .contentTransition(.symbolEffect(.replace))
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 8) {
-                            Text("\(level.rawValue). \(level.title)").font(.subheadline.weight(.semibold))
+                            Text("\(level.rawValue). \(level.title)").font(.df(.subheadline).weight(.semibold))
                             LogisticsDots(level: level)
                         }
                         Text(level.detail)
-                            .font(.caption)
+                            .font(.df(.caption))
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -118,16 +118,16 @@ struct LogisticsSummaryRow: View {
                 .frame(width: 32, height: 32)
                 .background((level?.tint ?? .gray).gradient, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
-                Text("Logistica di cantiere").font(.caption).foregroundStyle(.secondary)
+                Text("Logistica di cantiere").font(.df(.caption)).foregroundStyle(.secondary)
                 if let level {
                     HStack(spacing: 8) {
-                        Text(level.title).font(.subheadline.weight(.semibold))
+                        Text(level.title).font(.df(.subheadline).weight(.semibold))
                         LogisticsDots(level: level)
                     }
-                    Text(level.detail).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                    Text(level.detail).font(.df(.caption)).foregroundStyle(.secondary).lineLimit(2)
                 } else {
                     Text(editable ? "Da indicare dopo il sopralluogo" : "Non indicata")
-                        .font(.subheadline)
+                        .font(.df(.subheadline))
                         .foregroundStyle(.secondary)
                 }
             }

@@ -285,10 +285,10 @@ struct SurveyView: View {
             Spacer()
             VStack(spacing: 1) {
                 Text(isDemo ? "Sopralluogo · prova" : "Sopralluogo")
-                    .font(.headline)
+                    .font(.df(.headline))
                 TimelineView(.periodic(from: .now, by: 1)) { ctx in
                     Text(elapsed(at: ctx.date))
-                        .font(.caption.monospacedDigit())
+                        .font(.df(.caption).monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
             }
@@ -310,7 +310,7 @@ struct SurveyView: View {
                 Text(paused ? "In pausa" : mood == .thinking ? "Sto mettendo in ordine…" : "Ti ascolto: descrivi i lavori")
             }
         }
-        .font(.subheadline.weight(.medium))
+        .font(.df(.subheadline).weight(.medium))
         .foregroundStyle(.secondary)
         .multilineTextAlignment(.center)
         .padding(.horizontal, 30)
@@ -333,7 +333,7 @@ struct SurveyView: View {
                     .overlay(alignment: .topTrailing) {
                         if !shots.isEmpty {
                             Text("\(shots.count)")
-                                .font(.caption2.weight(.bold))
+                                .font(.df(.caption2).weight(.bold))
                                 .foregroundStyle(.white)
                                 .padding(5)
                                 .background(Color.accentColor, in: Circle())
@@ -358,7 +358,7 @@ struct SurveyView: View {
                     .overlay(alignment: .topTrailing) {
                         if !annotations.isEmpty {
                             Text("\(annotations.count)")
-                                .font(.caption2.weight(.bold))
+                                .font(.df(.caption2).weight(.bold))
                                 .foregroundStyle(.white)
                                 .padding(5)
                                 .background(Color.teal, in: Circle())
@@ -379,7 +379,7 @@ struct SurveyView: View {
                         .fixedSize()
                     Image(systemName: paused ? "mic.fill" : "pause.fill")
                 }
-                .font(.headline)
+                .font(.df(.headline))
                 .frame(maxWidth: .infinity, minHeight: 64)
                 .contentTransition(.symbolEffect(.replace))
                 .accessibilityLabel(paused ? "Riprendi" : "Pausa")
@@ -391,7 +391,7 @@ struct SurveyView: View {
                 finish()
             } label: {
                 Text("Fine")
-                    .font(.headline)
+                    .font(.df(.headline))
                     .foregroundStyle(.white)
                     .frame(width: 88, height: 64)
             }
@@ -785,7 +785,7 @@ private struct DraftSheet: View {
                             ForEach(notes) { note in
                                 HStack(alignment: .top, spacing: 8) {
                                     Label(note.text, systemImage: "lightbulb")
-                                        .font(.subheadline)
+                                        .font(.df(.subheadline))
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                     if !demo {
                                         RemoveButton(label: "Togli la nota") { onRemoveNote(note) }
@@ -803,7 +803,7 @@ private struct DraftSheet: View {
                             ForEach(annotations) { note in
                                 HStack(alignment: .top, spacing: 8) {
                                     Label(note.text, systemImage: "square.and.pencil")
-                                        .font(.subheadline)
+                                        .font(.df(.subheadline))
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                     RemoveButton(label: "Togli l'annotazione") { onRemoveAnnotation(note) }
                                 }
@@ -857,19 +857,19 @@ private struct DraftSheet: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(context.parentQuoteID != nil ? "Lavoro extra" : "Bozza del preventivo")
-                .font(.caption.weight(.semibold))
+                .font(.df(.caption).weight(.semibold))
                 .foregroundStyle(Color.accentColor)
             Text(title?.isEmpty == false ? title! : (context.parentTitle ?? "Nuovo sopralluogo"))
                 .contentTransition(.opacity)
-                .font(.title3.weight(.bold))
+                .font(.df(.title3).weight(.bold))
                 .lineLimit(2)
             if let client = client ?? context.client.map({ SurveyClient(id: $0.id, name: $0.name) }) {
                 VStack(alignment: .leading, spacing: 1) {
                     Label(client.name, systemImage: client.id == nil ? "person.badge.plus" : "person")
-                        .font(.subheadline)
+                        .font(.df(.subheadline))
                     if let details = client.details {
                         Text(details)
-                            .font(.caption)
+                            .font(.df(.caption))
                             .lineLimit(2)
                             .padding(.leading, 26)
                     }
@@ -879,7 +879,7 @@ private struct DraftSheet: View {
             }
             if offline {
                 Label("Senza rete: il testo è al sicuro e verrà elaborato appena torna la connessione.", systemImage: "wifi.slash")
-                    .font(.caption)
+                    .font(.df(.caption))
                     .foregroundStyle(.orange)
                     .padding(.top, 4)
                     .transition(.opacity)
@@ -895,7 +895,7 @@ private struct DraftSheet: View {
                 .foregroundStyle(.secondary)
                 .symbolEffect(.variableColor.iterative, options: .repeating)
             Text("Descrivi i lavori: le voci e le note compariranno qui mentre parli.")
-                .font(.subheadline)
+                .font(.df(.subheadline))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
@@ -963,19 +963,19 @@ private struct ItemRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             Text("\(index)")
-                .font(.caption.weight(.bold).monospacedDigit())
+                .font(.df(.caption).weight(.bold).monospacedDigit())
                 .foregroundStyle(.white)
                 .frame(width: 22, height: 22)
                 .background(Color.accentColor, in: Circle())
             // Le voci lunghe vanno a capo; la quantità resta intera a destra, in alto.
             Text(item.text)
-                .font(.subheadline.weight(.medium))
+                .font(.df(.subheadline).weight(.medium))
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .trailing, spacing: 4) {
                 if let quantity = item.quantity {
                     Text(quantity)
-                        .font(.caption.weight(.semibold).monospacedDigit())
+                        .font(.df(.caption).weight(.semibold).monospacedDigit())
                         .lineLimit(1)
                         .fixedSize()
                         .padding(.horizontal, 8)
@@ -984,7 +984,7 @@ private struct ItemRow: View {
                 }
                 if let price = item.price {
                     Text(price, format: .currency(code: "EUR"))
-                        .font(.caption.weight(.semibold).monospacedDigit())
+                        .font(.df(.caption).weight(.semibold).monospacedDigit())
                         .foregroundStyle(Color.accentColor)
                         .lineLimit(1)
                         .fixedSize()
@@ -1058,7 +1058,7 @@ struct SurveyReviewView: View {
                         Label(client.id == nil ? "\(client.name) — nuovo, va in rubrica" : client.name,
                               systemImage: client.id == nil ? "person.badge.plus" : "person")
                         if let details = client.details {
-                            Text(details).font(.footnote).foregroundStyle(.secondary)
+                            Text(details).font(.df(.footnote)).foregroundStyle(.secondary)
                         }
                     }
                 }
@@ -1079,7 +1079,7 @@ struct SurveyReviewView: View {
                 if !annotations.isEmpty {
                     Section {
                         ForEach(annotations, id: \.self) { a in
-                            Label(a, systemImage: "square.and.pencil").font(.subheadline)
+                            Label(a, systemImage: "square.and.pencil").font(.df(.subheadline))
                         }
                     } header: {
                         Text("Annotazioni (\(annotations.count))")
@@ -1120,7 +1120,7 @@ struct SurveyReviewView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     if saving {
-                        HStack(spacing: 6) { ProgressView(); Text(progress).font(.caption) }
+                        HStack(spacing: 6) { ProgressView(); Text(progress).font(.df(.caption)) }
                     } else {
                         Button("Salva") { save() }
                             .fontWeight(.semibold)

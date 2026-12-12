@@ -93,7 +93,7 @@ struct CompanySettingsView: View {
                 field("Email", text(\.email)).keyboardType(.emailAddress).textInputAutocapitalization(.never)
                 field("Sito web", text(\.website)).keyboardType(.URL).textInputAutocapitalization(.never)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Indirizzo").font(.caption).foregroundStyle(.secondary)
+                    Text("Indirizzo").font(.df(.caption)).foregroundStyle(.secondary)
                     TextField("Indirizzo", text: text(\.address), axis: .vertical)
                 }
             }

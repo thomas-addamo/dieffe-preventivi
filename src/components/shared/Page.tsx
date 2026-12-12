@@ -54,7 +54,7 @@ export function PageHeader({
   return (
     <div className={cn("mb-5 flex items-end justify-between gap-3 md:mb-6", className)}>
       <div className="min-w-0">
-        <h1 className="flex items-center gap-2 text-[26px] font-bold leading-tight tracking-tight">
+        <h1 className="font-display flex items-center gap-2 text-[30px] leading-tight">
           {icon}
           <span className="min-w-0 break-words">{title}</span>
         </h1>

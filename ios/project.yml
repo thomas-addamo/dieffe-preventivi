@@ -76,6 +76,8 @@ targets:
         # Commit della build (lo imposta Tools/auto-update/agent.sh).
         DieffeCommit: $(DIEFFE_COMMIT)
         ITSAppUsesNonExemptEncryption: false
+        # Font dell'app (DF-021), in Dieffe/Resources/Fonts.
+        UIAppFonts: [DieffeSans-Light.ttf, DieffeSans-Regular.ttf, DieffeSans-Medium.ttf, DieffeSans-SemiBold.ttf, DieffeSans-Bold.ttf, DieffeSans-ExtraBold.ttf, DieffeSerif-Regular.ttf, DieffeSerif-Medium.ttf, DieffeSerif-SemiBold.ttf, DieffeSerif-Bold.ttf]
         CFBundleDevelopmentRegion: it
         CFBundleLocalizations: [it]
         # Attività in tempo reale: Dynamic Island e schermata di blocco.

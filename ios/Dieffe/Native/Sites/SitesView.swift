@@ -61,7 +61,7 @@ struct SitesView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     HStack(spacing: 6) {
                         ProgressView().controlSize(.small)
-                        Text("L'IA prepara i cantieri").font(.caption)
+                        Text("L'IA prepara i cantieri").font(.df(.caption))
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -200,7 +200,7 @@ struct SitesView: View {
             : ("hammer", "Nessun cantiere in corso.")
         VStack(spacing: 8) {
             Image(systemName: symbol).font(.title2).foregroundStyle(.tertiary)
-            Text(text).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Text(text).font(.df(.subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 20)
@@ -276,16 +276,16 @@ private struct SelectedSiteCard: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 10) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(site.headline).font(.headline).lineLimit(1)
+                    Text(site.headline).font(.df(.headline)).lineLimit(1)
                     if site.street != nil, let client = site.clientName {
                         Label(client, systemImage: "person.fill")
                             .labelStyle(TightLabel())
-                            .font(.subheadline)
+                            .font(.df(.subheadline))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
                     Text([site.locality, site.title].compactMap { $0 }.joined(separator: " · "))
-                        .font(.caption)
+                        .font(.df(.caption))
                         .foregroundStyle(.tertiary)
                         .lineLimit(1)
                 }
@@ -328,7 +328,7 @@ private struct CardButton: View {
             Image(systemName: symbol).imageScale(.small)
             Text(title)
         }
-        .font(.subheadline.weight(.semibold))
+        .font(.df(.subheadline).weight(.semibold))
         .lineLimit(1)
         .foregroundStyle(prominent ? Color.white : Color.accentColor)
         .frame(maxWidth: .infinity, minHeight: 44)
@@ -389,16 +389,16 @@ private struct Kpi: View {
                 Image(systemName: symbol)
                 Text(title)
             }
-            .font(.caption.weight(.semibold))
+            .font(.df(.caption).weight(.semibold))
             .foregroundStyle(tint)
             .lineLimit(1)
             Text(value)
-                .font(.title3.weight(.bold))
+                .font(.df(.title3).weight(.bold))
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(footer)
-                .font(.caption2)
+                .font(.df(.caption2))
                 .foregroundStyle(.secondary)
                 .lineLimit(2, reservesSpace: true)
             Spacer(minLength: 0)
@@ -423,14 +423,14 @@ struct SiteRow: View {
             SiteRing(site: site)
             VStack(alignment: .leading, spacing: 5) {
                 Text(site.headline)
-                    .font(.body.weight(.semibold))
+                    .font(.df(.body).weight(.semibold))
                     .lineLimit(1)
                 subtitle
-                    .font(.subheadline)
+                    .font(.df(.subheadline))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                 status(m)
-                    .font(.caption)
+                    .font(.df(.caption))
                     .lineLimit(1)
                     .padding(.top, 1)
             }
@@ -547,7 +547,7 @@ struct SiteFilterBar<Value: Hashable>: View {
                                     .foregroundStyle(selected ? Color.white.opacity(0.85) : Color.secondary)
                             }
                         }
-                        .font(.subheadline.weight(.semibold))
+                        .font(.df(.subheadline).weight(.semibold))
                         .padding(.horizontal, 14)
                         .frame(minHeight: 44)
                         .foregroundStyle(selected ? Color.white : Color.primary)
@@ -580,7 +580,7 @@ struct HealthBadge: View {
             Circle().fill(health.color).frame(width: 6, height: 6)
             Text(health.label)
         }
-        .font(.caption2.weight(.semibold))
+        .font(.df(.caption2).weight(.semibold))
         .padding(.horizontal, 7)
         .padding(.vertical, 2)
         .foregroundStyle(health.color)
@@ -626,7 +626,7 @@ struct EventRow: View {
                 .background(type.color.gradient, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).lineLimit(2)
-                Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(subtitle).font(.df(.caption)).foregroundStyle(.secondary).lineLimit(1)
             }
         }
     }
@@ -640,10 +640,10 @@ struct TipRow: View {
         HStack(alignment: .top, spacing: 10) {
             Circle().fill(tip.color).frame(width: 8, height: 8).padding(.top, 6)
             VStack(alignment: .leading, spacing: 2) {
-                Text(tip.title).font(.subheadline.weight(.semibold))
-                Text(tip.body).font(.subheadline).foregroundStyle(.secondary)
+                Text(tip.title).font(.df(.subheadline).weight(.semibold))
+                Text(tip.body).font(.df(.subheadline)).foregroundStyle(.secondary)
                 if let footer {
-                    Text(footer).font(.caption2).foregroundStyle(.tertiary).lineLimit(1)
+                    Text(footer).font(.df(.caption2)).foregroundStyle(.tertiary).lineLimit(1)
                 }
             }
         }

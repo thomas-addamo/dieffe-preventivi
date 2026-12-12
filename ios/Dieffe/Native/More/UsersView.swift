@@ -68,13 +68,13 @@ private struct UserRow: View {
                 .opacity(user.disabled ? 0.4 : 1)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(user.name).font(.body.weight(.semibold))
-                    if isMe { Text("Tu").font(.caption2.weight(.bold)).padding(.horizontal, 6).background(.quaternary, in: Capsule()) }
-                    if user.disabled { Text("Disattivato").font(.caption2.weight(.semibold)).foregroundStyle(.red) }
+                    Text(user.name).font(.df(.body).weight(.semibold))
+                    if isMe { Text("Tu").font(.df(.caption2).weight(.bold)).padding(.horizontal, 6).background(.quaternary, in: Capsule()) }
+                    if user.disabled { Text("Disattivato").font(.df(.caption2).weight(.semibold)).foregroundStyle(.red) }
                 }
-                Text(user.email).font(.caption).foregroundStyle(.secondary)
+                Text(user.email).font(.df(.caption)).foregroundStyle(.secondary)
                 Text(user.lastLoginAt.map { "Ultimo accesso \(Format.date($0))" } ?? "Mai entrato")
-                    .font(.caption2)
+                    .font(.df(.caption2))
                     .foregroundStyle(.tertiary)
             }
         }
@@ -100,8 +100,8 @@ struct UserDetailView: View {
                 HStack(spacing: 14) {
                     InitialsAvatar(name: user.name, size: 56)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(user.name).font(.title3.weight(.semibold))
-                        Text(user.email).font(.subheadline).foregroundStyle(.secondary).textSelection(.enabled)
+                        Text(user.name).font(.df(.title3).weight(.semibold))
+                        Text(user.email).font(.df(.subheadline)).foregroundStyle(.secondary).textSelection(.enabled)
                     }
                 }
                 .padding(.vertical, 4)
@@ -143,9 +143,9 @@ struct UserDetailView: View {
                             Image(systemName: entry.success ? "checkmark.circle.fill" : "xmark.octagon.fill")
                                 .foregroundStyle(entry.success ? .green : .red)
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(entry.device).font(.subheadline)
+                                Text(entry.device).font(.df(.subheadline))
                                 Text([entry.loginAt.map(Format.date), entry.ipAddress].compactMap { $0 }.joined(separator: " · "))
-                                    .font(.caption)
+                                    .font(.df(.caption))
                                     .foregroundStyle(.secondary)
                             }
                         }

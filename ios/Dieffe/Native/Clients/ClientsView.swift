@@ -127,11 +127,11 @@ private struct ClientRow: View {
             InitialsAvatar(name: client.name)
             VStack(alignment: .leading, spacing: 2) {
                 Text(client.name)
-                    .font(.body.weight(.semibold))
+                    .font(.df(.body).weight(.semibold))
                     .lineLimit(1)
                 if let detail = client.email ?? client.phone ?? client.address {
                     Text(detail)
-                        .font(.caption)
+                        .font(.df(.caption))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
@@ -139,11 +139,11 @@ private struct ClientRow: View {
             Spacer(minLength: 4)
             VStack(alignment: .trailing, spacing: 2) {
                 Text(Format.count(client.quotes.count, "preventivo", "preventivi"))
-                    .font(.caption)
+                    .font(.df(.caption))
                     .foregroundStyle(.secondary)
                 if client.acceptedValue > 0 {
                     Text(Format.currency(client.acceptedValue))
-                        .font(.caption.weight(.semibold))
+                        .font(.df(.caption).weight(.semibold))
                         .monospacedDigit()
                         .foregroundStyle(.green)
                 }

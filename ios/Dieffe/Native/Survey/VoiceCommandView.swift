@@ -92,7 +92,7 @@ struct VoiceCommandView: View {
                 Text("Qualcosa non è andato")
             }
         }
-        .font(.headline)
+        .font(.df(.headline))
         .contentTransition(.opacity)
         .animation(.smooth, value: phase)
     }
@@ -104,7 +104,7 @@ struct VoiceCommandView: View {
                 .frame(maxHeight: 140)
             if speech.fullText.isEmpty {
                 Text("Es. «la posa mettila a 45 euro al metro», «aggiungi in opzione il box doccia», «togli la seconda voce», «IVA al 10»")
-                    .font(.footnote)
+                    .font(.df(.footnote))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.top, 4)
@@ -117,7 +117,7 @@ struct VoiceCommandView: View {
                 .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         case .working:
             Text(commandText)
-                .font(.callout)
+                .font(.df(.callout))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .lineLimit(4)
@@ -131,13 +131,13 @@ struct VoiceCommandView: View {
                             Image(systemName: undone ? "arrow.uturn.backward.circle.fill" : "checkmark.circle.fill")
                                 .foregroundStyle(undone ? Color.secondary : Color.green)
                         }
-                        .font(.callout)
+                        .font(.df(.callout))
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                         .animation(.spring(response: 0.45, dampingFraction: 0.8).delay(Double(index) * 0.06), value: changes)
                     }
                     if changes.isEmpty {
                         Text("Prova a dirlo in un altro modo, indicando la voce o la sezione.")
-                            .font(.callout)
+                            .font(.df(.callout))
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -146,7 +146,7 @@ struct VoiceCommandView: View {
             .scrollBounceBehavior(.basedOnSize)
         case .failed(let message):
             Label(message, systemImage: "exclamationmark.triangle.fill")
-                .font(.callout)
+                .font(.df(.callout))
                 .foregroundStyle(.red)
                 .multilineTextAlignment(.center)
         }

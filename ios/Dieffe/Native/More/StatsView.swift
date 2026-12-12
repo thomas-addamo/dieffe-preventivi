@@ -146,16 +146,16 @@ private struct KPI: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label)
-                .font(.caption)
+                .font(.df(.caption))
                 .foregroundStyle(.secondary)
             Text(value)
-                .font(.title3.weight(.bold))
+                .font(.df(.title3).weight(.bold))
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             if let note {
                 Text(note)
-                    .font(.caption2)
+                    .font(.df(.caption2))
                     .foregroundStyle(noteColor)
             }
         }

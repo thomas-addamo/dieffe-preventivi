@@ -130,13 +130,13 @@ struct SurveyBoardView: View {
                     }
                 }
                 if b.notes.isEmpty {
-                    Text("Nessuna annotazione.").font(.subheadline).foregroundStyle(.secondary)
+                    Text("Nessuna annotazione.").font(.df(.subheadline)).foregroundStyle(.secondary)
                 }
                 ForEach(b.notes) { n in
                     VStack(alignment: .leading, spacing: 3) {
                         Text([n.userName ?? "—", SiteDate.short(n.createdAt), n.updatedAt != nil ? "modificata" : nil]
                             .compactMap { $0 }.joined(separator: " · "))
-                            .font(.caption)
+                            .font(.df(.caption))
                             .foregroundStyle(.secondary)
                         Text(n.body).textSelection(.enabled)
                     }
@@ -170,12 +170,12 @@ struct SurveyBoardView: View {
                     .disabled(uploading != nil)
                     if let uploading {
                         ProgressView(value: Double(uploading.done), total: Double(max(1, uploading.total))) {
-                            Text("Caricamento \(min(uploading.done + 1, uploading.total)) di \(uploading.total)…").font(.subheadline)
+                            Text("Caricamento \(min(uploading.done + 1, uploading.total)) di \(uploading.total)…").font(.df(.subheadline))
                         }
                     }
                 }
                 if b.photos.isEmpty {
-                    Text("Nessuna foto.").font(.subheadline).foregroundStyle(.secondary)
+                    Text("Nessuna foto.").font(.df(.subheadline)).foregroundStyle(.secondary)
                 } else {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 4)], spacing: 4) {
                         ForEach(b.photos) { p in

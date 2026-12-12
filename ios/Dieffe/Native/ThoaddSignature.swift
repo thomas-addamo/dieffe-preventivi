@@ -19,7 +19,7 @@ struct ThoaddSignature: View {
                 ThoaddMark()
                     .frame(width: 20, height: 20)
                 Text("Fatto da")
-                    .font(.footnote)
+                    .font(.df(.footnote))
                     .foregroundStyle(.secondary)
                 ThoaddName()
                     .frame(width: 63.6, height: 14)

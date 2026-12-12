@@ -51,15 +51,15 @@ struct ProfileView: View {
                     InitialsAvatar(name: user?.name ?? "", size: 64)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(user?.name ?? "—")
-                            .font(.title3.weight(.semibold))
+                            .font(.df(.title3).weight(.semibold))
                         if let email = user?.email {
                             Text(email)
-                                .font(.subheadline)
+                                .font(.df(.subheadline))
                                 .foregroundStyle(.secondary)
                         }
                         if let user {
                             Label(user.roleLabel, systemImage: "checkmark.shield.fill")
-                                .font(.caption.weight(.semibold))
+                                .font(.df(.caption).weight(.semibold))
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 3)
                                 .foregroundStyle(Color.accentColor)

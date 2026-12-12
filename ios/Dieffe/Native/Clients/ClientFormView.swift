@@ -42,7 +42,7 @@ struct ClientFormView: View {
                         .onSubmit { focus = .vat }
                     if let emailError = draft.emailError, focus != .email {
                         Label(emailError, systemImage: "exclamationmark.circle.fill")
-                            .font(.footnote)
+                            .font(.df(.footnote))
                             .foregroundStyle(.red)
                     }
                 }

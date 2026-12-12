@@ -165,8 +165,8 @@ private struct PhotoSourceTile: View {
                 .frame(width: 40, height: 40)
                 .background(tint.gradient, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
-                Text(subtitle).font(.caption).foregroundStyle(.secondary)
+                Text(title).font(.df(.subheadline).weight(.semibold)).foregroundStyle(.primary)
+                Text(subtitle).font(.df(.caption)).foregroundStyle(.secondary)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.85)
@@ -226,7 +226,7 @@ struct SitePhotosSection: View {
                 if uploader.isUploading {
                     ProgressView(value: Double(uploader.done), total: Double(max(1, uploader.total))) {
                         Text("Caricamento \(min(uploader.done + 1, uploader.total)) di \(uploader.total)…")
-                            .font(.subheadline)
+                            .font(.df(.subheadline))
                     }
                     .padding(14)
                     .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -251,10 +251,10 @@ struct SitePhotosSection: View {
                 VStack(spacing: 8) {
                     Image(systemName: "photo.stack").font(.largeTitle).foregroundStyle(.tertiary)
                     Text(phase == nil ? "Nessuna foto." : "Nessuna foto per questa fase.")
-                        .font(.subheadline.weight(.medium))
+                        .font(.df(.subheadline).weight(.medium))
                     if editable {
                         Text("Documenta l'avanzamento: scatta o scegli le foto, si ridimensionano da sole prima dell'invio.")
-                            .font(.caption)
+                            .font(.df(.caption))
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                     }
@@ -304,7 +304,7 @@ struct SitePhotosSection: View {
                         }
                     } label: {
                         Label(phase.flatMap { phaseTitle[$0] } ?? "Tutte le fasi", systemImage: "line.3.horizontal.decrease.circle")
-                            .font(.subheadline)
+                            .font(.df(.subheadline))
                             .lineLimit(1)
                     }
                     .textCase(nil)
@@ -424,13 +424,13 @@ struct SitePhotoViewer: View {
         let phase = p.phaseId.flatMap { id in phases.first { $0.id == id }?.title }
         return VStack(alignment: .leading, spacing: 4) {
             if let caption = p.caption, !caption.isEmpty {
-                Text(caption).font(.body).foregroundStyle(.white)
+                Text(caption).font(.df(.body)).foregroundStyle(.white)
             }
             if let phase {
-                Label(phase, systemImage: "checklist").font(.subheadline).foregroundStyle(.white.opacity(0.85))
+                Label(phase, systemImage: "checklist").font(.df(.subheadline)).foregroundStyle(.white.opacity(0.85))
             }
             Text([p.userName, SiteDate.long(p.createdAt)].compactMap { $0 }.joined(separator: " · "))
-                .font(.caption)
+                .font(.df(.caption))
                 .foregroundStyle(.white.opacity(0.7))
         }
         .frame(maxWidth: .infinity, alignment: .leading)

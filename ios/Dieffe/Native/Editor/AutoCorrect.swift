@@ -110,7 +110,7 @@ private struct AutoCorrectModifier: ViewModifier {
                     .buttonStyle(.borderless)
                     .fontWeight(.semibold)
                 }
-                .font(.caption)
+                .font(.df(.caption))
                 .transition(.opacity)
             }
         }

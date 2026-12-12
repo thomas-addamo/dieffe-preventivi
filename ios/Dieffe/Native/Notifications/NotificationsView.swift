@@ -156,17 +156,17 @@ private struct NotificationRow: View {
                 .background(item.style.color.opacity(0.13), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.title)
-                    .font(.subheadline.weight(item.isRead ? .regular : .semibold))
+                    .font(.df(.subheadline).weight(item.isRead ? .regular : .semibold))
                     .foregroundStyle(Color.primary)
                 if let body = item.body, !body.isEmpty {
                     Text(body)
-                        .font(.caption)
+                        .font(.df(.caption))
                         .foregroundStyle(.secondary)
                         .lineLimit(3)
                 }
                 if let created = item.createdAt {
                     Text(Format.date(created))
-                        .font(.caption2)
+                        .font(.df(.caption2))
                         .foregroundStyle(.tertiary)
                 }
             }

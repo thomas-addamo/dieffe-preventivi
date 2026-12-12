@@ -76,11 +76,11 @@ struct TrashView: View {
                     .font(.caption.monospaced().weight(.semibold))
                     .foregroundStyle(.secondary)
                 Text(item.title)
-                    .font(.body.weight(.semibold))
+                    .font(.df(.body).weight(.semibold))
                     .lineLimit(2)
                 Text([item.clientName, item.deletedAt.map { "eliminato il \(Format.date($0))" }]
                     .compactMap { $0 }.joined(separator: " · "))
-                    .font(.caption)
+                    .font(.df(.caption))
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 4)
@@ -89,11 +89,11 @@ struct TrashView: View {
             } else {
                 VStack(alignment: .trailing, spacing: 1) {
                     Text("\(item.daysRemaining)")
-                        .font(.title3.weight(.bold))
+                        .font(.df(.title3).weight(.bold))
                         .monospacedDigit()
                         .foregroundStyle(item.daysRemaining <= 7 ? .red : .secondary)
                     Text(item.daysRemaining == 1 ? "giorno" : "giorni")
-                        .font(.caption2)
+                        .font(.df(.caption2))
                         .foregroundStyle(.secondary)
                 }
             }

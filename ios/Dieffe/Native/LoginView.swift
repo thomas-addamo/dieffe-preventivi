@@ -27,9 +27,9 @@ struct LoginView: View {
                         .shadow(color: .black.opacity(0.12), radius: 12, y: 6)
                     VStack(spacing: 4) {
                         Text("Bentornato")
-                            .font(.title.bold())
+                            .font(.df(.title).bold())
                         Text("Accedi a Dieffe Preventivi")
-                            .font(.subheadline)
+                            .font(.df(.subheadline))
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -77,7 +77,7 @@ struct LoginView: View {
 
                 if let error {
                     Label(error, systemImage: "exclamationmark.circle.fill")
-                        .font(.footnote)
+                        .font(.df(.footnote))
                         .foregroundStyle(.red)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 6)
@@ -93,7 +93,7 @@ struct LoginView: View {
                             Image(systemName: "arrow.right")
                         }
                     }
-                    .font(.body.weight(.semibold))
+                    .font(.df(.body).weight(.semibold))
                     .frame(minWidth: 120)
                 }
                 .buttonStyle(.glassProminent)
@@ -101,7 +101,7 @@ struct LoginView: View {
                 .padding(.top, 28)
 
                 Text("Versione \(AppConfig.version)")
-                    .font(.caption2)
+                    .font(.df(.caption2))
                     .foregroundStyle(.tertiary)
                     .padding(.top, 48)
             }

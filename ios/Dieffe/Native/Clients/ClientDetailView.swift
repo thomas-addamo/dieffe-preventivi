@@ -25,7 +25,7 @@ struct ClientDetailView: View {
                 VStack(spacing: 10) {
                     InitialsAvatar(name: client.name, size: 84)
                     Text(client.name)
-                        .font(.title2.weight(.bold))
+                        .font(.df(.title2).weight(.bold))
                         .multilineTextAlignment(.center)
                     if let vat = client.vatNumber {
                         Text(vat)
@@ -164,7 +164,7 @@ private struct QuickAction: View {
                     .font(.system(size: 17, weight: .semibold))
                     .frame(height: 22)
                 Text(title)
-                    .font(.caption2.weight(.medium))
+                    .font(.df(.caption2).weight(.medium))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
@@ -188,7 +188,7 @@ private struct ContactRow: View {
         } label: {
             VStack(alignment: .leading, spacing: 2) {
                 Text(label)
-                    .font(.caption)
+                    .font(.df(.caption))
                     .foregroundStyle(Color.secondary)
                 Text(value)
                     .foregroundStyle(Color.accentColor)
@@ -207,7 +207,7 @@ private struct ClientQuoteRow: View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(quote.title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.df(.subheadline).weight(.semibold))
                     .lineLimit(2)
                 Text("\(quote.code) · \(Format.date(quote.createdAt))")
                     .font(.caption.monospaced())
@@ -216,7 +216,7 @@ private struct ClientQuoteRow: View {
             Spacer(minLength: 4)
             VStack(alignment: .trailing, spacing: 4) {
                 Text(Format.currency(quote.total))
-                    .font(.subheadline.weight(.semibold))
+                    .font(.df(.subheadline).weight(.semibold))
                     .monospacedDigit()
                 StatusBadge(status: quote.status)
             }

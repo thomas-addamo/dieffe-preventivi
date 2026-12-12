@@ -15,14 +15,14 @@ struct TotalsSummaryView: View {
                     Section {
                         VStack(spacing: 4) {
                             Text("Totale IVA inclusa")
-                                .font(.subheadline)
+                                .font(.df(.subheadline))
                                 .foregroundStyle(.secondary)
                             Text(Format.currency(totals.total))
                                 .font(.system(size: 40, weight: .bold, design: .rounded))
                                 .monospacedDigit()
                                 .contentTransition(.numericText())
                             Text("Imponibile \(Format.currency(totals.taxable)) + IVA \(quote.vatRate.formatted())%")
-                                .font(.footnote)
+                                .font(.df(.footnote))
                                 .foregroundStyle(.secondary)
                         }
                         .frame(maxWidth: .infinity)
@@ -92,7 +92,7 @@ struct TotalsSummaryView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(section.title).lineLimit(2)
                 Text(section.lumpSum ? "A corpo" : Format.count(section.items.count, "voce", "voci"))
-                    .font(.caption)
+                    .font(.df(.caption))
                     .foregroundStyle(.secondary)
             }
             Spacer()
@@ -150,7 +150,7 @@ struct AIChatView: View {
                             if loading {
                                 HStack(spacing: 8) {
                                     ProgressView()
-                                    Text("Sto pensando…").font(.subheadline).foregroundStyle(.secondary)
+                                    Text("Sto pensando…").font(.df(.subheadline)).foregroundStyle(.secondary)
                                 }
                                 .padding(.leading, 4)
                                 .id("loading")
@@ -191,7 +191,7 @@ struct AIChatView: View {
         VStack(alignment: .leading, spacing: 10) {
             Label("Chiedi prezzi, quantità e lavorazioni: rispondo con il tuo listino e i preventivi passati.",
                   systemImage: "sparkles")
-                .font(.subheadline)
+                .font(.df(.subheadline))
                 .foregroundStyle(.secondary)
             if let quote {
                 Button {
@@ -210,13 +210,13 @@ struct AIChatView: View {
                 .buttonStyle(.bordered)
             }
         }
-        .font(.subheadline)
+        .font(.df(.subheadline))
     }
 
     private func bubble(_ m: Message) -> some View {
         let mine = m.role == "user"
         return Text(LocalizedStringKey(m.content))
-            .font(.subheadline)
+            .font(.df(.subheadline))
             .textSelection(.enabled)
             .padding(12)
             .foregroundStyle(mine ? .white : .primary)

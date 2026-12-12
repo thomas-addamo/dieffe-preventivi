@@ -103,7 +103,7 @@ struct PriceListHome: View {
                             }
                             Spacer()
                             Text((counts[category.name] ?? 0).formatted())
-                                .font(.subheadline)
+                                .font(.df(.subheadline))
                                 .monospacedDigit()
                                 .foregroundStyle(.secondary)
                         }
@@ -138,11 +138,11 @@ private struct SummaryTile: View {
                     .frame(width: 30, height: 30)
                     .background(color.opacity(0.14), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 Text(value, format: .number)
-                    .font(.title2.weight(.bold))
+                    .font(.df(.title2).weight(.bold))
                     .monospacedDigit()
                     .foregroundStyle(Color.primary)
                 Text(label)
-                    .font(.caption)
+                    .font(.df(.caption))
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -289,18 +289,18 @@ struct PriceItemDetail: View {
                                     .font(.caption.monospaced().weight(.semibold))
                                     .foregroundStyle(Color.accentColor)
                             }
-                            if item.pinned { Label("Fissata", systemImage: "pin.fill").font(.caption).foregroundStyle(.orange) }
-                            if !item.isActive { Label("Disattivata", systemImage: "eye.slash").font(.caption).foregroundStyle(.secondary) }
+                            if item.pinned { Label("Fissata", systemImage: "pin.fill").font(.df(.caption)).foregroundStyle(.orange) }
+                            if !item.isActive { Label("Disattivata", systemImage: "eye.slash").font(.df(.caption)).foregroundStyle(.secondary) }
                         }
                         Text(item.description)
-                            .font(.title3.weight(.semibold))
+                            .font(.df(.title3).weight(.semibold))
                             .textSelection(.enabled)
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Text(Format.currency(item.unitPrice))
-                                .font(.largeTitle.weight(.bold))
+                                .font(.dfSerif(.largeTitle))
                                 .monospacedDigit()
                             Text("/ \(item.unitOfMeasure)")
-                                .font(.title3)
+                                .font(.df(.title3))
                                 .foregroundStyle(.secondary)
                         }
                     }

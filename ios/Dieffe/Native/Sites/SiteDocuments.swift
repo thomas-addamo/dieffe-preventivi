@@ -32,7 +32,7 @@ struct SiteDocumentsSection: View {
         Section {
             if detail.allDocuments.isEmpty {
                 Text(editable ? "Nessun documento. Aggiungi permessi, progetti e contratti in PDF (fino a 25 MB)." : "Nessun documento.")
-                    .font(.subheadline)
+                    .font(.df(.subheadline))
                     .foregroundStyle(.secondary)
             }
             ForEach(detail.allDocuments) { doc in
@@ -44,10 +44,10 @@ struct SiteDocumentsSection: View {
                             .frame(width: 36, height: 36)
                             .background(Color.red.opacity(0.1), in: RoundedRectangle(cornerRadius: 9))
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(doc.name).font(.body.weight(.medium)).foregroundStyle(.primary).lineLimit(2)
+                            Text(doc.name).font(.df(.body).weight(.medium)).foregroundStyle(.primary).lineLimit(2)
                             Text([SiteDocumentFile.size(doc.bytes), SiteDate.short(doc.createdAt), doc.userName]
                                 .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(.df(.caption)).foregroundStyle(.secondary)
                         }
                         Spacer()
                         if state.opening == doc.id { ProgressView() }
@@ -72,7 +72,7 @@ struct SiteDocumentsSection: View {
                     HStack {
                         ProgressView()
                         Text("Caricamento di «\(uploading)»\(state.progressText.map { " · \($0)" } ?? "")…")
-                            .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                            .font(.df(.subheadline)).foregroundStyle(.secondary).lineLimit(1)
                     }
                 } else {
                     Button("Aggiungi PDF", systemImage: "doc.badge.plus") { state.importing = true }

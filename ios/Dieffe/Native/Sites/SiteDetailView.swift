@@ -112,7 +112,7 @@ struct SiteDetailView: View {
                 Section {
                     Label("Il preventivo è stato inviato ma non ancora accettato: fasi e SAL arrivano all'accettazione. Puoi già annotare sopralluoghi ed eventi.",
                           systemImage: "hourglass")
-                        .font(.subheadline)
+                        .font(.df(.subheadline))
                         .foregroundStyle(.secondary)
                 }
             } else {
@@ -512,11 +512,11 @@ private struct HeaderSection: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(SiteText.title(s.name))
-                        .font(.title3.weight(.bold))
+                        .font(.df(.title3).weight(.bold))
                     Spacer(minLength: 6)
                     if let reason = detail.archiveReason {
                         Label("Archivio", systemImage: "archivebox.fill")
-                            .font(.caption2.weight(.semibold))
+                            .font(.df(.caption2).weight(.semibold))
                             .padding(.horizontal, 7)
                             .padding(.vertical, 2)
                             .foregroundStyle(reason.color)
@@ -526,11 +526,11 @@ private struct HeaderSection: View {
                     }
                 }
                 Label(s.address ?? "Indirizzo mancante", systemImage: "mappin.and.ellipse")
-                    .font(.subheadline)
+                    .font(.df(.subheadline))
                     .foregroundStyle(.secondary)
                 if let client = detail.clientName {
                     Label(client, systemImage: "person.fill")
-                        .font(.subheadline)
+                        .font(.df(.subheadline))
                         .foregroundStyle(.secondary)
                 }
                 HStack(spacing: 8) {
@@ -549,13 +549,13 @@ private struct HeaderSection: View {
                             .foregroundStyle(q.kind == "extra" ? .orange : Color.accentColor)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(q.code).font(.caption.monospaced().weight(.semibold)).foregroundStyle(Color.accentColor)
-                            Text(q.title).font(.subheadline).lineLimit(1)
+                            Text(q.title).font(.df(.subheadline)).lineLimit(1)
                         }
                         Spacer()
                         VStack(alignment: .trailing, spacing: 1) {
-                            Text(Format.currency(q.net)).font(.subheadline.weight(.semibold)).monospacedDigit()
+                            Text(Format.currency(q.net)).font(.df(.subheadline).weight(.semibold)).monospacedDigit()
                             Text(q.kind == "extra" ? "extra" : q.status == "accepted" ? "accettato" : "inviato")
-                                .font(.caption2).foregroundStyle(.secondary)
+                                .font(.df(.caption2)).foregroundStyle(.secondary)
                         }
                     }
                 }
@@ -568,7 +568,7 @@ private struct HeaderSection: View {
         Link(destination: url ?? URL(string: "about:blank")!) {
             VStack(spacing: 4) {
                 Image(systemName: symbol).font(.system(size: 16, weight: .semibold))
-                Text(title).font(.caption2.weight(.medium))
+                Text(title).font(.df(.caption2).weight(.medium))
             }
             .frame(maxWidth: .infinity, minHeight: 44)
             .padding(.vertical, 4)
@@ -599,11 +599,11 @@ private struct ArchivedBanner: View {
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(reason == .completed ? "Lavori conclusi il \(SiteDate.long(detail.site.archivedAt))" : "In archivio")
-                            .font(.headline)
+                            .font(.df(.headline))
                         Text(reason == .completed
                              ? "Il cantiere è in archivio e si consulta in sola lettura."
                              : "Il preventivo principale non è più inviato o accettato (bozza, rifiutato o cestinato). Torna in corso da solo, con tutti i suoi dati, quando il preventivo torna inviato o accettato.")
-                            .font(.subheadline)
+                            .font(.df(.subheadline))
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -651,13 +651,13 @@ private struct MetricsSection: View {
         Section {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Avanzamento").font(.subheadline).foregroundStyle(.secondary)
+                    Text("Avanzamento").font(.df(.subheadline)).foregroundStyle(.secondary)
                     Spacer()
-                    Text("\(Int(m.progress.rounded()))%").font(.title2.weight(.bold)).monospacedDigit()
+                    Text("\(Int(m.progress.rounded()))%").font(.df(.title2).weight(.bold)).monospacedDigit()
                 }
                 SiteProgressBar(value: m.progress, expected: m.expectedProgress, health: m.health)
                 Text(m.expectedProgress.map { "Atteso oggi \(Int($0.rounded()))%" } ?? "Imposta l'inizio lavori per il confronto")
-                    .font(.caption)
+                    .font(.df(.caption))
                     .foregroundStyle(.secondary)
             }
             .padding(.vertical, 4)
@@ -738,14 +738,14 @@ private struct SitePhasesSection: View {
                                 .strikethrough(p.isDone, color: .secondary)
                                 .foregroundStyle(p.isDone ? .secondary : .primary)
                             if late {
-                                Text("in ritardo").font(.caption2.weight(.semibold)).foregroundStyle(.red)
+                                Text("in ritardo").font(.df(.caption2).weight(.semibold)).foregroundStyle(.red)
                             }
                         }
                         Text(subtitle(p, total: total))
-                            .font(.caption)
+                            .font(.df(.caption))
                             .foregroundStyle(.secondary)
                         if let note = p.note, !note.isEmpty {
-                            Text(note).font(.caption).foregroundStyle(.primary.opacity(0.8))
+                            Text(note).font(.df(.caption)).foregroundStyle(.primary.opacity(0.8))
                         }
                     }
                 }
@@ -779,7 +779,7 @@ private struct SitePhasesSection: View {
                         .onSubmit(add)
                     Button("Aggiungi", systemImage: "plus.circle.fill", action: add)
                         .labelStyle(.iconOnly)
-                        .font(.title3)
+                        .font(.df(.title3))
                         .disabled(newTitle.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
@@ -791,7 +791,7 @@ private struct SitePhasesSection: View {
                     Button(editMode.isEditing ? "Fine" : "Riordina") {
                         withAnimation { editMode = editMode.isEditing ? .inactive : .active }
                     }
-                    .font(.subheadline.weight(.semibold))
+                    .font(.df(.subheadline).weight(.semibold))
                     .textCase(nil)
                     .frame(minHeight: 44)
                 }

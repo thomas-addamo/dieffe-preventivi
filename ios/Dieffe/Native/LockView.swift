@@ -11,7 +11,7 @@ struct LockView: View {
                 .scaledToFit()
                 .frame(width: 96, height: 96)
             Text("Dieffe Preventivi")
-                .font(.title2.bold())
+                .font(.df(.title2).bold())
             Text("App bloccata")
                 .foregroundStyle(.secondary)
             Spacer()

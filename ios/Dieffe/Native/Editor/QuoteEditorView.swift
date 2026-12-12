@@ -251,9 +251,9 @@ struct QuoteEditorView: View {
                         .font(.title3)
                         .foregroundStyle(.tint)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("Sopralluogo in corso").font(.subheadline.weight(.semibold))
+                        Text("Sopralluogo in corso").font(.df(.subheadline).weight(.semibold))
                         Text(timerInterval: start...Date.distantFuture, countsDown: false)
-                            .font(.caption.monospacedDigit())
+                            .font(.df(.caption).monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -269,15 +269,15 @@ struct QuoteEditorView: View {
             Section {
                 VStack(alignment: .leading, spacing: 10) {
                     Label(lock.title ?? "Preventivo bloccato", systemImage: "lock.fill")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.df(.subheadline).weight(.semibold))
                         .foregroundStyle(.orange)
                     if let message = lock.message {
-                        Text(message).font(.subheadline).foregroundStyle(.secondary)
+                        Text(message).font(.df(.subheadline)).foregroundStyle(.secondary)
                     }
                     if lock.requestedAt != nil {
                         Label(editor.role == "admin" ? "C'è una richiesta di sblocco in attesa." : "Richiesta di sblocco inviata all'amministratore.",
                               systemImage: "clock")
-                            .font(.footnote.weight(.medium))
+                            .font(.df(.footnote).weight(.medium))
                     }
                     HStack(spacing: 10) {
                         if lock.canUnlock {
@@ -311,7 +311,7 @@ struct QuoteEditorView: View {
                             .buttonStyle(.glassProminent)
                         }
                     }
-                    .font(.subheadline.weight(.semibold))
+                    .font(.df(.subheadline).weight(.semibold))
                 }
                 .padding(.vertical, 4)
             }
@@ -321,13 +321,13 @@ struct QuoteEditorView: View {
                       ? "Preventivo bloccato: solo gli amministratori possono modificarlo."
                       : "Preventivo bloccato dall'amministratore: puoi solo consultarlo.",
                       systemImage: "lock.fill")
-                    .font(.subheadline)
+                    .font(.df(.subheadline))
                     .foregroundStyle(.orange)
             }
         } else if !editor.canEdit {
             Section {
                 Label("Il tuo profilo può consultare i preventivi ma non modificarli.", systemImage: "eye")
-                    .font(.subheadline)
+                    .font(.df(.subheadline))
                     .foregroundStyle(.secondary)
             }
         }
@@ -346,7 +346,7 @@ struct QuoteEditorView: View {
                             Label {
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(extra.code).font(.caption.monospaced().weight(.semibold))
-                                    Text(extra.title).font(.subheadline).foregroundStyle(Color.primary).lineLimit(1)
+                                    Text(extra.title).font(.df(.subheadline)).foregroundStyle(Color.primary).lineLimit(1)
                                 }
                             } icon: {
                                 Image(systemName: "doc.badge.plus").foregroundStyle(.orange)
@@ -366,7 +366,7 @@ struct QuoteEditorView: View {
         Section {
             if let description = section.description.nonEmpty {
                 Text(description)
-                    .font(.footnote)
+                    .font(.df(.footnote))
                     .foregroundStyle(.secondary)
             }
             if section.isOptional {
@@ -411,11 +411,11 @@ struct QuoteEditorView: View {
                     Button("Dal listino", systemImage: "list.bullet.rectangle") { addingFromList = section.id }
                 }
                 .buttonStyle(.borderless)
-                .font(.subheadline.weight(.medium))
+                .font(.df(.subheadline).weight(.medium))
             }
             if let note = section.sectionNote.nonEmpty {
                 Label(note, systemImage: "note.text")
-                    .font(.footnote)
+                    .font(.df(.footnote))
                     .foregroundStyle(.secondary)
             }
         } header: {
@@ -629,7 +629,7 @@ private struct SectionsOrderView: View {
                         Text(section.title)
                         Spacer()
                         Text(Format.currency(section.total))
-                            .font(.subheadline)
+                            .font(.df(.subheadline))
                             .monospacedDigit()
                             .foregroundStyle(.secondary)
                     }
@@ -661,7 +661,7 @@ private struct HeaderSummary: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(quote.title)
-                .font(.title3.weight(.bold))
+                .font(.df(.title3).weight(.bold))
                 .multilineTextAlignment(.leading)
             VStack(alignment: .leading, spacing: 6) {
                 detail("person", quote.client?.name ?? "Nessun cliente")
@@ -671,10 +671,10 @@ private struct HeaderSummary: View {
                     if let valid = quote.validUntil.nonEmpty { detail("calendar", "Valido fino al \(Format.date(valid))") }
                 }
             }
-            .font(.subheadline)
+            .font(.df(.subheadline))
             .foregroundStyle(.secondary)
             Text("Modifica intestazione")
-                .font(.footnote.weight(.semibold))
+                .font(.df(.footnote).weight(.semibold))
                 .foregroundStyle(Color.accentColor)
         }
         .padding(.vertical, 4)
@@ -703,19 +703,19 @@ private struct SectionHeader: View {
                 .background(section.isOptional ? Color.orange : Color.accentColor, in: RoundedRectangle(cornerRadius: 5))
             VStack(alignment: .leading, spacing: 1) {
                 Text(section.title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.df(.subheadline).weight(.semibold))
                     .foregroundStyle(Color.primary)
                     .textCase(nil)
                 if section.isOptional || section.lumpSum {
                     Text([section.isOptional ? "Opzionale" : nil, section.lumpSum ? "A corpo" : nil]
                         .compactMap { $0 }.joined(separator: " · "))
-                        .font(.caption2)
+                        .font(.df(.caption2))
                         .textCase(nil)
                 }
             }
             Spacer()
             Text(Format.currency(section.total))
-                .font(.subheadline.weight(.semibold))
+                .font(.df(.subheadline).weight(.semibold))
                 .monospacedDigit()
                 .foregroundStyle(Color.primary)
             if editable {
@@ -743,7 +743,7 @@ private struct ItemRow: View {
                     .foregroundStyle(.secondary)
             } else {
                 Text(RichText.attributed(item.description))
-                    .font(.subheadline)
+                    .font(.df(.subheadline))
                     .lineLimit(4)
                     .multilineTextAlignment(.leading)
             }
@@ -763,7 +763,7 @@ private struct ItemRow: View {
                     .foregroundStyle(lumpSum ? .secondary : .primary)
                     .strikethrough(lumpSum)
             }
-            .font(.caption)
+            .font(.df(.caption))
             .monospacedDigit()
             .foregroundStyle(.secondary)
         }
@@ -840,10 +840,10 @@ private struct TotalBar: View {
                         Image(systemName: "chevron.up").fontWeight(.bold)
                     }
                     .lineLimit(1)
-                    .font(.caption2)
+                    .font(.df(.caption2))
                     .foregroundStyle(.secondary)
                     Text(Format.currency(total))
-                        .font(.headline.weight(.bold))
+                        .font(.df(.headline).weight(.bold))
                         .monospacedDigit()
                         .foregroundStyle(Color.primary)
                         .contentTransition(.numericText())
@@ -853,7 +853,7 @@ private struct TotalBar: View {
                 .layoutPriority(1)
                 Spacer(minLength: 8)
                 saveLabel
-                    .font(.caption.weight(.medium))
+                    .font(.df(.caption).weight(.medium))
             }
             .padding(.horizontal, 18)
             .frame(height: 50)

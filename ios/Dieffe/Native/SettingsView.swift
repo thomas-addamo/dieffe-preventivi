@@ -38,6 +38,9 @@ struct SettingsView: View {
                 LabeledContent("Versione app", value: "\(AppConfig.version) (\(AppConfig.build))")
                 if !AppConfig.commit.isEmpty { LabeledContent("Commit", value: AppConfig.commit).monospaced() }
                 LabeledContent("Server", value: AppConfig.baseURL.host() ?? "")
+                Link(destination: AppConfig.url(for: "/licenze/font-ofl.txt")) {
+                    LabeledContent("Font", value: "Dieffe Sans e Serif · OFL")
+                }
             } header: {
                 Text("Informazioni")
             } footer: {

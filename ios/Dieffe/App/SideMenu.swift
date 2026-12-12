@@ -271,7 +271,7 @@ private struct SideMenuPanel: View {
                 .frame(width: 38, height: 38)
                 .accessibilityHidden(true)
             Text("Dieffe")
-                .font(.system(size: 32, weight: .semibold, design: .serif))
+                .font(.dfSerif(size: 32).weight(.semibold))
                 .foregroundStyle(.primary)
                 .accessibilityLabel("Dieffe Ristrutturazioni")
                 .accessibilityAddTraits(.isHeader)
@@ -302,7 +302,7 @@ private struct SideMenuPanel: View {
                         Text("Vedi tutto")
                         Image(systemName: "chevron.right").font(.caption.weight(.semibold))
                     }
-                    .font(.subheadline)
+                    .font(.df(.subheadline))
                 }
                 .buttonStyle(.plain)
                 .padding(.trailing, 22)
@@ -334,7 +334,7 @@ private struct SideMenuPanel: View {
         row("Aiuto", icon: "questionmark.circle") { model.openMenuPage(.help) }
         row("App iPhone", icon: "iphone") { model.openMenuPage(.appSettings) }
         Text("Dieffe Preventivi · app \(AppConfig.version)")
-            .font(.caption)
+            .font(.df(.caption))
             .foregroundStyle(.secondary)
             .padding(.horizontal, 22)
             .padding(.top, 12)
@@ -368,7 +368,7 @@ private struct SideMenuPanel: View {
                     model.newQuote()
                 } label: {
                     Label("Nuovo preventivo", systemImage: "plus")
-                        .font(.headline)
+                        .font(.df(.headline))
                         .lineLimit(1)
                         .fixedSize()
                         .foregroundStyle(Color(uiColor: .systemBackground))
@@ -388,7 +388,7 @@ private struct SideMenuPanel: View {
 
     private func sectionTitle(_ title: String) -> some View {
         Text(title)
-            .font(.subheadline)
+            .font(.df(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.horizontal, 22)
             .padding(.vertical, 6)
@@ -407,7 +407,7 @@ private struct SideMenuPanel: View {
                 Spacer(minLength: 0)
                 if badge > 0 {
                     Text("\(badge)")
-                        .font(.subheadline)
+                        .font(.df(.subheadline))
                         .foregroundStyle(.secondary)
                 }
             }

@@ -55,12 +55,12 @@ struct MonthHeroCard: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .firstTextBaseline) {
                 Label("Accettati a \(Date.now.formatted(Self.monthName))", systemImage: "checkmark.seal.fill")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.df(.subheadline).weight(.semibold))
                     .foregroundStyle(.white.opacity(0.85))
                 Spacer()
                 if let rate = insights.acceptanceRate {
                     Text("\(Int((rate * 100).rounded()))% accettati")
-                        .font(.caption.weight(.semibold))
+                        .font(.df(.caption).weight(.semibold))
                         .padding(.horizontal, 9)
                         .padding(.vertical, 4)
                         .background(.white.opacity(0.18), in: Capsule())
@@ -72,7 +72,7 @@ struct MonthHeroCard: View {
             HStack(alignment: .bottom, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(Format.currency(insights.acceptedValueThisMonth))
-                        .font(.system(size: 34, weight: .bold, design: .rounded))
+                        .font(.dfSerif(size: 38))
                         .monospacedDigit()
                         .minimumScaleFactor(0.6)
                         .lineLimit(1)
@@ -80,7 +80,7 @@ struct MonthHeroCard: View {
                     Text(insights.acceptedThisMonth == 0
                          ? "Ancora nessuno questo mese"
                          : Format.count(insights.acceptedThisMonth, "preventivo accettato", "preventivi accettati"))
-                        .font(.footnote)
+                        .font(.df(.footnote))
                         .foregroundStyle(.white.opacity(0.8))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -144,15 +144,15 @@ struct KPITile: View {
                                 in: Circle())
                 VStack(alignment: .leading, spacing: 1) {
                     Text(value)
-                        .font(.title3.weight(.bold))
+                        .font(.df(.title3).weight(.bold))
                         .monospacedDigit()
                         .foregroundStyle(.primary)
                         .contentTransition(.numericText())
                     Text(label)
-                        .font(.caption.weight(.medium))
+                        .font(.df(.caption).weight(.medium))
                         .foregroundStyle(.secondary)
                     Text(detail ?? " ")
-                        .font(.caption2.weight(.semibold))
+                        .font(.df(.caption2).weight(.semibold))
                         .foregroundStyle(colors.last ?? .secondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -185,22 +185,22 @@ struct FollowUpRow: View {
                     .background((isDraft ? Color.gray : Color.orange).opacity(0.14), in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.quote.title)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.df(.subheadline).weight(.semibold))
                         .foregroundStyle(.primary)
                         .lineLimit(1)
                     Text(item.quote.clientName ?? "Nessun cliente")
-                        .font(.caption)
+                        .font(.df(.caption))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 4)
                 VStack(alignment: .trailing, spacing: 3) {
                     Text(CompactMoney.format(item.quote.total))
-                        .font(.subheadline.weight(.semibold))
+                        .font(.df(.subheadline).weight(.semibold))
                         .monospacedDigit()
                         .foregroundStyle(.primary)
                     Text("\(item.days) gg")
-                        .font(.caption2.weight(.bold))
+                        .font(.df(.caption2).weight(.bold))
                         .monospacedDigit()
                         .padding(.horizontal, 6)
                         .padding(.vertical, 1)
@@ -234,18 +234,18 @@ struct RecentQuoteCard: View {
                     Spacer(minLength: 2)
                 }
                 Text(quote.title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.df(.subheadline).weight(.semibold))
                     .foregroundStyle(.primary)
                     .lineLimit(2, reservesSpace: true)
                     .multilineTextAlignment(.leading)
                 HStack {
                     Text(quote.clientName ?? "Nessun cliente")
-                        .font(.caption)
+                        .font(.df(.caption))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                     Spacer(minLength: 4)
                     Text(CompactMoney.format(quote.total))
-                        .font(.caption.weight(.bold))
+                        .font(.df(.caption).weight(.bold))
                         .monospacedDigit()
                         .foregroundStyle(.primary)
                 }
@@ -299,7 +299,7 @@ struct StatusChips: View {
                     Text("\(count)").monospacedDigit().opacity(0.7)
                 }
             }
-            .font(.subheadline.weight(.semibold))
+            .font(.df(.subheadline).weight(.semibold))
             .padding(.horizontal, 13)
             .padding(.vertical, 7)
             .foregroundStyle(selected ? .white : color)

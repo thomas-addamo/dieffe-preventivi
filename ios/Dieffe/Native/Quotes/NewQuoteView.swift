@@ -32,9 +32,9 @@ struct NewQuoteView: View {
                         HStack(spacing: 14) {
                             SurveyOrb(mood: .idle, level: 0, size: 40)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Sopralluogo con l'IA").font(.headline).foregroundStyle(.primary)
+                                Text("Sopralluogo con l'IA").font(.df(.headline)).foregroundStyle(.primary)
                                 Text("Parla mentre giri il cantiere: il preventivo si prepara da solo.")
-                                    .font(.subheadline).foregroundStyle(.secondary)
+                                    .font(.df(.subheadline)).foregroundStyle(.secondary)
                             }
                         }
                         .padding(.vertical, 4)

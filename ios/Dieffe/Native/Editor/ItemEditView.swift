@@ -88,15 +88,15 @@ struct ItemEditView: View {
             TextEditor(text: binding(\.description, ""), selection: $selection)
                 .focused($descriptionFocused)
                 .frame(minHeight: 110)
-                .font(.body)
+                .font(.df(.body))
                 .autoCorrect(binding(\.description, ""), .descriptions, active: editor.isEditable)
             if let text = item?.description, text.contains(where: { "*_~-".contains($0) }) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Anteprima")
-                        .font(.caption2.weight(.semibold))
+                        .font(.df(.caption2).weight(.semibold))
                         .foregroundStyle(.secondary)
                     Text(RichText.attributed(text))
-                        .font(.subheadline)
+                        .font(.df(.subheadline))
                 }
             }
         } header: {
@@ -171,18 +171,18 @@ struct ItemEditView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
                             Text("\(Format.currency(suggestion.unitPrice)) / \(suggestion.unitOfMeasure)")
-                                .font(.headline)
+                                .font(.df(.headline))
                                 .monospacedDigit()
                             Spacer()
                             Text(suggestion.priceSource.capitalized)
-                                .font(.caption2.weight(.semibold))
+                                .font(.df(.caption2).weight(.semibold))
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
                                 .background(.purple.opacity(0.14), in: Capsule())
                                 .foregroundStyle(.purple)
                         }
                         Text(suggestion.reasoning)
-                            .font(.footnote)
+                            .font(.df(.footnote))
                             .foregroundStyle(.secondary)
                         HStack {
                             Button("Applica prezzo") { applySuggestion(suggestion, text: false) }
@@ -190,12 +190,12 @@ struct ItemEditView: View {
                             Button("Prezzo e testo") { applySuggestion(suggestion, text: true) }
                         }
                         .buttonStyle(.borderless)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.df(.subheadline).weight(.semibold))
                     }
                 }
                 if let aiError {
                     Label(aiError, systemImage: "exclamationmark.triangle")
-                        .font(.footnote)
+                        .font(.df(.footnote))
                         .foregroundStyle(.orange)
                 }
             } header: {

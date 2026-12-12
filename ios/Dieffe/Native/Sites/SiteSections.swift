@@ -34,7 +34,7 @@ struct SiteMilestonesSection: View {
         Section {
             if detail.milestones.isEmpty {
                 Text("Nessun SAL. L'IA li ricava dalle condizioni di pagamento del preventivo; puoi aggiungerli anche a mano.")
-                    .font(.subheadline)
+                    .font(.df(.subheadline))
                     .foregroundStyle(.secondary)
             }
             ForEach(detail.milestones) { x in
@@ -45,21 +45,21 @@ struct SiteMilestonesSection: View {
                             .foregroundStyle(x.reachedAt != nil ? .green : .secondary)
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 4) {
-                                Text(x.label).font(.body.weight(.semibold))
+                                Text(x.label).font(.df(.body).weight(.semibold))
                                 if let p = x.percent, x.amount == nil {
                                     Text("\(p.formatted())%").foregroundStyle(.secondary)
                                 }
                             }
                             Text(SiteText.triggerLabel(x.trigger, phase: x.phaseId.flatMap { phaseTitle[$0] })
                                  + " · " + (x.reachedAt != nil ? "raggiunto il \(SiteDate.short(x.reachedAt))" : "non ancora raggiunto"))
-                                .font(.caption)
+                                .font(.df(.caption))
                                 .foregroundStyle(.secondary)
                         }
                         Spacer()
                         VStack(alignment: .trailing, spacing: 1) {
-                            Text(Format.currency(x.value)).font(.subheadline.weight(.semibold)).monospacedDigit()
+                            Text(Format.currency(x.value)).font(.df(.subheadline).weight(.semibold)).monospacedDigit()
                             Text("\(Format.currency(x.value * (1 + rate / 100))) con IVA")
-                                .font(.caption2).foregroundStyle(.secondary).monospacedDigit()
+                                .font(.df(.caption2)).foregroundStyle(.secondary).monospacedDigit()
                         }
                     }
                     HStack(spacing: 8) {
@@ -76,7 +76,7 @@ struct SiteMilestonesSection: View {
                             patch(x, ["paid": x.paidAt == nil])
                         }
                         if let n = x.invoiceNumber, x.invoicedAt != nil {
-                            Text("Fatt. \(n)").font(.caption).foregroundStyle(.secondary)
+                            Text("Fatt. \(n)").font(.df(.caption)).foregroundStyle(.secondary)
                         }
                         Spacer()
                         // SAL a mano o "a fine fase" (che completa o riapre la fase).
@@ -86,7 +86,7 @@ struct SiteMilestonesSection: View {
                                    : (x.trigger == "phase" ? "Riapri fase" : "Annulla")) {
                                 patch(x, ["reached": x.reachedAt == nil])
                             }
-                            .font(.caption.weight(.semibold))
+                            .font(.df(.caption).weight(.semibold))
                             .buttonStyle(.borderless)
                         }
                     }
@@ -120,7 +120,7 @@ struct SiteMilestonesSection: View {
                 Image(systemName: on ? "checkmark.circle.fill" : "circle")
                 Text(title)
             }
-            .font(.caption.weight(.semibold))
+            .font(.df(.caption).weight(.semibold))
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
             .foregroundStyle(color)
@@ -217,7 +217,7 @@ struct SiteCalendarSection: View {
         Section {
             if detail.events.isEmpty {
                 Text("Nessun evento. Esempi: occupazione del suolo pubblico, intervento dell'idraulico, consegna materiali.")
-                    .font(.subheadline)
+                    .font(.df(.subheadline))
                     .foregroundStyle(.secondary)
             }
             ForEach(detail.events) { e in
@@ -290,7 +290,7 @@ struct EventSheet: View {
                             } label: {
                                 VStack(spacing: 4) {
                                     Image(systemName: t.symbol)
-                                    Text(t.label).font(.caption2).lineLimit(2).multilineTextAlignment(.center)
+                                    Text(t.label).font(.df(.caption2)).lineLimit(2).multilineTextAlignment(.center)
                                 }
                                 .frame(maxWidth: .infinity, minHeight: 52)
                                 .foregroundStyle(draft.type == t ? .white : t.color)
@@ -356,10 +356,10 @@ private struct MonthGrid: View {
         VStack(spacing: 10) {
             HStack(spacing: 0) {
                 Text(month.formatted(.dateTime.month(.wide).year().locale(Locale(identifier: "it_IT"))).capitalized)
-                    .font(.headline)
+                    .font(.df(.headline))
                 Spacer()
                 Button("Oggi") { month = cal.dateInterval(of: .month, for: .now)?.start ?? .now }
-                    .font(.subheadline)
+                    .font(.df(.subheadline))
                     .frame(minHeight: 44)
                 Button { shift(-1) } label: {
                     Image(systemName: "chevron.left").frame(width: 44, height: 44)
@@ -379,7 +379,7 @@ private struct MonthGrid: View {
                 GridRow {
                     ForEach(Array(["L", "M", "M", "G", "V", "S", "D"].enumerated()), id: \.offset) { i, d in
                         Text(d)
-                            .font(.caption2.weight(.semibold))
+                            .font(.df(.caption2).weight(.semibold))
                             .foregroundStyle(i == 6 ? Color.red.opacity(0.8) : .secondary)
                             .frame(maxWidth: .infinity)
                             .padding(.bottom, 4)
@@ -412,7 +412,7 @@ private struct MonthGrid: View {
                 Spacer()
                 Text("Festivi in rosso").foregroundStyle(.red.opacity(0.8))
             }
-            .font(.caption2)
+            .font(.df(.caption2))
             .foregroundStyle(.secondary)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
@@ -486,7 +486,7 @@ private struct DayCell: View {
         Button(action: action) {
             VStack(spacing: 3) {
                 Text("\(number)")
-                    .font(.subheadline.weight(isToday ? .bold : .regular))
+                    .font(.df(.subheadline).weight(isToday ? .bold : .regular))
                     .foregroundStyle(isToday ? Color.white
                                      : !inMonth ? Color.secondary.opacity(0.5)
                                      : isHoliday ? Color.red : Color.primary)
@@ -539,7 +539,7 @@ private struct DelayAnalysisSection: View {
         if s.startDate == nil || s.plannedEndDate == nil || s.dailyCost == nil {
             Section("Analisi tempi e costi") {
                 Text("Per calcolare quanto costa un ritardo servono data di inizio, fine prevista e costo giornaliero del cantiere.")
-                    .font(.subheadline)
+                    .font(.df(.subheadline))
                     .foregroundStyle(.secondary)
                 if canEdit { Button("Imposta tempi e costi", systemImage: "calendar.badge.clock", action: onSettings) }
             }
@@ -561,13 +561,13 @@ private struct DelayAnalysisSection: View {
                 }
                 if let be = m.breakEvenDelayDays {
                     Text("Oltre **\(SiteText.days(be))** di ritardo il cantiere va **in perdita**: ogni giorno in più costa \(Format.currency(m.dailyBurn)).")
-                        .font(.subheadline)
+                        .font(.df(.subheadline))
                 }
             } header: {
                 HStack {
                     Text("Analisi tempi e costi")
                     Spacer()
-                    if canEdit { Button("Modifica", action: onSettings).font(.caption).textCase(nil) }
+                    if canEdit { Button("Modifica", action: onSettings).font(.df(.caption)).textCase(nil) }
                 }
             }
 
@@ -579,7 +579,7 @@ private struct DelayAnalysisSection: View {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         Slider(value: Binding(get: { days }, set: { simDays = $0.rounded() }), in: 0...maxDays, step: 1)
-                        Text(SiteText.days(Int(days))).font(.subheadline.weight(.semibold)).monospacedDigit()
+                        Text(SiteText.days(Int(days))).font(.df(.subheadline).weight(.semibold)).monospacedDigit()
                             .frame(minWidth: 70, alignment: .trailing)
                     }
                     HStack(spacing: 10) {
@@ -624,8 +624,8 @@ private struct DelayAnalysisSection: View {
 
     private func box(_ title: String, _ value: String, _ color: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
-            Text(value).font(.subheadline.weight(.bold)).monospacedDigit().foregroundStyle(color)
+            Text(title).font(.df(.caption)).foregroundStyle(.secondary)
+            Text(value).font(.df(.subheadline).weight(.bold)).monospacedDigit().foregroundStyle(color)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10)
@@ -704,7 +704,7 @@ struct SiteNotesSection: View {
                 } else {
                     Text(loadingInsights ? "L'IA sta analizzando fasi, SAL, scadenze e meteo…"
                          : detail.isPending ? "I consigli arrivano quando il preventivo viene accettato." : "Nessun consiglio per ora.")
-                        .font(.subheadline)
+                        .font(.df(.subheadline))
                         .foregroundStyle(.secondary)
                 }
                 if let weather = insights?.weather, !weather.isEmpty {
@@ -712,10 +712,10 @@ struct SiteNotesSection: View {
                         HStack(spacing: 8) {
                             ForEach(weather, id: \.self) { w in
                                 VStack(spacing: 4) {
-                                    Text(SiteDate.short(w.date)).font(.caption2).foregroundStyle(.secondary)
+                                    Text(SiteDate.short(w.date)).font(.df(.caption2)).foregroundStyle(.secondary)
                                     Image(systemName: w.rain >= 2 ? "cloud.rain.fill" : "sun.max.fill")
                                         .symbolRenderingMode(.multicolor)
-                                    Text("\(Int(w.tmax.rounded()))°").font(.caption).monospacedDigit()
+                                    Text("\(Int(w.tmax.rounded()))°").font(.df(.caption)).monospacedDigit()
                                 }
                                 .frame(minWidth: 54)
                                 .padding(.vertical, 8)
@@ -775,7 +775,7 @@ struct SiteNotesSection: View {
             }
             if detail.notes.isEmpty {
                 Text(canEdit ? "Nessuna nota. Annota cosa succede in cantiere: ditte, consegne, problemi." : "Nessuna nota.")
-                    .font(.subheadline)
+                    .font(.df(.subheadline))
                     .foregroundStyle(.secondary)
             }
             ForEach(detail.notes) { n in
@@ -783,11 +783,11 @@ struct SiteNotesSection: View {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
                         Text(meta(n))
-                            .font(.caption)
+                            .font(.df(.caption))
                             .foregroundStyle(.secondary)
                         if n.fromSurvey == true {
                             Text("Sopralluogo")
-                                .font(.caption2.weight(.semibold))
+                                .font(.df(.caption2).weight(.semibold))
                                 .foregroundStyle(.teal)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 1)

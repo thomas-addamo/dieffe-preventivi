@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Stato** | 📝 Pronta |
+| **Stato** | 🧪 Da pubblicare |
 | **Tipo** | 🎨 Grafica |
 | **Priorità** | P2 |
 | **Taglia · Rischio** | M · medio (tocca tutta l'interfaccia) |
@@ -10,7 +10,7 @@
 | **Modello · effort** | Opus 5.5 · high |
 | **Dipende da / sblocca** | DF-020 (coppia di font scelta) / DF-022 |
 | **Origine** | I-002 del 2026-12-12 |
-| **Branch · versione** | — |
+| **Branch · versione** | `claude/project-changes-documentation-e7b724` · da decidere alla pubblicazione |
 
 ## 1. L'idea, con le parole dell'utente
 > voglio anche modificare i font (naturalmente lasciando intoccabili quelli dei pdf generati). sarebbe molto figo creare un nostro font tipo Dieffe Sans e Dieffe Serif, che assomigli molto a quello attualmente utilizzato da Antropich Sans. Non so come si creano i font e non credo nemmeno si possa fare.
@@ -92,6 +92,25 @@ Lavora la scheda DF-021 «Il font di Dieffe: Dieffe Sans e Dieffe Serif su sito,
 |---|---|
 | 2026-12-12 | Idea registrata (I-002); strada decisa: font OFL rinominato |
 | 2026-12-12 | DF-020 chiusa: Host Grotesk → Dieffe Sans, Crimson Pro → Dieffe Serif; nessun ritocco ai glifi |
+| 2026-12-12 | Fatta nella sessione del PM (branch `claude/project-changes-documentation-e7b724`); 🧪 Da pubblicare |
 
 ## 13. Esito
-—
+**Fatto il 2026-12-12** (non ancora pubblicato).
+- **File dei font:** presi dal mockup approvato in DF-020 (sono i woff2 latini ufficiali di Google Fonts, gli stessi che Thomas ha visto), quindi nessun nuovo download. Rinominati con `scripts/fonts/build-dieffe-fonts.py` (fonttools): famiglia, nome completo e PostScript diventano Dieffe Sans / Dieffe Serif; copyright, autori e licenza restano gli originali, con la nota «Modified version». Nessun glifo modificato.
+  - Web e Mac: `src/app/fonts/DieffeSans.woff2` (variabile 300–800, 25 KB) e `DieffeSerif.woff2` (200–900, 48 KB), istanza predefinita 400.
+  - iPhone: istanze statiche in `ios/Dieffe/Resources/Fonts/` (Sans 300–800, Serif 400–700), registrate in `ios/project.yml` (`UIAppFonts`).
+  - Licenza: `src/app/fonts/OFL.txt`, `ios/Dieffe/Resources/Fonts/OFL.txt`, `public/licenze/font-ofl.txt` (link in Impostazioni sul sito e riga «Font» in Impostazioni → Informazioni su iPhone).
+- **Sito e app Mac:** `next/font/local` in `src/app/layout.tsx` (Inter tolto); `--font-sans` → Dieffe Sans, nuovo `--font-serif`; tolto l'override SF Pro dell'app Mac; nuova classe `.font-display` (Serif 500, cifre tabellari) usata su: titolo delle pagine (`Page.tsx`), titolo del cantiere e percentuale di avanzamento (`CantiereClient.tsx`), saluto della dashboard (`WelcomeBriefing.tsx`), cifre dei riquadri della dashboard (`DashboardClient.tsx`). Titoli portati da 26 a 30 px (il serif sembra più piccolo a parità di corpo).
+- **iPhone:** `ios/Dieffe/Native/DieffeFont.swift` con `Font.df(_:)` (Dieffe Sans, segue Dynamic Type con `relativeTo:`) e `Font.dfSerif`; 273 `.font(.stile…)` convertiti, saltati quelli delle icone SF Symbols e i `.monospaced()`; carattere predefinito su tutta l'app; titoli grandi delle barre di navigazione in Dieffe Serif Medium, titoli piccoli in Dieffe Sans SemiBold. Serif anche su: scritta «Dieffe» del menu laterale, cifra grande della dashboard, prezzo grande del listino, titolo delle Novità.
+- **Non toccati:** PDF (usano Helvetica di react-pdf, nessun file PDF modificato), JetBrains Mono, editor del preventivo (solo il font Sans, impaginazione uguale), widget e Live Activities iPhone (restano col font di sistema).
+
+**Prove fatte**
+- `tsc` pulito, eslint senza problemi nuovi, `pnpm test` 28/28.
+- Pagina di prova nel browser integrato con i due woff2: entrambi caricati, pesi 300/400/600 e cifre allineate corretti.
+- iPhone (simulatore iPhone 17 Pro, iOS 26): build ok; login e sopralluogo dimostrativo in Dieffe Sans con grassetti corretti. Verificato con CoreText che le famiglie «Dieffe Sans» (6 pesi) e «Dieffe Serif» (4 pesi) si raggruppano bene.
+
+**Non provato**
+- Il sito vero con i dati (nella worktree non c'è `.env`): titoli in Serif e dashboard vanno visti dopo il deploy o nell'anteprima Vercel.
+- App Mac Electron vera.
+- Su iPhone le schermate dopo l'accesso (titoli grandi in Serif): il simulatore non ha un account.
+- Confronto di un PDF prima/dopo: non serve, nessun file dei PDF è cambiato.
