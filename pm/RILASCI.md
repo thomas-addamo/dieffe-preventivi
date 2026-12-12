@@ -3,6 +3,7 @@
 ## Rilasci
 | Versione | Data | Cosa | Schede |
 |---|---|---|---|
+| 4.15.1 | 2026-12-12 | Dieffe Sans più largo, testi piccoli ed editor più grandi, Home iPhone senza saluto | DF-021 |
 | 4.15.0 | 2026-12-12 | Font Dieffe Sans e Dieffe Serif su sito, Mac e iPhone | DF-021 |
 | 4.14.1 | 2026-12-04 | Firma thoadd. in Impostazioni (sito, Mac, iPhone) | D5 |
 | 4.14.0 | 2026-11-24 | Sopralluogo: annotazioni, foto preliminari, logistica di cantiere | D3 |
@@ -23,7 +24,7 @@ _(nessuno al 2026-12-12: su Neon ci sono solo `production` e `v4-dev`, archiviat
 > Cose pubblicate ma non ancora provate fino in fondo. Si tolgono da qui quando sono provate.
 
 - **D1 / D3 su iPhone vero:** qualità dell'IA nel sopralluogo (in locale manca la chiave Groq), trascrizione col microfono, caricamento foto (in locale manca Cloudinary), salvataggio di un sopralluogo vero con annotazioni.
-- **DF-021:** titoli in Serif e testi in Dieffe Sans sul sito vero e nell'app Mac vera (in locale visti solo su pagina di prova); iPhone 17 pro non raggiungibile il 12/12. Su iPhone di Thomas c'è la build 191 (4.15.0), senza la correzione della Home (saluto e spazio sopra il titolo: commit 955da4a, non ancora pubblicata).
+- **DF-021:** titoli in Serif e testi in Dieffe Sans sul sito vero e nell'app Mac vera (in locale visti solo su pagina di prova); iPhone 17 pro non raggiungibile il 12/12. 4.15.1 (757ec2a): leggibilità da vedere nell'editor vero del sito, del Mac e dell'iPhone (in locale visto solo su ramo di prova). Ramo Neon `prova-df021-font` ancora aperto.
 - **D5:** firma vista nelle Impostazioni vere (dopo l'accesso) su sito, Mac e iPhone 17 pro (non era raggiungibile il 04/12).
 - **Account non admin:** serve per provare il rifiuto 423 via API (B1) e A3 da utente normale.
 - **Primo tocco dopo l'avvio dell'app iPhone** a volte non preso (notato in D1a, da indagare).

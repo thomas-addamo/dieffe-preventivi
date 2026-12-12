@@ -96,7 +96,8 @@ Lavora la scheda DF-021 «Il font di Dieffe: Dieffe Sans e Dieffe Serif su sito,
 | 2026-12-12 | Pubblicata 4.15.0 (9ddfafe); iPhone di Thomas build 191. Dopo: Home senza saluto e più spazio sopra i titoli (955da4a, da pubblicare) |
 | 2026-12-12 | Thomas: descrizioni dei gruppi troppo grandi. Intestazioni e descrizioni delle sezioni riportate alle misure di sistema (headline / footnote) in Dieffe Sans |
 | 2026-12-12 | Fatta nella sessione del PM (branch `claude/project-changes-documentation-e7b724`); 🧪 Da pubblicare |
-| 2026-12-12 | Thomas: scritte troppo piccole e appiccicate in alcuni punti, soprattutto nell'editor; Dieffe Sans va tenuto ma allargato. Fatto: lettere più distanziate nel file del font e testi piccoli più grandi su sito, Mac e iPhone (vedi «Ritocco leggibilità» nell'esito); 🧪 da pubblicare |
+| 2026-12-12 | Thomas: scritte troppo piccole e appiccicate in alcuni punti, soprattutto nell'editor; Dieffe Sans va tenuto ma allargato. Fatto: lettere più distanziate nel file del font e testi piccoli più grandi su sito, Mac e iPhone (vedi «Ritocco leggibilità» nell'esito) |
+| 2026-12-12 | Pubblicata 4.15.1 (757ec2a) con correzione Home e ritocco leggibilità |
 
 ## 13. Esito
 **Fatto il 2026-12-12** (non ancora pubblicato).
@@ -119,7 +120,7 @@ Lavora la scheda DF-021 «Il font di Dieffe: Dieffe Sans e Dieffe Serif su sito,
 - Su iPhone: viste con l'account di Thomas nel simulatore Cantieri, Clienti, Preventivi (titoli in Serif, cifre in Sans) e Impostazioni (titolo piccolo invariato).
 - Confronto di un PDF prima/dopo: non serve, nessun file dei PDF è cambiato.
 
-### Ritocco leggibilità (2026-12-12, dopo la 4.15.0, da pubblicare)
+### Ritocco leggibilità (2026-12-12, pubblicato in 4.15.1)
 Thomas: «mi piace il Dieffe Sans di oggi, ma per alcune cose mi sembra troppo piccolo… allargarlo un po' e aumentare il carattere dove necessita. Per non parlare dell'editor».
 - **Font allargato:** Dieffe Sans ha 18 unità (su 1000) di spazio in più per lettera, metà per lato; disegno delle lettere invariato. Fatto in `scripts/fonts/build-dieffe-fonts.py` (`TRACK`), che rigenera sia il woff2 del sito sia i ttf dell'iPhone. Dieffe Serif non cambia. Nota aggiornata nella licenza.
 - **Sito e app Mac** (`globals.css`): `text-xs` da 12 a 13 px, `text-sm` da 14 a 14,5 px (vale per menu laterale, tabelle, moduli, editor); le misure fisse da 10 e 11 px salgono di 1 px in 36 file (esclusi PDF ed export).
