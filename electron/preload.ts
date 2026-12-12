@@ -51,4 +51,8 @@ contextBridge.exposeInMainWorld('electron', {
 
   // Navigazione richiesta dai menu nativi (Vai, File, Dock)
   onNavigate: (callback: (path: string) => void) => on('navigate', callback),
+
+  // Menu nativo del tasto destro sulle righe delle liste (DF-022)
+  showContextMenu: (items: { id?: string; label?: string; enabled?: boolean; type?: 'separator' }[]) =>
+    ipcRenderer.invoke('show-context-menu', items) as Promise<string | null>,
 });

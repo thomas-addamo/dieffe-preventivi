@@ -40,6 +40,15 @@ export interface ElectronBridge {
   setTheme?: (theme: "light" | "dark" | "system") => void;
   setBadgeCount?: (count: number) => void;
   onNavigate?: (callback: (path: string) => void) => () => void;
+  /** Menu nativo del tasto destro (app desktop con DF-022): id della voce scelta o null. */
+  showContextMenu?: (items: NativeMenuItem[]) => Promise<string | null>;
+}
+
+export interface NativeMenuItem {
+  id?: string;
+  label?: string;
+  enabled?: boolean;
+  type?: "separator";
 }
 
 declare global {

@@ -92,6 +92,8 @@ Lavora la scheda DF-022 «App Mac più nativa e impaginata meglio» del project 
 | 2026-12-12 | Idea registrata (I-001); parti native scelte; scheda pronta in attesa di DF-020 |
 | 2026-12-12 | DF-020 chiusa: stile B a tutta finestra, logo nella barra laterale, editor invariato, angoli concentrici |
 | 2026-12-12 | Presa in carico. Tappa a: pagine a tutta finestra (`.desktop-panel` senza margine né raggio, riga 0,5 px verso la barra laterale), barra in alto con indietro/avanti e ricerca a destra (300 px). Logo nella barra laterale e voci concentriche (17 − 7 = 10) c'erano già. Vista nel browser con la cornice Mac simulata, chiaro e scuro; non ancora nell'app Electron vera |
+| 2026-12-12 | Tappa a provata nell'app Electron vera (sito locale): a tutta finestra ok. Le immagini mostrate prima nel browser avevano il CSS vecchio in cache: ora controllate di nuovo |
+| 2026-12-12 | Tappa b: tasto destro con menu nativo macOS su preventivi (Apri, Copia codice, Duplica…, Sposta nel cestino…), clienti (Mostra scheda, Modifica…, Copia email/telefono, Elimina…) e cantieri (Apri cantiere, Mostra sulla mappa, Calendario, Note). Canale `show-context-menu` in `electron/context-menu.ts` + `window.electron.showContextMenu`; nel sito o con l'app Mac vecchia resta il menu di sempre. Barra dei menu in alto già completa, nessun cambio. Provato nell'app Electron: menu visibili, «Apri» porta al preventivo. **Serve una nuova versione dell'app Mac** perché il tasto destro nuovo compaia |
 
 ## 13. Esito
 —

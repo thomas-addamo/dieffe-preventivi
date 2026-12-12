@@ -6,7 +6,8 @@ import { useMemo, useState } from "react";
 
 /** Oltre questo tempo la dashboard smette di ricontrollare (un elemento bloccato non la fa girare per sempre). */
 const MAX_POLL_MS = 3 * 60_000;
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { openNativeMenu } from "@/lib/native-menu";
 import { useQuery } from "@tanstack/react-query";
 import {
   AlertTriangle,
@@ -97,8 +98,18 @@ function Kpi({
 function SiteRow({ s, selected, onSelect }: { s: SiteListItem; selected: boolean; onSelect: () => void }) {
   const m = s.metrics;
   const pending = s.status === "pending" && !s.archivedAt;
+  const router = useRouter();
   return (
     <div
+      onContextMenu={(e) =>
+        openNativeMenu(e, [
+          { label: "Apri cantiere", onSelect: () => router.push(`/cantieri/${s.id}`) },
+          { label: "Mostra sulla mappa", onSelect: onSelect },
+          "-",
+          { label: "Calendario", onSelect: () => router.push(`/cantieri/${s.id}?tab=calendario`) },
+          { label: "Note", onSelect: () => router.push(`/cantieri/${s.id}?tab=note`) },
+        ])
+      }
       className={cn(
         "surface group flex flex-col gap-3 transition-colors md:flex-row md:items-center",
         selected && "border-primary/50 ring-2 ring-primary/15",

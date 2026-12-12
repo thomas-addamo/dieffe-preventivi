@@ -13,7 +13,7 @@ import {
 } from './config';
 import { loadWindowState, trackWindowState } from './window-state';
 import { buildAppMenu, navigate } from './menu';
-import { attachContextMenu } from './context-menu';
+import { attachContextMenu, registerPageContextMenu } from './context-menu';
 import {
   checkForUpdatesInteractive,
   getUpdateStatus,
@@ -224,6 +224,7 @@ app.on('window-all-closed', () => {
 
 // ─── IPC (vedi preload.ts) ───────────────────────────────────────────────────
 
+registerPageContextMenu();
 ipcMain.handle('get-app-version', () => app.getVersion());
 ipcMain.handle('get-platform', () => process.platform);
 

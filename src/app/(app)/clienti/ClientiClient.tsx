@@ -48,6 +48,7 @@ import {
 } from "@/lib/utils";
 import type { Client } from "@/lib/db/schema";
 import { usePermissions } from "@/hooks/use-permissions";
+import { openNativeMenu, copyText } from "@/lib/native-menu";
 import { Page, PageHeader, EmptyState } from "@/components/shared/Page";
 
 export type ClientQuote = {
@@ -396,6 +397,17 @@ export function ClientiClient({
                 key={c.id}
                 type="button"
                 onClick={() => setDetail(c)}
+                onContextMenu={(e) =>
+                  openNativeMenu(e, [
+                    { label: "Mostra scheda", onSelect: () => setDetail(c) },
+                    perms.manageClients && { label: "Modifica…", onSelect: () => openEdit(c) },
+                    (c.email || c.phone) && "-",
+                    c.email && { label: "Copia email", onSelect: () => copyText(c.email!) },
+                    c.phone && { label: "Copia telefono", onSelect: () => copyText(c.phone!) },
+                    perms.manageClients && "-",
+                    perms.manageClients && { label: "Elimina…", onSelect: () => deleteClient(c) },
+                  ])
+                }
                 className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-accent/60 active:bg-accent"
               >
                 <Avatar name={c.name} className="h-10 w-10 text-sm" />

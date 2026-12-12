@@ -44,6 +44,7 @@ import { NewQuoteModal } from "@/components/quote-editor/NewQuoteModal";
 import { DuplicateQuoteDialog, type DuplicateSource } from "@/components/quote-editor/DuplicateQuoteDialog";
 import { ImportQuoteModal } from "@/components/quote-editor/ImportQuoteModal";
 import { usePermissions } from "@/hooks/use-permissions";
+import { openNativeMenu, copyText } from "@/lib/native-menu";
 
 type QuoteRow = {
   id: string;
@@ -526,6 +527,7 @@ function QuoteCard({
   onDuplicate?: (source: DuplicateSource) => void;
   extrasToggle?: { count: number; open: boolean; onToggle: () => void };
 }) {
+  const router = useRouter();
   const isExtra = q.kind === "extra";
   const linkActive =
     !!q.publicToken && !!q.publicTokenExpiresAt && new Date() < new Date(q.publicTokenExpiresAt);
@@ -536,7 +538,21 @@ function QuoteCard({
   );
 
   return (
-    <div className="surface group relative flex items-center gap-3 transition-all hover:border-primary/30 hover:shadow-sm active:scale-[.99] active:bg-accent lg:gap-5">
+    <div
+      className="surface group relative flex items-center gap-3 transition-all hover:border-primary/30 hover:shadow-sm active:scale-[.99] active:bg-accent lg:gap-5"
+      onContextMenu={(e) =>
+        openNativeMenu(e, [
+          { label: "Apri", onSelect: () => router.push(`/preventivi/${q.id}`) },
+          { label: "Copia codice", onSelect: () => copyText(q.code) },
+          onDuplicate && {
+            label: "Duplica…",
+            onSelect: () => onDuplicate({ id: q.id, code: q.code, title: q.title, clientName: q.clientName ?? null }),
+          },
+          onDelete && "-",
+          onDelete && { label: "Sposta nel cestino…", onSelect: onDelete },
+        ])
+      }
+    >
       {/* L'intera riga è il link; le azioni stanno sopra (z-10) */}
       <Link
         href={`/preventivi/${q.id}`}
