@@ -4,6 +4,9 @@
 > Prima di proporre qualcosa, controlla che non contraddica una decisione: se serve cambiarla, chiedilo all'utente e aggiungi la decisione nuova (non cancellare la vecchia: barrala con ~~…~~ e scrivi da quando non vale più).
 
 ## Dal 2026-12-12 (project management)
+- 2026-12-12 — Grafica: prima di un redesign si guardano dei mockup, poi si scrive il codice (DF-020).
+- 2026-12-12 — App Mac: nativi la cornice, la barra laterale, i menu (anche tasto destro) e le finestre di dialogo; tasti e tendine restano quelli dell'app (DF-022).
+- 2026-12-12 — Font: un solo font dell'app su sito, Mac e iPhone, «Dieffe Sans / Dieffe Serif» ricavati da font open source (OFL) e rinominati; niente copie di font proprietari; i font dei PDF non si toccano (DF-021).
 - 2026-12-12 — Il project management sta in `pm/`. Le idee passano da `pm/IDEE.md`, diventano schede in `pm/schede/`, e ogni scheda ha un prompt pronto con modello ed effort consigliati (`pm/MODELLI-CLAUDE.md`).
 - 2026-12-12 — L'ordine di lavoro lo dà la **priorità** (P0 → P3), non più le fasi A → D.
 - 2026-12-04 — D5: firma thoadd. («riga», colori del sito) solo in Impostazioni, su sito, Mac e iPhone (4.14.1).

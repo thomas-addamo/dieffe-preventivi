@@ -18,7 +18,9 @@
 ## 📝 Pronte (in ordine di lavoro)
 | # | ID | Titolo | Tipo | Pr. | Taglia | Rischio | Modello · effort | Scheda |
 |---|---|---|---|---|---|---|---|---|
-| — | | | | | | | | |
+| 1 | DF-020 | Mockup app Mac + scelta font | 🔬 | P1 | M | basso | Opus 5.5 · high | `schede/DF-020-studio-mac-e-font.md` |
+| 2 | DF-021 | Font Dieffe Sans / Serif ovunque (dopo DF-020) | 🎨 | P2 | M | medio | Opus 5.5 · high | `schede/DF-021-font-dieffe.md` |
+| 3 | DF-022 | App Mac più nativa e impaginata meglio (dopo DF-020) | 🎨 | P1 | L | medio | Opus 5.5 · xhigh · Piano | `schede/DF-022-redesign-mac.md` |
 
 ## 🔍 In analisi
 | ID | Titolo | Tipo | Cosa manca per essere pronta |
@@ -44,4 +46,4 @@ Nessuna. Le idee nuove vanno in `pm/IDEE.md` (con `/pm idea …`).
 Storia completa delle voci A–D: `pm/archivio/2026-11-roadmap-A-D.md`.
 
 ---
-**Prossimo numero libero:** `DF-020` · **Prossima idea:** `I-001`
+**Prossimo numero libero:** `DF-023` · **Prossima idea:** `I-003`
