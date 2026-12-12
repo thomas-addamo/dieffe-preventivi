@@ -127,8 +127,7 @@ private struct ExtraParentPicker: View {
                     .disabled(creating != nil)
                 }
             }
-            .dieffeTitle("Lavoro extra per…")
-            .navigationBarTitleDisplayMode(.inline)
+            .dieffeInlineTitle("Lavoro extra per…")
             .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Cerca il preventivo")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

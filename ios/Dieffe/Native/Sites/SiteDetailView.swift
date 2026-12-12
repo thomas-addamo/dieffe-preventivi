@@ -73,8 +73,7 @@ struct SiteDetailView: View {
                 LoadingOrError(error: error) { await load() }
             }
         }
-        .dieffeTitle(data.map { SiteText.title($0.site.name) } ?? "Cantiere")
-        .navigationBarTitleDisplayMode(.inline)
+        .dieffeInlineTitle(data.map { SiteText.title($0.site.name) } ?? "Cantiere")
         .task {
             tab = Tab(param: initialTab)
             await load()
@@ -857,8 +856,7 @@ struct PhaseEditSheet: View {
                     Text("Il peso è l'importo delle lavorazioni: decide quanto la fase conta nell'avanzamento.")
                 }.font(.df(.footnote)) }
             }
-            .dieffeTitle("Modifica fase")
-            .navigationBarTitleDisplayMode(.inline)
+            .dieffeInlineTitle("Modifica fase")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Annulla") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
@@ -944,8 +942,7 @@ private struct SiteSettingsSheet: View {
                     Text("Costo al giorno = squadra in cantiere + noli (ponteggio, attrezzature) + suolo pubblico. Servono per calcolare quanto costa un ritardo.")
                 }.font(.df(.footnote)) }
             }
-            .dieffeTitle("Tempi e costi")
-            .navigationBarTitleDisplayMode(.inline)
+            .dieffeInlineTitle("Tempi e costi")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Annulla") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {

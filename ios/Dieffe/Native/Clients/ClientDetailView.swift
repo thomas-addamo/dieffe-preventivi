@@ -97,8 +97,7 @@ struct ClientDetailView: View {
                 }
             }
         }
-        .dieffeTitle(client.name)
-        .navigationBarTitleDisplayMode(.inline)
+        .dieffeInlineTitle(client.name)
         .toolbar {
             if model.canEdit {
                 ToolbarItem(placement: .topBarTrailing) {

@@ -67,8 +67,7 @@ struct TotalsSummaryView: View {
                         row("Totale", totals.total, bold: true)
                     }
                 }
-                .dieffeTitle("Riepilogo")
-                .navigationBarTitleDisplayMode(.inline)
+                .dieffeInlineTitle("Riepilogo")
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Fine", systemImage: "checkmark") { dismiss() }
@@ -84,7 +83,7 @@ struct TotalsSummaryView: View {
     private func sectionRow(_ section: QuoteSection, counted: Bool) -> some View {
         HStack(spacing: 10) {
             Text(section.code)
-                .font(.caption.weight(.bold).monospaced())
+                .font(.df(.caption).weight(.bold))
                 .foregroundStyle(.white)
                 .frame(minWidth: 22)
                 .padding(.vertical, 2)
@@ -169,9 +168,7 @@ struct AIChatView: View {
                 composer
             }
             .background(Color(.systemGroupedBackground))
-            .dieffeTitle("Assistente AI")
-            .navigationSubtitle("Specializzato in edilizia")
-            .navigationBarTitleDisplayMode(.inline)
+            .dieffeInlineTitle("Assistente AI", subtitle: "Specializzato in edilizia")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Chiudi", systemImage: "xmark") { dismiss() }

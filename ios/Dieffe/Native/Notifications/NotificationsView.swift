@@ -39,8 +39,7 @@ struct NotificationsView: View {
                     LoadingOrError(error: error) { await load() }
                 }
             }
-            .dieffeTitle("Notifiche")
-            .navigationBarTitleDisplayMode(.inline)
+            .dieffeInlineTitle("Notifiche")
             .refreshable { await load() }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

@@ -35,8 +35,7 @@ struct ImportQuoteView: View {
                 case .preview: if let result { preview(result) }
                 }
             }
-            .dieffeTitle("Importa da file")
-            .navigationBarTitleDisplayMode(.inline)
+            .dieffeInlineTitle("Importa da file")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Annulla", systemImage: "xmark") { dismiss() }

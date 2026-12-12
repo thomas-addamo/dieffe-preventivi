@@ -206,6 +206,9 @@ struct QuoteEditorView: View {
             TotalsSection(editor: editor, quote: quote, totals: totals)
         }
         .listStyle(.insetGrouped)
+        // Meno vuoto in alto e tra le sezioni: prima sembravano spazi messi a caso.
+        .contentMargins(.top, 4, for: .scrollContent)
+        .listSectionSpacing(16)
         .environment(\.editMode, .constant(reordering ? .active : .inactive))
         .refreshable { await editor.flush(); await editor.load() }
         .safeAreaInset(edge: .bottom) {
@@ -238,8 +241,7 @@ struct QuoteEditorView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardVisible = true }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardVisible = false }
-        .dieffeTitle(quote.code)
-        .navigationSubtitle(quote.title)
+        .dieffeInlineTitle(quote.code, subtitle: quote.title)
     }
 
     @ViewBuilder
@@ -624,7 +626,7 @@ private struct SectionsOrderView: View {
                 ForEach(editor.quote?.sections ?? []) { section in
                     HStack(spacing: 10) {
                         Text(section.code)
-                            .font(.caption.weight(.bold).monospaced())
+                            .font(.df(.caption).weight(.bold))
                             .foregroundStyle(.secondary)
                         Text(section.title)
                         Spacer()
@@ -637,8 +639,7 @@ private struct SectionsOrderView: View {
                 .onMove { editor.moveSections(from: $0, to: $1) }
             }
             .environment(\.editMode, .constant(.active))
-            .dieffeTitle("Ordine delle sezioni")
-            .navigationBarTitleDisplayMode(.inline)
+            .dieffeInlineTitle("Ordine delle sezioni")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Fine", systemImage: "checkmark") { dismiss() }
@@ -666,10 +667,8 @@ private struct HeaderSummary: View {
             VStack(alignment: .leading, spacing: 6) {
                 detail("person", quote.client?.name ?? "Nessun cliente")
                 if let address = quote.projectAddress.nonEmpty { detail("mappin.and.ellipse", address) }
-                HStack(spacing: 14) {
-                    detail("percent", "IVA \(quote.vatRate.formatted())%")
-                    if let valid = quote.validUntil.nonEmpty { detail("calendar", "Valido fino al \(Format.date(valid))") }
-                }
+                detail("percent", "IVA \(quote.vatRate.formatted())%")
+                if let valid = quote.validUntil.nonEmpty { detail("calendar", "Valido fino al \(Format.date(valid))") }
             }
             .font(.df(.subheadline))
             .foregroundStyle(.secondary)
@@ -693,40 +692,55 @@ private struct SectionHeader: View {
     let edit: () -> Void
     let delete: () -> Void
 
+    private var tags: String? {
+        let list = [section.isOptional ? "Opzionale" : nil, section.lumpSum ? "A corpo" : nil].compactMap { $0 }
+        return list.isEmpty ? nil : list.joined(separator: " · ")
+    }
+
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(section.code)
-                .font(.caption.weight(.bold).monospaced())
-                .foregroundStyle(.white)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 2)
-                .background(section.isOptional ? Color.orange : Color.accentColor, in: RoundedRectangle(cornerRadius: 5))
-            VStack(alignment: .leading, spacing: 1) {
+        VStack(alignment: .leading, spacing: 6) {
+            // Titolo su tutta la riga: prima divideva lo spazio con il totale
+            // e andava a capo in tre righe.
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(section.code)
+                    .font(.df(.footnote).weight(.bold))
+                    .foregroundStyle(.white)
+                    .frame(minWidth: 22)
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 2)
+                    .background(section.isOptional ? Color.orange : Color.accentColor,
+                                in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    .alignmentGuide(.firstTextBaseline) { $0[.firstTextBaseline] }
                 Text(section.title)
-                    .font(.df(.subheadline).weight(.semibold))
+                    .font(.df(.headline))
                     .foregroundStyle(Color.primary)
                     .textCase(nil)
-                if section.isOptional || section.lumpSum {
-                    Text([section.isOptional ? "Opzionale" : nil, section.lumpSum ? "A corpo" : nil]
-                        .compactMap { $0 }.joined(separator: " · "))
-                        .font(.df(.caption2))
-                        .textCase(nil)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                if editable {
+                    Menu {
+                        Button("Modifica sezione", systemImage: "pencil", action: edit)
+                        DestructiveButton("Elimina sezione", systemImage: "trash", action: delete)
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                            .font(.body)
+                    }
                 }
             }
-            Spacer()
-            Text(Format.currency(section.total))
-                .font(.df(.subheadline).weight(.semibold))
-                .monospacedDigit()
-                .foregroundStyle(Color.primary)
-            if editable {
-                Menu {
-                    Button("Modifica sezione", systemImage: "pencil", action: edit)
-                    DestructiveButton("Elimina sezione", systemImage: "trash", action: delete)
-                } label: {
-                    Image(systemName: "ellipsis.circle")
-                        .font(.body)
+            HStack(alignment: .firstTextBaseline) {
+                if let tags {
+                    Text(tags)
+                        .font(.df(.footnote))
+                        .foregroundStyle(.secondary)
                 }
+                Spacer(minLength: 8)
+                Text(Format.currency(section.total))
+                    .font(.df(.headline))
+                    .monospacedDigit()
+                    .foregroundStyle(Color.primary)
+                    .lineLimit(1)
             }
+            .textCase(nil)
         }
     }
 }
@@ -736,38 +750,50 @@ private struct ItemRow: View {
     let lumpSum: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             if item.description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Text("Voce senza descrizione")
+                    .font(.df(.body))
                     .italic()
                     .foregroundStyle(.secondary)
             } else {
                 Text(RichText.attributed(item.description))
-                    .font(.df(.subheadline))
+                    .font(.df(.body))
                     .lineLimit(4)
                     .multilineTextAlignment(.leading)
             }
-            HStack(spacing: 6) {
-                Text("\(item.quantity.formatted(.number.locale(Locale(identifier: "it_IT")))) \(item.unitOfMeasure) × \(Format.currency(item.unitPrice))")
-                if item.discount > 0 {
-                    Text("−\(item.discount.formatted())%")
-                        .foregroundStyle(.green)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(item.quantity.formatted(.number.locale(Locale(identifier: "it_IT")))) \(item.unitOfMeasure) × \(Format.currency(item.unitPrice))")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                    if item.discount > 0 || !item.images.isEmpty {
+                        HStack(spacing: 10) {
+                            if item.discount > 0 {
+                                Text("Sconto \(item.discount.formatted())%")
+                                    .foregroundStyle(.green)
+                            }
+                            if !item.images.isEmpty {
+                                Label("\(item.images.count)", systemImage: "photo")
+                                    .labelStyle(.titleAndIcon)
+                            }
+                        }
+                        .font(.df(.footnote))
+                    }
                 }
-                if !item.images.isEmpty {
-                    Label("\(item.images.count)", systemImage: "photo")
-                        .labelStyle(.titleAndIcon)
-                }
-                Spacer()
+                .font(.df(.subheadline))
+                .foregroundStyle(.secondary)
+                Spacer(minLength: 8)
                 Text(Format.currency(item.total))
-                    .fontWeight(.semibold)
+                    .font(.df(.headline).weight(.bold))
                     .foregroundStyle(lumpSum ? .secondary : .primary)
                     .strikethrough(lumpSum)
+                    .lineLimit(1)
+                    .fixedSize()
             }
-            .font(.df(.caption))
             .monospacedDigit()
-            .foregroundStyle(.secondary)
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 4)
     }
 }
 
@@ -790,11 +816,10 @@ private struct TotalsSection: View {
             .disabled(!editor.isEditable)
             if let type = quote.discountType {
                 LabeledContent(type == .percent ? "Sconto %" : "Sconto €") {
-                    TextField("0", value: Binding(
+                    DecimalField(placeholder: "0", value: Binding(
                         get: { quote.discountValue ?? 0 },
                         set: { value in editor.updateHeader { $0.discountValue = max(0, value) } }
-                    ), format: .number.locale(Locale(identifier: "it_IT")))
-                    .keyboardType(.decimalPad)
+                    ), suffix: quote.discountType == .percent ? "%" : "€")
                     .multilineTextAlignment(.trailing)
                     .disabled(!editor.isEditable)
                 }
@@ -895,3 +920,4 @@ struct LinkedSite: Decodable, Identifiable {
 struct LinkedSiteResponse: Decodable {
     let site: LinkedSite?
 }
+

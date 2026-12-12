@@ -185,8 +185,7 @@ struct ChangePasswordView: View {
                     Section { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red) }
                 }
             }
-            .dieffeTitle("Cambia password")
-            .navigationBarTitleDisplayMode(.inline)
+            .dieffeInlineTitle("Cambia password")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Annulla", systemImage: "xmark") { dismiss() }

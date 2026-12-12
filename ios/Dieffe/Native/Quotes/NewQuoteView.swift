@@ -98,8 +98,7 @@ struct NewQuoteView: View {
                     }
                 }
             }
-            .dieffeTitle("Nuovo preventivo")
-            .navigationBarTitleDisplayMode(.inline)
+            .dieffeInlineTitle("Nuovo preventivo")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Annulla", systemImage: "xmark") { dismiss() }
@@ -189,8 +188,7 @@ struct ClientPickerView: View {
         .overlay {
             if clients.isEmpty && !search.isEmpty { ContentUnavailableView.search(text: search) }
         }
-        .dieffeTitle("Cliente")
-        .navigationBarTitleDisplayMode(.inline)
+        .dieffeInlineTitle("Cliente")
         .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Cerca cliente")
         .sheet(isPresented: $showNewClient) {
             ClientFormView(editing: nil) { saved in

@@ -229,8 +229,7 @@ struct PriceCategoryView: View {
                     }
                 }
             }
-            .dieffeTitle(category)
-            .navigationBarTitleDisplayMode(.inline)
+            .dieffeInlineTitle(category)
             .searchable(text: $search, placement: .navigationBarDrawer, prompt: "Cerca in \(category)")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
@@ -263,8 +262,7 @@ struct PriceFilteredView: View {
     var body: some View {
         PriceItemsList(tree: PriceTree(items: model.priceList.items ?? [], search: "", filter: filter, category: nil),
                        showCategoryHeaders: true)
-            .dieffeTitle(filter.label)
-            .navigationBarTitleDisplayMode(.inline)
+            .dieffeInlineTitle(filter.label)
     }
 }
 
@@ -340,8 +338,7 @@ struct PriceItemDetail: View {
                     }
                 }
             }
-            .dieffeTitle(item.code ?? "Voce")
-            .navigationBarTitleDisplayMode(.inline)
+            .dieffeInlineTitle(item.code ?? "Voce")
             .toolbar {
                 if model.canEdit {
                     ToolbarItem(placement: .primaryAction) {

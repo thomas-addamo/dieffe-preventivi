@@ -133,3 +133,13 @@ Thomas: «mi piace il Dieffe Sans di oggi, ma per alcune cose mi sembra troppo p
 - `tsc` pulito, eslint pulito, `pnpm test` 28/28.
 - Già com'era prima (non toccato): sotto i 1100 px circa di larghezza la riga di una voce nell'editor esce dal riquadro, perché le colonne hanno larghezze fisse.
 
+
+### Editor iPhone (2026-12-12, pubblicato in 4.15.2)
+Thomas: «Le tendine non le hai modificate con il nuovo font, nella pagina editor … titoli … con spazi a caso, prezzi per ogni voce minuscoli e ogni voce non correttamente modificabile, specialmente per i preventivi inviati e rifiutati … Permetti anche di inserire un prezzo senza che ogni volta devo impazzire … Oltre che non posso manco scorrere».
+- **Tendine:** nuovo `dieffeInlineTitle` (titolo in Dieffe Sans al centro della barra, con sottotitolo); sostituito in 43 tendine. Prima il titolo grande in Serif lasciava uno spazio vuoto in alto e i titoli piccoli restavano nel font di sistema.
+- **Editor:** sezione con titolo su tutta la riga e totale sotto; voci con descrizione più grande, totale in grassetto, «quantità × prezzo» leggibile; IVA e validità su righe separate; meno spazio vuoto in cima.
+- **Scheda della voce:** importi in alto (descrizione in alto solo per voci nuove); su preventivi inviati/rifiutati non è più grigia e bloccata: si legge, si scorre, e c'è «Sblocca e modifica».
+- **Campi numerici:** nuovo `DecimalField` (prezzo, quantità, sconto, prezzo a corpo, listino, sconto totale): mentre scrivi mostra «5000», si svuota e accetta «1250,5»; fuori mostra «5.000,00».
+- I menu a comparsa di iOS (Picker/Menu) restano nel font di sistema: iOS non permette di cambiarlo.
+
+**Prove** (ramo Neon `prova-editor-iphone`, utente e 3 preventivi di prova copiati dal 025, app del simulatore collegata al server locale): rifiutato → scheda voce in sola lettura scorre, «Sblocca e modifica» funziona; prezzo cancellato e riscritto 1250,5 → salvato nel DB di prova; voce nuova parte dalla descrizione; intestazione e titoli in Dieffe Sans. `tsc` pulito, build iOS senza errori.

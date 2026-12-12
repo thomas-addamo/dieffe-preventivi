@@ -28,8 +28,7 @@ struct CompanySettingsView: View {
                 LoadingOrError(error: error) { await load() }
             }
         }
-        .dieffeTitle("Impostazioni azienda")
-        .navigationBarTitleDisplayMode(.inline)
+        .dieffeInlineTitle("Impostazioni azienda")
         .task { await load() }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {

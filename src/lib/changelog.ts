@@ -43,6 +43,31 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.15.2",
+    date: "2026-12-12",
+    headline: "Editor iPhone più comodo",
+    highlights: [
+      {
+        icon: "format",
+        title: "Voci più leggibili",
+        description:
+          "Su iPhone titoli delle sezioni senza spazi strani, prezzi più grandi e tendine con il nuovo font.",
+      },
+      {
+        icon: "keyboard",
+        title: "Prezzi facili da scrivere",
+        description:
+          "Prezzo, quantità e sconto si cancellano e si riscrivono senza intoppi.",
+      },
+      {
+        icon: "shield",
+        title: "Preventivi inviati e rifiutati",
+        description:
+          "Le voci si leggono e scorrono bene; con «Sblocca e modifica» si cambiano subito.",
+      },
+    ],
+  },
+  {
     version: "4.15.1",
     date: "2026-12-12",
     headline: "Scritte più leggibili",

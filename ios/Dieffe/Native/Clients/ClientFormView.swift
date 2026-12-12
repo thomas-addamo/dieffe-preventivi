@@ -73,8 +73,7 @@ struct ClientFormView: View {
                     }
                 }
             }
-            .dieffeTitle(editing == nil ? "Nuovo cliente" : "Modifica cliente")
-            .navigationBarTitleDisplayMode(.inline)
+            .dieffeInlineTitle(editing == nil ? "Nuovo cliente" : "Modifica cliente")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Annulla", systemImage: "xmark") { dismiss() }

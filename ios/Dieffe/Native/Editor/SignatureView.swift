@@ -146,8 +146,7 @@ struct SignatureDetailView: View {
                     }.font(.df(.footnote)) }
                 }
             }
-            .dieffeTitle(signature.accepted ? "Firma del cliente" : "Risposta del cliente")
-            .navigationBarTitleDisplayMode(.inline)
+            .dieffeInlineTitle(signature.accepted ? "Firma del cliente" : "Risposta del cliente")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Chiudi", systemImage: "xmark") { dismiss() }

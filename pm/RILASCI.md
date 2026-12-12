@@ -3,6 +3,7 @@
 ## Rilasci
 | Versione | Data | Cosa | Schede |
 |---|---|---|---|
+| 4.15.2 | 2026-12-12 | Editor iPhone: tendine in Dieffe Sans, voci leggibili, prezzi facili da scrivere, voci bloccate leggibili e sbloccabili | DF-021 |
 | 4.15.1 | 2026-12-12 | Dieffe Sans più largo, testi piccoli ed editor più grandi, Home iPhone senza saluto | DF-021 |
 | 4.15.0 | 2026-12-12 | Font Dieffe Sans e Dieffe Serif su sito, Mac e iPhone | DF-021 |
 | 4.14.1 | 2026-12-04 | Firma thoadd. in Impostazioni (sito, Mac, iPhone) | D5 |
@@ -18,13 +19,13 @@
 Dettagli delle versioni fino alla 4.14.1: `pm/archivio/2026-11-roadmap-A-D.md`.
 
 ## Rami Neon di prova attivi
-_(nessuno al 2026-12-12: su Neon ci sono solo `production` e `v4-dev`, archiviato)_
+- `prova-editor-iphone` (br-shiny-sun-aljm195t), 2026-12-12, DF-021 editor iPhone: da cancellare quando Thomas lo dice.
 
 ## Da verificare (controlli rimasti aperti)
 > Cose pubblicate ma non ancora provate fino in fondo. Si tolgono da qui quando sono provate.
 
 - **D1 / D3 su iPhone vero:** qualità dell'IA nel sopralluogo (in locale manca la chiave Groq), trascrizione col microfono, caricamento foto (in locale manca Cloudinary), salvataggio di un sopralluogo vero con annotazioni.
-- **DF-021:** titoli in Serif e testi in Dieffe Sans sul sito vero e nell'app Mac vera (in locale visti solo su pagina di prova); iPhone 17 pro non raggiungibile il 12/12. 4.15.1 (757ec2a): leggibilità da vedere nell'editor vero del sito, del Mac e dell'iPhone (in locale visto solo su ramo di prova). Ramo Neon `prova-df021-font` cancellato il 12/12.
+- **DF-021:** titoli in Serif e testi in Dieffe Sans sul sito vero e nell'app Mac vera (in locale visti solo su pagina di prova); iPhone 17 pro non raggiungibile il 12/12. 4.15.1 (757ec2a): leggibilità da vedere nell'editor vero del sito, del Mac e dell'iPhone (in locale visto solo su ramo di prova). Ramo Neon `prova-df021-font` cancellato il 12/12. 4.15.2: editor iPhone da provare sull'iPhone vero (preventivo inviato: scorrere, sbloccare, cambiare un prezzo).
 - **D5:** firma vista nelle Impostazioni vere (dopo l'accesso) su sito, Mac e iPhone 17 pro (non era raggiungibile il 04/12).
 - **Account non admin:** serve per provare il rifiuto 423 via API (B1) e A3 da utente normale.
 - **Primo tocco dopo l'avvio dell'app iPhone** a volte non preso (notato in D1a, da indagare).

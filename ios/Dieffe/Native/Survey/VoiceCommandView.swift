@@ -54,8 +54,7 @@ struct VoiceCommandView: View {
                     .padding(.bottom, 12)
             }
             .frame(maxWidth: .infinity)
-            .dieffeTitle("Comando vocale")
-            .navigationBarTitleDisplayMode(.inline)
+            .dieffeInlineTitle("Comando vocale")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Chiudi", systemImage: "xmark") { close() }

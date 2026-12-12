@@ -31,8 +31,9 @@ struct HeaderEditView: View {
                         .autoCorrect(headerBinding(editor, \.title, default: ""), .title, active: editor.isEditable)
                 }
                 if let code = quote?.code {
-                    LabeledContent("Codice", value: code)
-                        .monospaced()
+                    LabeledContent("Codice") {
+                        Text(code).monospacedDigit()
+                    }
                 }
 
                 Section("Cliente e cantiere") {
@@ -100,8 +101,7 @@ struct HeaderEditView: View {
                 }
             }
             .disabled(!editor.isEditable)
-            .dieffeTitle("Intestazione")
-            .navigationBarTitleDisplayMode(.inline)
+            .dieffeInlineTitle("Intestazione")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Fine", systemImage: "checkmark") { dismiss() }
@@ -156,11 +156,10 @@ struct SectionEditView: View {
                     Toggle("Prezzo a corpo", isOn: binding(\.lumpSum, false))
                     if section?.lumpSum == true {
                         LabeledContent("Prezzo a corpo") {
-                            TextField("0,00", value: Binding(
+                            DecimalField(placeholder: "0,00", value: Binding(
                                 get: { section?.lumpSumPrice ?? 0 },
                                 set: { value in editor.updateSection(sectionID) { $0.lumpSumPrice = max(0, value) } }
-                            ), format: .number.precision(.fractionLength(2)).locale(Locale(identifier: "it_IT")))
-                            .keyboardType(.decimalPad)
+                            ), suffix: "€")
                             .multilineTextAlignment(.trailing)
                         }
                     }
@@ -177,8 +176,7 @@ struct SectionEditView: View {
                 }.font(.df(.footnote)) }
             }
             .disabled(!editor.isEditable)
-            .dieffeTitle("Sezione \(section?.code ?? "")")
-            .navigationBarTitleDisplayMode(.inline)
+            .dieffeInlineTitle("Sezione \(section?.code ?? "")")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Fine", systemImage: "checkmark") { dismiss() }

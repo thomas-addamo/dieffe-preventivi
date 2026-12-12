@@ -70,8 +70,7 @@ struct SurveyBoardView: View {
                     ProgressView()
                 }
             }
-            .dieffeTitle("Sopralluogo")
-            .navigationBarTitleDisplayMode(.inline)
+            .dieffeInlineTitle("Sopralluogo")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Fine") { dismiss() }
@@ -93,8 +92,7 @@ struct SurveyBoardView: View {
                 SiteRemoteImage(url: photo.fullURL, placeholder: photo.thumbURL, contentMode: .fit)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(.black)
-                    .dieffeTitle(photo.caption ?? "Foto")
-                    .navigationBarTitleDisplayMode(.inline)
+                    .dieffeInlineTitle(photo.caption ?? "Foto")
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fine") { viewing = nil } } }
             }
         }
@@ -320,8 +318,7 @@ struct AnnotationEditorSheet: View {
                             .allowsHitTesting(false)
                     }
                 }
-                .dieffeTitle(title)
-                .navigationBarTitleDisplayMode(.inline)
+                .dieffeInlineTitle(title)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("Annulla") { dismiss() } }
                     ToolbarItem(placement: .confirmationAction) {

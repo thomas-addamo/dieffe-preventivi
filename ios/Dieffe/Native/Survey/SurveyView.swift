@@ -1112,8 +1112,7 @@ struct SurveyReviewView: View {
                     Section { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red) }
                 }
             }
-            .dieffeTitle("Rivedi")
-            .navigationBarTitleDisplayMode(.inline)
+            .dieffeInlineTitle("Rivedi")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Indietro", systemImage: "chevron.left") { dismiss() }

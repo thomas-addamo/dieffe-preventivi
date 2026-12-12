@@ -72,8 +72,7 @@ struct PublicLinkView: View {
                     }.font(.df(.footnote)) }
                 }
             }
-            .dieffeTitle("Link per il cliente")
-            .navigationBarTitleDisplayMode(.inline)
+            .dieffeInlineTitle("Link per il cliente")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Fine", systemImage: "checkmark") { dismiss() }

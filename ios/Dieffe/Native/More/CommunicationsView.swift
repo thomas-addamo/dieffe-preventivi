@@ -260,8 +260,7 @@ struct CommunicationEditor: View {
                 }
             }
             .disabled(readOnly)
-            .dieffeTitle(isNew ? "Nuova comunicazione" : draft.code)
-            .navigationBarTitleDisplayMode(.inline)
+            .dieffeInlineTitle(isNew ? "Nuova comunicazione" : draft.code)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Chiudi", systemImage: "xmark") {

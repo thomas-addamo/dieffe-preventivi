@@ -163,8 +163,7 @@ struct UserDetailView: View {
                 }
             }
         }
-        .dieffeTitle(user.name)
-        .navigationBarTitleDisplayMode(.inline)
+        .dieffeInlineTitle(user.name)
         .onAppear { name = user.name }
         .task { log = (try? await APIClient.shared.get("/api/admin/users/\(user.id)/access-log")) ?? [] }
         .sheet(isPresented: $resettingPassword) {
@@ -252,8 +251,7 @@ private struct PasswordResetView: View {
                 }.font(.df(.footnote)) }
                 if let error { Section { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red) } }
             }
-            .dieffeTitle("Nuova password")
-            .navigationBarTitleDisplayMode(.inline)
+            .dieffeInlineTitle("Nuova password")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Annulla", systemImage: "xmark") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
@@ -336,8 +334,7 @@ private struct NewUserView: View {
                 }.font(.df(.footnote)) }
                 if let error { Section { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red) } }
             }
-            .dieffeTitle("Nuovo utente")
-            .navigationBarTitleDisplayMode(.inline)
+            .dieffeInlineTitle("Nuovo utente")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Annulla", systemImage: "xmark") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {

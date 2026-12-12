@@ -135,9 +135,7 @@ struct PriceListItemForm: View {
                 }
                 Section("Prezzo") {
                     LabeledContent("Prezzo unitario") {
-                        TextField("0,00", value: $draft.unitPrice,
-                                  format: .number.precision(.fractionLength(2)).locale(Locale(identifier: "it_IT")))
-                            .keyboardType(.decimalPad)
+                        DecimalField(placeholder: "0,00", value: $draft.unitPrice, suffix: "€")
                             .multilineTextAlignment(.trailing)
                     }
                     Picker("Unità di misura", selection: $draft.unitOfMeasure) {
@@ -175,8 +173,7 @@ struct PriceListItemForm: View {
                     Section { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red) }
                 }
             }
-            .dieffeTitle(editing == nil ? "Nuova voce" : "Modifica voce")
-            .navigationBarTitleDisplayMode(.inline)
+            .dieffeInlineTitle(editing == nil ? "Nuova voce" : "Modifica voce")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Annulla", systemImage: "xmark") { dismiss() }
@@ -245,8 +242,7 @@ struct PriceListPicker: View {
                     LoadingOrError(error: model.priceList.error) { await model.priceList.load() }
                 }
             }
-            .dieffeTitle("Dal listino")
-            .navigationBarTitleDisplayMode(.inline)
+            .dieffeInlineTitle("Dal listino")
             .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Cerca nel listino")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
