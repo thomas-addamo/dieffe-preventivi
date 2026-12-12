@@ -38,7 +38,7 @@ export function GlobalSearchField() {
         type="button"
         onClick={openGlobalSearch}
         data-tip="search"
-        className="flex h-9 w-full max-w-[520px] items-center gap-2.5 rounded-[10px] border bg-muted/60 px-3 text-left text-sm text-muted-foreground transition-colors hover:bg-muted"
+        className="flex h-9 w-full max-w-[520px] items-center gap-2.5 rounded-[10px] border bg-muted/60 px-3 text-left text-sm text-muted-foreground transition-colors hover:bg-muted mac:h-[30px] mac:w-[300px] mac:rounded-[8px] mac:border-0 mac:bg-muted mac:text-[12.5px] mac:hover:bg-muted/80"
       >
         <Search className="h-4 w-4 shrink-0" />
         <span className="min-w-0 flex-1 truncate">Cerca preventivi, clienti, cantieri…</span>

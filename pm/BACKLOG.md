@@ -1,12 +1,12 @@
 # Backlog — Dieffe Preventivi
 
 > Indice unico delle modifiche. **Ogni sessione lo legge per intero.** Come funziona: `pm/README.md` · Regole: `pm/REGOLE.md`.
-> Una riga per scheda. Aggiornato al **2026-12-12** · online: **4.15.1**.
+> Una riga per scheda. Aggiornato al **2026-12-12** · online: **4.15.3**.
 
 ## 🔧 In corso
 | ID | Titolo | Tipo | Pr. | Taglia | Stato | Sessione / branch |
 |---|---|---|---|---|---|---|
-| — | | | | | | |
+| DF-022 | App Mac più nativa, pagine a tutta finestra (stile B) | 🎨 | P1 | L | tappa a fatta, da vedere da Thomas | `claude/project-changes-documentation-e7b724` |
 
 ## 🧪 Da pubblicare · 🚀 Online da verificare
 | ID | Titolo | Stato | Cosa manca |
@@ -19,7 +19,6 @@
 ## 📝 Pronte (in ordine di lavoro)
 | # | ID | Titolo | Tipo | Pr. | Taglia | Rischio | Modello · effort | Scheda |
 |---|---|---|---|---|---|---|---|---|
-| 1 | DF-022 | App Mac più nativa, pagine a tutta finestra (stile B) | 🎨 | P1 | L | medio | Opus 5.5 · xhigh · Piano | `schede/DF-022-redesign-mac.md` |
 
 ## 🔍 In analisi
 | ID | Titolo | Tipo | Cosa manca per essere pronta |

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Stato** | 📝 Pronta |
+| **Stato** | 🔧 In corso |
 | **Tipo** | 🎨 Grafica |
 | **Priorità** | P1 |
 | **Taglia · Rischio** | L · medio |
@@ -10,7 +10,7 @@
 | **Modello · effort** | Opus 5.5 · xhigh · modalità Piano |
 | **Dipende da / sblocca** | DF-020 (stile scelto), meglio dopo DF-021 / — |
 | **Origine** | I-001 del 2026-12-12 |
-| **Branch · versione** | — |
+| **Branch · versione** | `claude/project-changes-documentation-e7b724` · — |
 
 ## 1. L'idea, con le parole dell'utente
 > rendere l'app un po' più nativa, con tasti nativi ecc, ma ho paura di fare una schifezza […] desidero migliorare anche l'attuale impaginazione. ad esempio (naturalmente non prendendo alla lettera) l'app di claude è davvero molto bella. […] ora tasti e tendine mi piacciono, ma certe cose mi piacerebbe renderle native.
@@ -91,6 +91,7 @@ Lavora la scheda DF-022 «App Mac più nativa e impaginata meglio» del project 
 |---|---|
 | 2026-12-12 | Idea registrata (I-001); parti native scelte; scheda pronta in attesa di DF-020 |
 | 2026-12-12 | DF-020 chiusa: stile B a tutta finestra, logo nella barra laterale, editor invariato, angoli concentrici |
+| 2026-12-12 | Presa in carico. Tappa a: pagine a tutta finestra (`.desktop-panel` senza margine né raggio, riga 0,5 px verso la barra laterale), barra in alto con indietro/avanti e ricerca a destra (300 px). Logo nella barra laterale e voci concentriche (17 − 7 = 10) c'erano già. Vista nel browser con la cornice Mac simulata, chiaro e scuro; non ancora nell'app Electron vera |
 
 ## 13. Esito
 —

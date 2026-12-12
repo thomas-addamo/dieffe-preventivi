@@ -3,7 +3,7 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Moon, Sun, Monitor, LogOut, User, ChevronDown, ChevronRight, Menu } from "lucide-react";
+import { Moon, Sun, Monitor, LogOut, User, ChevronDown, ChevronLeft, ChevronRight, Menu } from "lucide-react";
 import { GlobalSearchField } from "@/components/shared/GlobalSearch";
 import { usePageCrumbStore } from "@/lib/stores/page-crumb";
 import { QUOTE_STATUS_COLORS, QUOTE_STATUS_LABELS, cn } from "@/lib/utils";
@@ -102,7 +102,7 @@ export function Header({ userName, userEmail, title, onMenuClick }: HeaderProps)
   const ThemeIcon = theme === "dark" ? Moon : theme === "light" ? Sun : Monitor;
 
   return (
-    <header className="desktop-titlebar flex items-center justify-between gap-3 h-14 px-4 md:px-6 border-b bg-background/80 backdrop-blur-md sticky top-0 z-20 shrink-0 mac:h-[var(--desk-titlebar-h)] mac:px-5 mac:bg-transparent mac:backdrop-blur-none mac:border-border/60">
+    <header className="desktop-titlebar flex items-center justify-between gap-3 h-14 px-4 md:px-6 border-b bg-background/80 backdrop-blur-md sticky top-0 z-20 shrink-0 mac:h-[var(--desk-titlebar-h)] mac:px-3.5 mac:bg-transparent mac:backdrop-blur-none mac:border-border/60">
       <div className="flex min-w-0 flex-1 basis-0 items-center gap-3">
         {/* Hamburger — visible only on mobile */}
         <Button
@@ -114,14 +114,25 @@ export function Header({ userName, userEmail, title, onMenuClick }: HeaderProps)
         >
           <Menu className="h-5 w-5" />
         </Button>
+        {/* App Mac: indietro/avanti come nelle app di sistema (DF-022) */}
+        <div className="-mr-1 hidden items-center gap-0.5 mac:flex">
+          <button type="button" onClick={() => router.back()} aria-label="Indietro"
+            className="inline-flex h-7 w-[30px] items-center justify-center rounded-[7px] text-muted-foreground hover:bg-muted hover:text-foreground">
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <button type="button" onClick={() => window.history.forward()} aria-label="Avanti"
+            className="inline-flex h-7 w-[30px] items-center justify-center rounded-[7px] text-muted-foreground hover:bg-muted hover:text-foreground">
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
         {title ? <div className="text-sm font-medium">{title}</div> : <Breadcrumb />}
       </div>
 
-      <div className="flex min-w-0 flex-[1.4] basis-0 justify-center px-2">
+      <div className="flex min-w-0 flex-[1.4] basis-0 justify-center px-2 mac:flex-none mac:px-0">
         <GlobalSearchField />
       </div>
 
-      <div className="flex flex-1 basis-0 items-center justify-end gap-2">
+      <div className="flex flex-1 basis-0 items-center justify-end gap-2 mac:flex-none mac:gap-1">
         <NotificationBell />
 
         <DropdownMenu>

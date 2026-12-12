@@ -447,9 +447,8 @@ body {
 
    macOS: finestra con barra integrata. La sidebar è trasparente sopra il
    materiale di sistema (vibrancy "sidebar" di NSVisualEffectView); il
-   contenuto vive in un pannello arrotondato staccato dai bordi della finestra.
-   Radius annidati:  finestra (~24px) − margine 8px → pannello 16px
-                     pannello 16px  − padding 4px  → elementi interni 12px
+   contenuto occupa il resto della finestra fino ai bordi (DF-022).
+   Angoli concentrici: finestra 17 − margine 7 → voci della barra laterale 10.
    ───────────────────────────────────────────────────────────────────────────── */
 
 [data-shell="desktop"] {
@@ -457,15 +456,15 @@ body {
      10pt nelle versioni precedenti (data-os-legacy). Il pannello è concentrico:
      raggio pannello = raggio finestra − distacco. */
   --desk-window-radius: 17px;
-  --desk-gap: 7px;             /* distanza pannello ↔ bordo finestra */
-  --desk-radius: calc(var(--desk-window-radius) - var(--desk-gap)); /* 10px */
+  --desk-gap: 7px;             /* margine delle voci della barra laterale */
+  --desk-radius: calc(var(--desk-window-radius) - var(--desk-gap)); /* 10px: voci concentriche */
   --desk-titlebar-h: 3.25rem;  /* 52px — altezza barra integrata             */
   overscroll-behavior: none;
 }
 
 [data-shell="desktop"][data-os-legacy] {
   --desk-window-radius: 10px;
-  --desk-gap: 5px;             /* → pannello 5px */
+  --desk-gap: 5px;             /* → voci 5px */
 }
 
 [data-shell="desktop"] body {
@@ -510,21 +509,17 @@ body {
   z-index: 1;
 }
 
-/* Pannello contenuti: carta opaca staccata dalla finestra, come Mail/Note. */
+/* Pagine a tutta finestra (DF-022, stile B): il contenuto arriva ai bordi
+   della finestra, come nell'app di Claude. Una riga sottile (0,5 px) lo separa
+   dalla barra laterale trasparente; gli angoli in basso li arrotonda la finestra. */
 [data-platform="mac"] .desktop-panel {
-  margin: var(--desk-gap) var(--desk-gap) var(--desk-gap) 0;
-  border-radius: var(--desk-radius);
+  margin: 0;
+  border-radius: 0;
   background: var(--background);
-  box-shadow:
-    0 0 0 0.5px rgb(0 0 0 / 0.10),
-    0 1px 2px rgb(0 0 0 / 0.04),
-    0 4px 16px rgb(0 0 0 / 0.04);
+  box-shadow: -0.5px 0 0 rgb(0 0 0 / 0.14);
 }
 [data-platform="mac"].dark .desktop-panel {
-  box-shadow:
-    0 0 0 0.5px rgb(255 255 255 / 0.09),
-    0 1px 2px rgb(0 0 0 / 0.3),
-    0 8px 24px rgb(0 0 0 / 0.25);
+  box-shadow: -0.5px 0 0 rgb(255 255 255 / 0.1);
 }
 
 /* Sidebar Mac senza linee di separazione (come Finder/Mail): il materiale di
