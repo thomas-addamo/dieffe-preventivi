@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Stato** | 📝 Pronta (dopo DF-020) |
+| **Stato** | 📝 Pronta |
 | **Tipo** | 🎨 Grafica |
 | **Priorità** | P1 |
 | **Taglia · Rischio** | L · medio |
@@ -19,7 +19,15 @@
 L'app Mac è già in parte nativa (finestra con barra integrata, vibrancy, SF Pro, menu), ma sembra ancora un sito dentro una finestra in alcuni punti e l'impaginazione si può migliorare. Thomas la usa ogni giorno.
 
 ## 3. Proposta decisa
-Si realizza lo stile scelto in DF-020 (favorito: **B · Ibrido**). Diventano nativi, per scelta di Thomas (2026-12-12):
+Si realizza lo stile scelto da Thomas in DF-020 (2026-12-12): **B · Ibrido, con pagine a tutta finestra**. Riferimento: `pm/schede/allegati/DF-020/mockup.html`, stile B (privato anche su https://claude.ai/artifact/2A9vA87Rs5qxwppBQ7V4vU).
+- **Pagine a tutta finestra**, come nell'app di Claude: via il pannello staccato `.desktop-panel` (margine `--desk-gap` 7 px, raggio `--desk-radius` 10, ombra). Il contenuto arriva ai bordi della finestra, sfondo pieno, separato dalla barra laterale da una riga sottile (0,5 px).
+- **Barra laterale** trasparente (vibrancy) come nel mockup, «perfetta» per Thomas: **logo Dieffe** in cima sotto i semafori (con «Dieffe Preventivi / Dieffe Ristrutturazioni», come fa già `Sidebar.tsx` sul Mac), voci con contatori, sezione Amministrazione, utente in fondo.
+- **Barra in alto** della pagina: indietro/avanti, percorso, ricerca ⌘K, notifiche; riga sottile sotto.
+- **Elenco preventivi** in un'unica tabella a righe sottili, titolo grande in Dieffe Serif (DF-021).
+- **Angoli concentrici** ovunque: raggio esterno = raggio interno + distanza. Finestra 17 − margine 7 → voci della barra laterale 10; su macOS precedenti (`data-os-legacy`, finestra 10) ricalcolare. Vale anche per schede e riquadri dentro le pagine.
+- **Editor del preventivo: resta com'è oggi**, con la sua impaginazione e le sue tabelle (sezioni, voci, totali). Cambia solo la cornice intorno (pagina a tutta finestra) e, con DF-021, il font. La vista del preventivo nel mockup è solo indicativa.
+
+Diventano nativi, per scelta di Thomas (2026-12-12):
 - **Barra laterale e finestra**: sidebar trasparente rifinita, barra del titolo, spazi e semafori allineati.
 - **Menu e tasto destro**: menu della barra in alto e menu contestuali veri di macOS su tutte le liste (preventivi, clienti, cantieri).
 - **Finestre di dialogo**: conferme e avvisi con il dialogo di macOS (`dialog.showMessageBox` via preload) quando si è nell'app Mac; sul sito restano quelli di oggi.
@@ -31,8 +39,8 @@ Più: nuova impaginazione (spazi, gerarchia, larghezze) come nel mockup approvat
 
 ## 4. Ambito
 - **Dentro:** `electron/` (finestra, menu, menu contestuali, nuovo canale per i dialoghi), CSS desktop, impaginazione delle schermate principali.
-- **Fuori:** iPhone, PDF, font (DF-021), logica dei preventivi.
-- **Tappe pubblicabili** (da confermare dopo DF-020): **a** cornice + barra laterale; **b** menu e tasto destro; **c** finestre di dialogo native; **d** impaginazione schermate.
+- **Fuori:** iPhone, PDF, font (DF-021), logica dei preventivi, **impaginazione e tabelle dell'editor del preventivo** (restano come oggi).
+- **Tappe pubblicabili:** **a** cornice a tutta finestra + barra laterale con logo + angoli concentrici; **b** menu e tasto destro; **c** finestre di dialogo native; **d** impaginazione delle schermate (elenchi, dashboard), editor del preventivo escluso.
 
 ## 5. Analisi del database
 Nessun impatto: solo interfaccia.
@@ -47,7 +55,9 @@ Nessun impatto: solo interfaccia.
 In modalità Piano: proponi il piano per tappe a–d, poi realizza una tappa per volta, ognuna provata e pubblicabile da sola.
 
 ## 8. Criteri di accettazione
-- [ ] app Mac uguale al mockup approvato (screenshot a confronto), chiaro e scuro, macOS 26 e precedente (`data-os-legacy`)
+- [ ] app Mac uguale allo stile B del mockup approvato, a tutta finestra (screenshot a confronto), chiaro e scuro, macOS 26 e precedente (`data-os-legacy`)
+- [ ] logo Dieffe nella barra laterale; angoli concentrici
+- [ ] editor del preventivo e tabelle con la stessa impaginazione di oggi
 - [ ] menu contestuale nativo su preventivi, clienti, cantieri
 - [ ] conferme native nel Mac; sul sito nel browser invariato
 - [ ] sito nel browser (1440 e 375 px) non peggiorato
@@ -70,7 +80,7 @@ Lavora la scheda DF-022 «App Mac più nativa e impaginata meglio» del project 
 2. Segna la scheda 🔧 In corso (scheda e backlog), con branch e data.
 3. Obiettivo: rendere l'app Mac come il mockup approvato in DF-020: barra laterale e finestra, menu e tasto destro, finestre di dialogo native; tasti e tendine restano quelli di oggi; impaginazione nuova.
 4. Parti da: electron/main.ts, electron/menu.ts, electron/context-menu.ts, electron/preload.ts, src/hooks/use-electron.ts, src/app/globals.css (sezione [data-shell="desktop"]), src/components/ui/dialog.tsx e i confirm( in src/.
-5. Vincoli: tutte le regole CSS nuove sotto [data-shell="desktop"] così il sito nel browser non cambia; dialoghi nativi solo nell'app Mac; non toccare iPhone, PDF, font (DF-021); nessuna scrittura sul DB; lavora per tappe a–d, una alla volta.
+5. Vincoli: tutte le regole CSS nuove sotto [data-shell="desktop"] così il sito nel browser non cambia; l'editor del preventivo e le sue tabelle mantengono l'impaginazione di oggi; angoli concentrici; dialoghi nativi solo nell'app Mac; non toccare iPhone, PDF, font (DF-021); nessuna scrittura sul DB; lavora per tappe a–d, una alla volta.
 6. Fermati e chiedimi prima di: ogni scelta grafica che il mockup non copre; passare alla tappa successiva (mostrami gli screenshot della tappa finita).
 7. È fatta quando sono veri tutti i criteri del §8 della scheda e i test di pm/REGOLE.md §3. Scrivi l'esito nella scheda, compreso ciò che non hai potuto provare.
 8. Non pubblicare: porta la scheda a 🧪 Da pubblicare e chiedimi se pubblicare.
@@ -80,6 +90,7 @@ Lavora la scheda DF-022 «App Mac più nativa e impaginata meglio» del project 
 | Data | Cosa |
 |---|---|
 | 2026-12-12 | Idea registrata (I-001); parti native scelte; scheda pronta in attesa di DF-020 |
+| 2026-12-12 | DF-020 chiusa: stile B a tutta finestra, logo nella barra laterale, editor invariato, angoli concentrici |
 
 ## 13. Esito
 —

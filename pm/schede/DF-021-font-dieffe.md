@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Stato** | 📝 Pronta (dopo DF-020) |
+| **Stato** | 📝 Pronta |
 | **Tipo** | 🎨 Grafica |
 | **Priorità** | P2 |
 | **Taglia · Rischio** | M · medio (tocca tutta l'interfaccia) |
@@ -19,10 +19,19 @@
 Oggi il sito usa Inter, il Mac SF Pro, l'iPhone il font di sistema: tre identità diverse. Un font proprio dà carattere all'app e la rende riconoscibile ovunque.
 
 ## 3. Proposta decisa
-Si può fare senza disegnare un font da zero: si parte dai due font open source scelti in DF-020 (licenza OFL), si fanno piccoli ritocchi (es. la «f», la «D», la «€», le cifre a larghezza fissa per gli importi) e si rinominano **Dieffe Sans** e **Dieffe Serif**. Copiare Anthropic Sans/Serif no: sono proprietari.
-- **Sans**: testo dell'interfaccia ovunque.
-- **Serif**: titoli e numeri grandi (dashboard, intestazioni), con misura.
+Si può fare senza disegnare un font da zero: si parte dai due font open source scelti da Thomas in DF-020 (2026-12-12) e si rinominano **Dieffe Sans** e **Dieffe Serif**. Copiare Anthropic Sans/Serif no: sono proprietari.
+
+| Diventa | Font di partenza | Fonte ufficiale | Licenza | Nome riservato | Cifre tabellari |
+|---|---|---|---|---|---|
+| **Dieffe Sans** | Host Grotesk (Element Type), variabile 300–800 | github.com/Element-Type/HostGrotesk (copia Google Fonts: github.com/google/fonts/tree/main/ofl/hostgrotesk) | SIL OFL 1.1 | no | sì (`tnum`) |
+| **Dieffe Serif** | Crimson Pro (Jacques Le Bailly / Fonthausen), variabile 200–900 | github.com/Fonthausen/CrimsonPro (copia Google Fonts: github.com/google/fonts/tree/main/ofl/crimsonpro) | SIL OFL 1.1 | no | sì (`tnum`, verificato nel mockup) |
+
+Licenze verificate il 2026-12-12; testi in `pm/schede/allegati/DF-020/licenze-font/`. Nel file OFL di Dieffe Sans/Serif restano le righe di copyright originali.
+- **Sans**: tutto il testo dell'interfaccia, su sito, Mac e iPhone. Importi con cifre tabellari.
+- **Serif**: solo titoli delle pagine (es. «Preventivi», peso ~500) e cifre grandi isolate (totali della dashboard e delle statistiche). Non nelle tabelle e non nell'editor del preventivo.
+- **Ritocchi ai glifi:** nessuno deciso; solo nuovo nome (tabella `name`) e sottoinsieme latino. Altri ritocchi si chiedono a Thomas.
 - **PDF**: intoccabili.
+- Aspetto di riferimento: mockup `pm/schede/allegati/DF-020/mockup.html` (selettori Sans «Host Grotesk», Serif «Crimson Pro»).
 
 **Miglioramenti accettati:** stesso font su sito, Mac e iPhone; partenza da OFL.
 **Rifiutati (non riproporre):** font disegnato da zero; copia di Anthropic Sans.
@@ -49,7 +58,7 @@ Nessun impatto.
 
 ## 8. Criteri di accettazione
 - [ ] Dieffe Sans visibile su sito (1440 e 375 px, chiaro e scuro), app Mac e iPhone
-- [ ] Dieffe Serif solo dove deciso in DF-020
+- [ ] Dieffe Serif solo nei titoli delle pagine e nelle cifre grandi isolate (non tabelle, non editor)
 - [ ] importi allineati (cifre tabellari)
 - [ ] PDF generati identici a prima
 - [ ] licenza OFL inclusa nel repo e nell'app (Impostazioni → Informazioni, o file)
@@ -82,6 +91,7 @@ Lavora la scheda DF-021 «Il font di Dieffe: Dieffe Sans e Dieffe Serif su sito,
 | Data | Cosa |
 |---|---|
 | 2026-12-12 | Idea registrata (I-002); strada decisa: font OFL rinominato |
+| 2026-12-12 | DF-020 chiusa: Host Grotesk → Dieffe Sans, Crimson Pro → Dieffe Serif; nessun ritocco ai glifi |
 
 ## 13. Esito
 —
