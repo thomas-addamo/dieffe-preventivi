@@ -1,4 +1,4 @@
-import { BrowserWindow, Menu, clipboard, ipcMain, shell, type MenuItemConstructorOptions } from 'electron';
+import { BrowserWindow, Menu, clipboard, dialog, ipcMain, shell, type MenuItemConstructorOptions } from 'electron';
 import { isDev, isMac } from './config';
 
 // Menu contestuale nativo (tasto destro / ctrl+clic), come in Safari o Note:
@@ -102,5 +102,38 @@ export function registerPageContextMenu() {
       // La chiusura arriva prima del clic: si aspetta un attimo prima di dire «nessuna scelta».
       Menu.buildFromTemplate(template).popup({ window: win, callback: () => setTimeout(() => finish(null), 50) });
     });
+  });
+}
+
+interface PageConfirm {
+  message?: string;
+  detail?: string;
+  confirmLabel?: string;
+  destructive?: boolean;
+}
+
+/**
+ * Finestra di conferma nativa (DF-022 tappa c): un foglio macOS attaccato alla
+ * finestra, al posto del confirm() del browser. Risponde true se si conferma.
+ */
+export function registerPageConfirm() {
+  ipcMain.handle('show-confirm', async (event, raw: unknown) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    const o = (raw ?? {}) as PageConfirm;
+    const message = String(o.message ?? '').slice(0, 300);
+    if (!win || !message) return false;
+    const detail = o.detail ? String(o.detail).slice(0, 600) : undefined;
+    const confirmLabel = String(o.confirmLabel || 'OK').slice(0, 40);
+    const { response } = await dialog.showMessageBox(win, {
+      type: o.destructive ? 'warning' : 'question',
+      message,
+      detail,
+      buttons: [confirmLabel, 'Annulla'],
+      // Nelle azioni che non si possono annullare Invio sceglie «Annulla».
+      defaultId: o.destructive ? 1 : 0,
+      cancelId: 1,
+      noLink: true,
+    });
+    return response === 0;
   });
 }

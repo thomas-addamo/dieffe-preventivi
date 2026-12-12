@@ -45,6 +45,7 @@ import { DuplicateQuoteDialog, type DuplicateSource } from "@/components/quote-e
 import { ImportQuoteModal } from "@/components/quote-editor/ImportQuoteModal";
 import { usePermissions } from "@/hooks/use-permissions";
 import { openNativeMenu, copyText } from "@/lib/native-menu";
+import { askConfirm } from "@/lib/native-dialog";
 
 type QuoteRow = {
   id: string;
@@ -230,7 +231,7 @@ export function PreventiviClient({
   const [duplicating, setDuplicating] = useState<DuplicateSource | null>(null);
 
   async function deleteQuote(id: string) {
-    if (!confirm("Spostare questo preventivo nel cestino?")) return;
+    if (!(await askConfirm("Spostare questo preventivo nel cestino?", { confirmLabel: "Sposta nel cestino" }))) return;
     const res = await fetch(`/api/quotes/${id}`, { method: "DELETE" });
     if (res.ok) {
       setQuotes((prev) => prev.filter((q) => q.id !== id));

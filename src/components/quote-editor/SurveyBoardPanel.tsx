@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { photoUrl, preparePhoto } from "@/components/sites/site-ui";
 import { LogisticsPicker } from "@/components/sites/SiteLogistics";
 import type { SurveyBoard } from "@/lib/sites/survey-board";
+import { askConfirm } from "@/lib/native-dialog";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Pannello laterale «Sopralluogo» del preventivo, disponibile già dalla bozza:
@@ -274,7 +275,7 @@ export function SurveyBoardPanel({
                                     <Pencil className="h-3.5 w-3.5" />
                                   </button>
                                   <button
-                                    onClick={() => confirm("Eliminare l'annotazione?") && removeNote.mutate(n.id)}
+                                    onClick={async () => (await askConfirm("Eliminare l'annotazione?", { confirmLabel: "Elimina" })) && removeNote.mutate(n.id)}
                                     className="rounded p-1 hover:bg-red-500/10 hover:text-red-600"
                                     aria-label="Elimina annotazione"
                                   >
@@ -365,7 +366,7 @@ export function SurveyBoardPanel({
                             </a>
                             {deletable && (
                               <button
-                                onClick={() => confirm("Eliminare la foto?") && removePhoto.mutate(p.id)}
+                                onClick={async () => (await askConfirm("Eliminare la foto?", { confirmLabel: "Elimina" })) && removePhoto.mutate(p.id)}
                                 className="absolute right-1 top-1 rounded-full bg-black/55 p-1 text-white opacity-100 hover:bg-red-600 md:opacity-0 md:group-hover:opacity-100"
                                 aria-label="Elimina foto"
                               >

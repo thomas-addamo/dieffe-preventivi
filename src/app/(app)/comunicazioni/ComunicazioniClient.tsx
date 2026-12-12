@@ -57,6 +57,7 @@ import {
   type CommunicationInput,
   type PMNode,
 } from "@/lib/communications";
+import { askConfirm } from "@/lib/native-dialog";
 
 // L'editor (Tiptap) vive solo nel browser.
 const LetterEditor = dynamic(
@@ -137,22 +138,22 @@ export function ComunicazioniClient({
     setDraft((d) => ({ ...d, ...p }));
   }
 
-  function confirmDiscard() {
-    return !dirty || confirm("Ci sono modifiche non salvate. Continuare senza salvarle?");
+  async function confirmDiscard() {
+    return !dirty || askConfirm("Ci sono modifiche non salvate.", { detail: "Continuare senza salvarle?", confirmLabel: "Continua senza salvare" });
   }
 
   useMenuParam("nuova", () => startNew());
 
-  function startNew() {
-    if (!confirmDiscard()) return;
+  async function startNew() {
+    if (!(await confirmDiscard())) return;
     const d = emptyDraft();
     setCurrent(null);
     setDraft(d);
     setSaved(JSON.stringify(d));
   }
 
-  function open(c: Communication) {
-    if (!confirmDiscard()) return;
+  async function open(c: Communication) {
+    if (!(await confirmDiscard())) return;
     const d = toDraft(c);
     setCurrent(c);
     setDraft(d);
@@ -160,8 +161,8 @@ export function ComunicazioniClient({
     setArchiveOpen(false);
   }
 
-  function duplicate(c: Communication) {
-    if (!confirmDiscard()) return;
+  async function duplicate(c: Communication) {
+    if (!(await confirmDiscard())) return;
     const d = { ...toDraft(c), documentDate: today() };
     setCurrent(null);
     setDraft(d);
@@ -219,7 +220,7 @@ export function ComunicazioniClient({
   }
 
   async function remove(c: Communication) {
-    if (!confirm(`Eliminare la comunicazione ${c.code}?`)) return;
+    if (!(await askConfirm(`Eliminare la comunicazione ${c.code}?`, { confirmLabel: "Elimina" }))) return;
     const res = await fetch(`/api/communications/${c.id}`, { method: "DELETE" });
     if (!res.ok) {
       toast.error("Eliminazione non riuscita");

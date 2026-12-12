@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { cn } from "@/lib/utils";
 import { formatShortDate } from "@/components/sites/site-ui";
 import { siteKey, siteRequest, useSiteMutation, type SiteData } from "./site-api";
+import { askConfirm } from "@/lib/native-dialog";
 
 // Documenti PDF del cantiere (B3): permessi, progetti, contratti. Il file va
 // direttamente a Cloudinary con una firma del server (niente limite dei 4,5 MB
@@ -197,7 +198,7 @@ export function DocumentsTab({
                       <Pencil className="h-4 w-4" />
                     </button>
                     <button
-                      onClick={() => confirm(`Eliminare «${d.name}»?`) && remove.mutate(d.id)}
+                      onClick={async () => (await askConfirm(`Eliminare «${d.name}»?`, { confirmLabel: "Elimina" })) && remove.mutate(d.id)}
                       className="rounded-md p-1.5 text-muted-foreground hover:bg-red-500/10 hover:text-red-600 md:opacity-0 md:group-hover:opacity-100"
                       aria-label="Elimina"
                       title="Elimina"

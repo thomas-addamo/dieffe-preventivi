@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { formatShortDate } from "@/components/sites/site-ui";
 import type { SiteInsights } from "@/lib/sites/insights";
 import { siteKey, siteRequest, useSiteMutation, type SiteData } from "./site-api";
+import { askConfirm } from "@/lib/native-dialog";
 
 // Diario di cantiere (note datate) e consigli IA. I consigli si chiedono al
 // server solo se i dati del cantiere sono cambiati: aprire la scheda non
@@ -189,7 +190,7 @@ export function NotesTab({
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
                       <button
-                        onClick={() => confirm("Eliminare la nota?") && remove.mutate(n.id)}
+                        onClick={async () => (await askConfirm("Eliminare la nota?", { confirmLabel: "Elimina" })) && remove.mutate(n.id)}
                         className="rounded p-1 hover:bg-red-500/10 hover:text-red-600"
                         aria-label="Elimina nota"
                       >

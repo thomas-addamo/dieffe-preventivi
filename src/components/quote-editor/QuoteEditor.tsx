@@ -61,6 +61,7 @@ import { usePermissions } from "@/hooks/use-permissions";
 import { useQuoteTabs } from "@/lib/stores/quote-tabs";
 import { format } from "date-fns";
 import { it } from "date-fns/locale";
+import { askConfirm } from "@/lib/native-dialog";
 
 // ─── Skeleton shown while SectionsDragList bundle loads ──────────────────────
 
@@ -727,7 +728,7 @@ export function QuoteEditor({ initialQuote, clients, related, site: initialSite,
   }
 
   async function deleteQuote() {
-    if (!confirm("Spostare questo preventivo nel cestino?"))
+    if (!(await askConfirm("Spostare questo preventivo nel cestino?", { confirmLabel: "Sposta nel cestino" })))
       return;
     const res = await fetch(`/api/quotes/${quote.id}`, { method: "DELETE" });
     if (res.ok) {

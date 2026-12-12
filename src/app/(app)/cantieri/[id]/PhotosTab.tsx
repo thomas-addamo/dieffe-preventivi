@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { cn } from "@/lib/utils";
 import { photoUrl, preparePhoto } from "@/components/sites/site-ui";
 import { siteKey, useSiteMutation, siteRequest, type SiteData, type SitePhotoRow } from "./site-api";
+import { askConfirm } from "@/lib/native-dialog";
 
 // Foto di cantiere: si caricano dal computer (anche trascinandole qui) o dal
 // telefono, ridimensionate prima dell'invio. Ogni foto può avere una
@@ -275,8 +276,8 @@ function PhotoViewer({
               variant="ghost"
               className="hover:bg-red-500/10 hover:text-red-600"
               aria-label="Elimina foto"
-              onClick={() => {
-                if (!confirm("Eliminare la foto?")) return;
+              onClick={async () => {
+                if (!(await askConfirm("Eliminare la foto?", { confirmLabel: "Elimina" }))) return;
                 remove.mutate(p.id);
                 if (photos.length <= 1) onClose();
                 else if (index >= photos.length - 1) onIndex(index - 1);

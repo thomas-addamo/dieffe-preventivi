@@ -38,6 +38,7 @@ import {
 } from "@/components/ui/table";
 import { toast } from "sonner";
 import { formatDate } from "@/lib/utils";
+import { askConfirm } from "@/lib/native-dialog";
 
 function RoleBadge({ role, size = "md" }: { role: string; size?: "sm" | "md" }) {
   const cfg =
@@ -248,7 +249,7 @@ export function UtentiClient({
   }
 
   async function deleteUser(id: string) {
-    if (!confirm("Eliminare questo utente?")) return;
+    if (!(await askConfirm("Eliminare questo utente?", { confirmLabel: "Elimina", destructive: true }))) return;
     const res = await fetch(`/api/users/${id}`, { method: "DELETE" });
     if (res.ok) {
       setUsers((prev) => prev.filter((u) => u.id !== id));

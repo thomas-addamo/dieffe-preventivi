@@ -36,6 +36,7 @@ import type { SectionWithItems, ItemWithImages } from "@/types";
 import type { PriceListItem } from "@/lib/db/schema";
 import { cn } from "@/lib/utils";
 import { usePermissions } from "@/hooks/use-permissions";
+import { askConfirm } from "@/lib/native-dialog";
 
 interface SectionBlockProps {
   section: SectionWithItems;
@@ -149,8 +150,8 @@ export function SectionBlock({
         <DropdownMenuSeparator />
         <DropdownMenuItem
           className="text-destructive focus:text-destructive"
-          onClick={() => {
-            if (!confirm("Eliminare questa sezione e tutte le sue voci?")) return;
+          onClick={async () => {
+            if (!(await askConfirm("Eliminare questa sezione e tutte le sue voci?", { confirmLabel: "Elimina" }))) return;
             onDelete();
           }}
         >
@@ -276,8 +277,8 @@ export function SectionBlock({
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   className="text-destructive focus:text-destructive"
-                  onClick={() => {
-                    if (!confirm("Eliminare questa sezione e tutte le sue voci?")) return;
+                  onClick={async () => {
+                    if (!(await askConfirm("Eliminare questa sezione e tutte le sue voci?", { confirmLabel: "Elimina" }))) return;
                     onDelete();
                   }}
                 >

@@ -55,4 +55,8 @@ contextBridge.exposeInMainWorld('electron', {
   // Menu nativo del tasto destro sulle righe delle liste (DF-022)
   showContextMenu: (items: { id?: string; label?: string; enabled?: boolean; type?: 'separator' }[]) =>
     ipcRenderer.invoke('show-context-menu', items) as Promise<string | null>,
+
+  // Finestra di conferma nativa (DF-022)
+  showConfirm: (options: { message: string; detail?: string; confirmLabel?: string; destructive?: boolean }) =>
+    ipcRenderer.invoke('show-confirm', options) as Promise<boolean>,
 });

@@ -50,6 +50,7 @@ import type { Client } from "@/lib/db/schema";
 import { usePermissions } from "@/hooks/use-permissions";
 import { openNativeMenu, copyText } from "@/lib/native-menu";
 import { Page, PageHeader, EmptyState } from "@/components/shared/Page";
+import { askConfirm } from "@/lib/native-dialog";
 
 export type ClientQuote = {
   id: string;
@@ -304,7 +305,7 @@ export function ClientiClient({
             client.quotes.length === 1 ? "o" : "i"
           } collegat${client.quotes.length === 1 ? "o" : "i"}, che resteranno senza cliente. Eliminare comunque?`
         : `Eliminare "${client.name}"?`;
-    if (!confirm(warn)) return;
+    if (!(await askConfirm(warn, { confirmLabel: "Elimina", destructive: true }))) return;
     const res = await fetch(`/api/clients/${client.id}`, { method: "DELETE" });
     if (res.ok) {
       setClients((prev) => prev.filter((c) => c.id !== client.id));

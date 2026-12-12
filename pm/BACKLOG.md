@@ -6,7 +6,7 @@
 ## 🔧 In corso
 | ID | Titolo | Tipo | Pr. | Taglia | Stato | Sessione / branch |
 |---|---|---|---|---|---|---|
-| DF-022 | App Mac più nativa, pagine a tutta finestra (stile B) | 🎨 | P1 | L | tappe a e b fatte, b da vedere da Thomas | `claude/project-changes-documentation-e7b724` |
+| DF-022 | App Mac più nativa, pagine a tutta finestra (stile B) | 🎨 | P1 | L | tappe a, b e c fatte, c da vedere da Thomas | `claude/project-changes-documentation-e7b724` |
 
 ## 🧪 Da pubblicare · 🚀 Online da verificare
 | ID | Titolo | Stato | Cosa manca |

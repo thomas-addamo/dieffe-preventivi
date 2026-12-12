@@ -10,6 +10,7 @@ import { cn, formatCurrency } from "@/lib/utils";
 import { isoDay, toDay } from "@/lib/sites/metrics";
 import { EVENT_TYPES, formatDays, formatShortDate, type EventType } from "@/components/sites/site-ui";
 import { siteRequest, useSiteMutation, type Phase, type SiteData, type SiteEventRow } from "./site-api";
+import { askConfirm } from "@/lib/native-dialog";
 
 // Calendario a scadenze del cantiere + analisi concreta del ritardo:
 // quanto costa ogni giorno oltre la fine prevista e dopo quanti giorni il
@@ -193,7 +194,7 @@ export function CalendarTab({ data, canManage, onEditSettings }: { data: SiteDat
                     </button>
                     {canManage && (
                       <button
-                        onClick={() => confirm(`Eliminare "${e.title}"?`) && remove.mutate(e.id)}
+                        onClick={async () => (await askConfirm(`Eliminare "${e.title}"?`, { confirmLabel: "Elimina" })) && remove.mutate(e.id)}
                         className="rounded-md p-1.5 text-muted-foreground hover:bg-red-500/10 hover:text-red-600 md:opacity-0 md:group-hover:opacity-100"
                         aria-label="Elimina evento"
                       >

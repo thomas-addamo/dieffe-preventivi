@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { cn, formatCurrency } from "@/lib/utils";
 import { ProgressBar, formatShortDate } from "@/components/sites/site-ui";
 import { TRIGGER_LABELS, siteRequest, useSiteMutation, type Milestone, type SiteData } from "./site-api";
+import { askConfirm } from "@/lib/native-dialog";
 
 // SAL e fatturazione: importo di ogni stato avanzamento (dalla percentuale del
 // preventivo), quando scatta, e le due spunte Fatturato / Incassato.
@@ -218,7 +219,7 @@ export function MilestonesTab({ data, canManage }: { data: SiteData; canManage: 
                 )}
                 {canManage && (
                   <button
-                    onClick={() => confirm(`Eliminare il SAL "${x.label}"?`) && remove.mutate(x.id)}
+                    onClick={async () => (await askConfirm(`Eliminare il SAL "${x.label}"?`, { confirmLabel: "Elimina" })) && remove.mutate(x.id)}
                     className="rounded-md p-1.5 text-muted-foreground opacity-100 hover:bg-red-500/10 hover:text-red-600 md:opacity-0 md:group-hover:opacity-100"
                     aria-label="Elimina SAL"
                   >

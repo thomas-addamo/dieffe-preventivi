@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/popover";
 import { format } from "date-fns";
 import { it } from "date-fns/locale";
+import { askConfirm } from "@/lib/native-dialog";
 
 interface SharePopoverProps {
   quoteId: string;
@@ -77,7 +78,7 @@ export function SharePopover({
   }
 
   async function revokeLink() {
-    if (!confirm("Revocare il link? Il cliente non potrà più accedervi.")) return;
+    if (!(await askConfirm("Revocare il link?", { detail: "Il cliente non potrà più aprire il preventivo.", confirmLabel: "Revoca" }))) return;
     setLoading(true);
     try {
       const res = await fetch(`/api/quotes/${quoteId}/public-link`, { method: "DELETE" });

@@ -38,6 +38,7 @@ import { InsightsCard, NotesTab } from "./NotesTab";
 import { SiteSettingsDialog } from "./SiteSettingsDialog";
 import { PhotosTab } from "./PhotosTab";
 import { DocumentsTab } from "./DocumentsTab";
+import { askConfirm } from "@/lib/native-dialog";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Pagina del cantiere: avanzamento (fasi), SAL e fatturazione, calendario con
@@ -148,7 +149,7 @@ export function CantiereClient({
   }
 
   async function purge() {
-    if (!confirm(`Eliminare DEFINITIVAMENTE il cantiere "${siteTitle(s.name)}"? Fasi, SAL, calendario, diario e foto non si potranno recuperare. I preventivi restano.`)) return;
+    if (!(await askConfirm(`Eliminare definitivamente il cantiere "${siteTitle(s.name)}"?`, { detail: "Fasi, SAL, calendario, diario e foto non si potranno recuperare. I preventivi restano.", confirmLabel: "Elimina", destructive: true }))) return;
     setBusy(true);
     try {
       await siteRequest("DELETE", `/api/sites/${id}`);

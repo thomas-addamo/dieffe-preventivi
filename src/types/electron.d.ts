@@ -42,6 +42,15 @@ export interface ElectronBridge {
   onNavigate?: (callback: (path: string) => void) => () => void;
   /** Menu nativo del tasto destro (app desktop con DF-022): id della voce scelta o null. */
   showContextMenu?: (items: NativeMenuItem[]) => Promise<string | null>;
+  /** Finestra di conferma nativa (app desktop con DF-022): true se si conferma. */
+  showConfirm?: (options: NativeConfirmOptions) => Promise<boolean>;
+}
+
+export interface NativeConfirmOptions {
+  message: string;
+  detail?: string;
+  confirmLabel?: string;
+  destructive?: boolean;
 }
 
 export interface NativeMenuItem {

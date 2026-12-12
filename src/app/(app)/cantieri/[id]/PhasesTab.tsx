@@ -20,6 +20,7 @@ import { cn, formatCurrency } from "@/lib/utils";
 import { computeProgress, toDay } from "@/lib/sites/metrics";
 import { formatShortDate } from "@/components/sites/site-ui";
 import { siteRequest, useSiteMutation, type Phase, type SiteData } from "./site-api";
+import { askConfirm } from "@/lib/native-dialog";
 
 // Fasi dei lavori: si spuntano a mano, pesano quanto il loro importo e fanno
 // scattare i SAL collegati. Spunta immediata (l'interfaccia non aspetta la rete).
@@ -201,8 +202,8 @@ export function PhasesTab({
                     <IconBtn
                       label="Elimina fase"
                       danger
-                      onClick={() => {
-                        if (confirm(`Eliminare la fase "${p.title}"?`)) remove.mutate(p.id);
+                      onClick={async () => {
+                        if (await askConfirm(`Eliminare la fase "${p.title}"?`, { confirmLabel: "Elimina" })) remove.mutate(p.id);
                       }}
                     >
                       <Trash2 />
