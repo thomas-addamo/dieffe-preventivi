@@ -3,6 +3,7 @@
 ## Rilasci
 | Versione | Data | Cosa | Schede |
 |---|---|---|---|
+| 4.15.3 | 2026-12-12 | iPhone: titolo del preventivo a sinistra, menu a tendina in Dieffe Sans | DF-021 |
 | 4.15.2 | 2026-12-12 | Editor iPhone: tendine in Dieffe Sans, voci leggibili, prezzi facili da scrivere, voci bloccate leggibili e sbloccabili | DF-021 |
 | 4.15.1 | 2026-12-12 | Dieffe Sans più largo, testi piccoli ed editor più grandi, Home iPhone senza saluto | DF-021 |
 | 4.15.0 | 2026-12-12 | Font Dieffe Sans e Dieffe Serif su sito, Mac e iPhone | DF-021 |
@@ -19,7 +20,7 @@
 Dettagli delle versioni fino alla 4.14.1: `pm/archivio/2026-11-roadmap-A-D.md`.
 
 ## Rami Neon di prova attivi
-- `prova-editor-iphone` (br-shiny-sun-aljm195t), 2026-12-12, DF-021 editor iPhone: da cancellare quando Thomas lo dice.
+_(nessuno al 2026-12-12: `prova-editor-iphone` cancellato su richiesta di Thomas)_
 
 ## Da verificare (controlli rimasti aperti)
 > Cose pubblicate ma non ancora provate fino in fondo. Si tolgono da qui quando sono provate.

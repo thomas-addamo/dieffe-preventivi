@@ -143,3 +143,9 @@ Thomas: «Le tendine non le hai modificate con il nuovo font, nella pagina edito
 - I menu a comparsa di iOS (Picker/Menu) restano nel font di sistema: iOS non permette di cambiarlo.
 
 **Prove** (ramo Neon `prova-editor-iphone`, utente e 3 preventivi di prova copiati dal 025, app del simulatore collegata al server locale): rifiutato → scheda voce in sola lettura scorre, «Sblocca e modifica» funziona; prezzo cancellato e riscritto 1250,5 → salvato nel DB di prova; voce nuova parte dalla descrizione; intestazione e titoli in Dieffe Sans. `tsc` pulito, build iOS senza errori.
+
+### Titoli e menu iPhone (2026-12-12, pubblicato in 4.15.3)
+Thomas (screenshot): titoli dell'editor «non sono allineati e disposti sul lato sinistro»; «i testi nelle tendine non sono cambiati minimamente di font».
+- **Editor:** codice e titolo del preventivo a sinistra, accanto alla freccia, allineati tra loro (`DieffeBarTitle` in `topBarLeading`, titolo di sistema al centro nascosto). Larghezza pensata per lasciare visibili bollino di stato e «…».
+- **Menu a tendina:** `UIFont.preferredFont` restituisce Dieffe Sans (stessa misura, peso Regular/Medium/SemiBold): così anche i menu, gli avvisi e i controlli di UIKit usano il font dell'app. Visto nel simulatore su filtro Stato della Home e menu «…» dell'editor.
+- Prova sul PREV-2026-040 in produzione solo in lettura (aperto e chiuso, nessuna modifica). Ramo Neon `prova-editor-iphone` cancellato su richiesta di Thomas.

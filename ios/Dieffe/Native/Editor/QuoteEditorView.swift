@@ -241,7 +241,7 @@ struct QuoteEditorView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardVisible = true }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardVisible = false }
-        .dieffeInlineTitle(quote.code, subtitle: quote.title)
+        .navigationTitle(quote.code)
     }
 
     @ViewBuilder
@@ -431,9 +431,20 @@ struct QuoteEditorView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
+        ToolbarItem(placement: .topBarLeading) {
             Button("Chiudi", systemImage: "chevron.down") { close() }
         }
+        // Codice e titolo a sinistra, accanto alla freccia: al centro un codice
+        // corto e un titolo lungo non restavano allineati (Thomas, 2026-12-12).
+        if let quote = editor.quote {
+            ToolbarItem(placement: .topBarLeading) {
+                DieffeBarTitle(title: quote.code, subtitle: quote.title, alignment: .leading)
+                    .frame(width: max(120, UIScreen.main.bounds.width - 250), alignment: .leading)
+            }
+            .sharedBackgroundVisibility(.hidden)
+        }
+        // Vuoto: nasconde il titolo di sistema al centro.
+        ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1) }
         if reordering {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Fine", systemImage: "checkmark") { withAnimation { reordering = false } }

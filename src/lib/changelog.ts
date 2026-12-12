@@ -43,6 +43,23 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.15.3",
+    date: "2026-12-12",
+    headline: "Titoli e menu iPhone in ordine",
+    highlights: [
+      {
+        icon: "layout",
+        title: "Titolo del preventivo a sinistra",
+        description: "Codice e titolo stanno accanto alla freccia, allineati.",
+      },
+      {
+        icon: "format",
+        title: "Menu a tendina in Dieffe Sans",
+        description: "Filtri, stato e menu «…» usano il font dell'app.",
+      },
+    ],
+  },
+  {
     version: "4.15.2",
     date: "2026-12-12",
     headline: "Editor iPhone più comodo",

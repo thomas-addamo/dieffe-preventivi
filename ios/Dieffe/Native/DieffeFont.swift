@@ -30,6 +30,7 @@ enum DieffeFont {
 
     /// Barre di navigazione: titolo grande in Dieffe Serif, titolo piccolo in Dieffe Sans.
     static func applyAppearance() {
+        UIFont.useDieffeForSystemText()
         let large = UIFontMetrics(forTextStyle: .largeTitle)
             .scaledFont(for: UIFont(name: "DieffeSerif-Medium", size: 36) ?? .preferredFont(forTextStyle: .largeTitle))
         let inline = UIFontMetrics(forTextStyle: .headline)
@@ -100,20 +101,66 @@ extension View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    VStack(spacing: 0) {
-                        Text(title)
-                            .font(.df(.headline))
-                        if let subtitle, !subtitle.isEmpty {
-                            Text(subtitle)
-                                .font(.df(.caption))
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .lineLimit(1)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(.isHeader)
+                    DieffeBarTitle(title: title, subtitle: subtitle, alignment: .center)
                 }
             }
+    }
+}
+
+struct DieffeBarTitle: View {
+    let title: String
+    let subtitle: String?
+    let alignment: HorizontalAlignment
+
+    var body: some View {
+        VStack(alignment: alignment, spacing: 0) {
+            Text(title)
+                .font(.df(.headline))
+                .minimumScaleFactor(0.85)
+            if let subtitle, !subtitle.isEmpty {
+                Text(subtitle)
+                    .font(.df(.caption))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .lineLimit(1)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Menu a tendina, avvisi e controlli di UIKit: iOS non permette di dare un
+/// font ai menu di SwiftUI, ma li disegna con `UIFont.preferredFont`. Qui quel
+/// metodo restituisce Dieffe Sans della stessa misura e dello stesso peso.
+extension UIFont {
+    static func useDieffeForSystemText() {
+        swap(#selector(UIFont.preferredFont(forTextStyle:compatibleWith:)),
+             #selector(UIFont.df_preferredFont(forTextStyle:compatibleWith:)))
+        swap(#selector(UIFont.preferredFont(forTextStyle:)),
+             #selector(UIFont.df_preferredFont(forTextStyle:)))
+    }
+
+    private static func swap(_ a: Selector, _ b: Selector) {
+        guard let m1 = class_getClassMethod(UIFont.self, a),
+              let m2 = class_getClassMethod(UIFont.self, b) else { return }
+        method_exchangeImplementations(m1, m2)
+    }
+
+    @objc private class func df_preferredFont(forTextStyle style: UIFont.TextStyle,
+                                              compatibleWith traits: UITraitCollection?) -> UIFont {
+        dieffe(from: df_preferredFont(forTextStyle: style, compatibleWith: traits))
+    }
+
+    @objc private class func df_preferredFont(forTextStyle style: UIFont.TextStyle) -> UIFont {
+        dieffe(from: df_preferredFont(forTextStyle: style))
+    }
+
+    private static func dieffe(from system: UIFont) -> UIFont {
+        let weight = (system.fontDescriptor.object(forKey: .traits) as? [UIFontDescriptor.TraitKey: Any])?[.weight] as? CGFloat ?? 0
+        let bold = system.fontDescriptor.symbolicTraits.contains(.traitBold)
+        let name = bold || weight >= 0.3 ? "DieffeSans-SemiBold"
+            : weight >= 0.2 ? "DieffeSans-Medium" : "DieffeSans-Regular"
+        return UIFont(name: name, size: system.pointSize) ?? system
     }
 }
 
