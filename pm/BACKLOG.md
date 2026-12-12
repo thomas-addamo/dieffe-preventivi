@@ -13,7 +13,7 @@
 |---|---|---|---|
 | D1 | Sopralluogo con IA vocale (iPhone) | 🚀 4.10–4.13 | prova su iPhone vero (vedi `RILASCI.md`) |
 | D3 | Sopralluogo: annotazioni, foto, logistica | 🚀 4.14.0 | foto e sopralluogo vero su iPhone |
-| DF-021 | Font Dieffe Sans / Serif ovunque | 🚀 4.15.1 | da verificare su sito e Mac veri; ramo Neon `prova-df021-font` da cancellare quando Thomas lo dice |
+| DF-021 | Font Dieffe Sans / Serif ovunque | 🚀 4.15.1 | da verificare su sito e Mac veri |
 | D5 | Firma thoadd. in Impostazioni | 🚀 4.14.1 | vista dopo l'accesso, iPhone 17 pro |
 
 ## 📝 Pronte (in ordine di lavoro)
