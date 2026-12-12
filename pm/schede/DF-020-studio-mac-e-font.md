@@ -25,6 +25,7 @@ Mockup HTML cliccabili (artifact privato o pagina in `pm/schede/allegati/`), **n
 - **B · Ibrido (favorito)**: cornice, barra laterale, menu e finestre di dialogo da macOS; tasti e tendine di oggi.
 - **C · Molto nativo**: tutto in stile macOS, per vedere fin dove conviene arrivare.
 Ogni stile mostrabile con **2–3 coppie di font** candidate per Dieffe Sans / Dieffe Serif (solo font open source con licenza OFL, vedi DF-021), in tema chiaro e scuro.
+In B e C un interruttore **«tocco di Liquid Glass»** (materiali vetro leggeri su barra laterale, barra in alto e menu, senza contrasto con il resto), da accendere e spegnere per confronto (richiesta del 2026-12-12, I-003).
 
 Scelte con Thomas (2026-12-12): prima i mockup; parti native volute = **barra laterale e finestra, menu e tasto destro, finestre di dialogo**; tasti e tendine restano quelli di oggi; font su tutte le piattaforme, redesign dell'impaginazione partendo dal Mac; font open rinominato.
 
@@ -74,7 +75,7 @@ Lavora la scheda DF-020 «Vedere prima come sarà la nuova app Mac (mockup + sce
 
 1. Leggi, in quest'ordine: pm/REGOLE.md, pm/BACKLOG.md, pm/schede/DF-020-studio-mac-e-font.md. Dell'archivio leggi solo §3 (Fase C) di pm/archivio/2026-11-roadmap-A-D.md.
 2. Segna la scheda 🔧 In corso (scheda e backlog), con branch e data.
-3. Obiettivo: mostrarmi 3 mockup cliccabili (A attuale rifinito, B ibrido, C molto nativo) della schermata Preventivi dell'app Mac, ognuno provabile con 2–3 coppie di font open source candidate per Dieffe Sans / Dieffe Serif, e consigliarmi uno stile e una coppia.
+3. Obiettivo: mostrarmi 3 mockup cliccabili (A attuale rifinito, B ibrido, C molto nativo) della schermata Preventivi dell'app Mac, ognuno provabile con 2–3 coppie di font open source candidate per Dieffe Sans / Dieffe Serif, e consigliarmi uno stile e una coppia. Negli stili B e C aggiungi un interruttore «tocco di Liquid Glass» leggero (barra laterale, barra in alto, menu) che non vada in contrasto con il resto.
 4. Parti da: electron/main.ts, electron/menu.ts, electron/context-menu.ts, src/app/globals.css (sezione [data-shell="desktop"]), src/app/layout.tsx, src/components/ui/dialog.tsx. Prendi ispirazione dalla qualità dell'app desktop di Claude (impaginazione, spazi, gerarchia), senza copiarla.
 5. Vincoli: non modificare src/, electron/, ios/; non toccare i font dei PDF; solo font con licenza OFL o simile che permetta modifica e cambio nome (verifica e scrivi la licenza di ognuno); tasti e tendine restano quelli di oggi negli stili A e B; database solo in lettura.
 6. Fermati e chiedimi prima di: scegliere lo stile o i font finali (li scelgo io guardando i mockup); pubblicare qualsiasi mockup in modo condiviso.
@@ -86,6 +87,7 @@ Lavora la scheda DF-020 «Vedere prima come sarà la nuova app Mac (mockup + sce
 | Data | Cosa |
 |---|---|
 | 2026-12-12 | Idee registrate (I-001, I-002); scelte con Thomas; scheda pronta |
+| 2026-12-12 | Aggiunto l'interruttore «tocco di Liquid Glass» (I-003) |
 
 ## 13. Esito
 —

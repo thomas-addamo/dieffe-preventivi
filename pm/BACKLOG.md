@@ -28,7 +28,9 @@
 | — | | | |
 
 ## 💡 Idee in attesa
-Nessuna. Le idee nuove vanno in `pm/IDEE.md` (con `/pm idea …`).
+- I-003 · App Mac nativa in Swift (futuro, dopo DF-022) — `pm/IDEE.md`
+
+Le idee nuove vanno in `pm/IDEE.md` (con `/pm idea …`).
 
 ## ⏸️ In pausa · 🧊 Congelate
 | ID | Titolo | Perché | Quando riprenderla |
@@ -46,4 +48,4 @@ Nessuna. Le idee nuove vanno in `pm/IDEE.md` (con `/pm idea …`).
 Storia completa delle voci A–D: `pm/archivio/2026-11-roadmap-A-D.md`.
 
 ---
-**Prossimo numero libero:** `DF-023` · **Prossima idea:** `I-003`
+**Prossimo numero libero:** `DF-023` · **Prossima idea:** `I-004`
