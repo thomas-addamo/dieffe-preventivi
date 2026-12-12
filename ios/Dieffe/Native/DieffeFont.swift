@@ -81,6 +81,7 @@ extension View {
                     Text(title)
                         .font(.dfSerif(size: 38, relativeTo: .largeTitle))
                         .lineLimit(2)
+                        .padding(.top, 12)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityAddTraits(.isHeader)
                 }

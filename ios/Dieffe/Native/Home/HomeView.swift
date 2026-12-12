@@ -26,7 +26,6 @@ struct HomeView: View {
                 }
             }
             .dieffeTitle("Preventivi")
-            .navigationSubtitle(greeting)
             .sideMenuButton()
             .toolbar { toolbar }
             .searchable(text: $search, placement: .navigationBarDrawer, prompt: "Titolo, codice o cliente")
@@ -280,13 +279,6 @@ struct HomeView: View {
     }
 
     // MARK: Supporto
-
-    private var greeting: String {
-        let hour = Calendar.current.component(.hour, from: .now)
-        let salute = hour < 13 ? "Buongiorno" : hour < 18 ? "Buon pomeriggio" : "Buonasera"
-        guard let name = model.currentUser?.firstName else { return "Dieffe" }
-        return "\(salute), \(name)"
-    }
 
     private var clientNames: [String] {
         Set(store.data?.quotes.compactMap(\.clientName) ?? []).sorted { $0.localizedCompare($1) == .orderedAscending }
