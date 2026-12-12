@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Stato** | 🧪 Da pubblicare |
+| **Stato** | 🚀 Online da verificare |
 | **Tipo** | 🎨 Grafica |
 | **Priorità** | P1 |
 | **Taglia · Rischio** | L · medio |
@@ -10,7 +10,7 @@
 | **Modello · effort** | Opus 5.5 · xhigh · modalità Piano |
 | **Dipende da / sblocca** | DF-020 (stile scelto), meglio dopo DF-021 / — |
 | **Origine** | I-001 del 2026-12-12 |
-| **Branch · versione** | `claude/project-changes-documentation-e7b724` · 4.16.0 (preparata) |
+| **Branch · versione** | `claude/project-changes-documentation-e7b724` · 4.16.0 |
 
 ## 1. L'idea, con le parole dell'utente
 > rendere l'app un po' più nativa, con tasti nativi ecc, ma ho paura di fare una schifezza […] desidero migliorare anche l'attuale impaginazione. ad esempio (naturalmente non prendendo alla lettera) l'app di claude è davvero molto bella. […] ora tasti e tendine mi piacciono, ma certe cose mi piacerebbe renderle native.
@@ -106,5 +106,7 @@ Fatte le tappe a, b e c; la d (liste a tabella) provata e annullata su richiesta
 - Versione 4.16.0 preparata, changelog senza `important`.
 
 **Per pubblicare servono due passi:** il sito (push su `main`, Vercel) e **una nuova app Mac** (tag `v4.16.0` → GitHub Actions «Build app desktop» → Release; l'app si aggiorna da lì). Senza la nuova app Mac il tasto destro e le conferme restano quelli di prima; la cornice a tutta finestra invece arriva subito col sito.
+
+**Pubblicata il 2026-12-12:** sito su `main` (9e7d91d) e tag `v4.16.0` per la nuova app Mac.
 
 **Non provato:** macOS precedente a 26 (`data-os-legacy`), build Windows, l'app Mac compilata vera (provata la copia di sviluppo collegata al sito locale).

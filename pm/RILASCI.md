@@ -3,6 +3,7 @@
 ## Rilasci
 | Versione | Data | Cosa | Schede |
 |---|---|---|---|
+| 4.16.0 | 2026-12-12 | App Mac: pagine a tutta finestra, tasto destro e conferme di sistema (Release `v4.16.0` con app Mac e Windows, build GitHub ok; iPhone di Thomas build 207) | DF-022 |
 | 4.15.3 | 2026-12-12 | iPhone: titolo del preventivo a sinistra, menu a tendina in Dieffe Sans | DF-021 |
 | 4.15.2 | 2026-12-12 | Editor iPhone: tendine in Dieffe Sans, voci leggibili, prezzi facili da scrivere, voci bloccate leggibili e sbloccabili | DF-021 |
 | 4.15.1 | 2026-12-12 | Dieffe Sans più largo, testi piccoli ed editor più grandi, Home iPhone senza saluto | DF-021 |
@@ -20,7 +21,7 @@
 Dettagli delle versioni fino alla 4.14.1: `pm/archivio/2026-11-roadmap-A-D.md`.
 
 ## Rami Neon di prova attivi
-_(nessuno al 2026-12-12: `prova-editor-iphone` cancellato su richiesta di Thomas)_
+- `prova-df022-mac` (`br-blue-term-alb4up9c`), DF-022: da cancellare quando Thomas lo dice
 
 ## Da verificare (controlli rimasti aperti)
 > Cose pubblicate ma non ancora provate fino in fondo. Si tolgono da qui quando sono provate.
@@ -40,4 +41,4 @@ _(nessuno al 2026-12-12: `prova-editor-iphone` cancellato su richiesta di Thomas
 - **iPhone in rete (22/11, 12:49):** la 4.9.1 con il menu laterale (D2) è su main; iPhone di Thomas e iPhone 17 Pro non erano raggiungibili, `agent.sh` riprova da solo. L'iPhone 17 Pro si era aggiornato alle 04:26 (build 150, firma valida fino al 28/11).
 - **Account non admin:** serve ancora per il rifiuto 423 via API (B1) e per A3 da utente normale. «Richiedi sblocco» è già stato provato da Riccardo.
 - **Notifiche di prova** «PREV-2026-006 sbloccato/bloccato» arrivate a Riccardo Addamo il 21/11 (13:54 dai test, 13:57–13:58 da un'altra prova dell'admin) prima della correzione della 4.8.1.
-
+- **DF-022 (4.16.0):** app Mac compilata vera (provata solo la copia di sviluppo): tutta finestra, tasto destro su preventivi/clienti/cantieri, conferme di sistema; macOS precedente a 26 (`data-os-legacy`); app Windows (tasto destro e conferme restano quelli di prima, da controllare che non diano errori).
