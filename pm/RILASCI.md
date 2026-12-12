@@ -24,7 +24,7 @@ _(nessuno al 2026-12-12: su Neon ci sono solo `production` e `v4-dev`, archiviat
 > Cose pubblicate ma non ancora provate fino in fondo. Si tolgono da qui quando sono provate.
 
 - **D1 / D3 su iPhone vero:** qualità dell'IA nel sopralluogo (in locale manca la chiave Groq), trascrizione col microfono, caricamento foto (in locale manca Cloudinary), salvataggio di un sopralluogo vero con annotazioni.
-- **DF-021:** titoli in Serif e testi in Dieffe Sans sul sito vero e nell'app Mac vera (in locale visti solo su pagina di prova); iPhone 17 pro non raggiungibile il 12/12. 4.15.1 (757ec2a): leggibilità da vedere nell'editor vero del sito, del Mac e dell'iPhone (in locale visto solo su ramo di prova). Ramo Neon `prova-df021-font` ancora aperto.
+- **DF-021:** titoli in Serif e testi in Dieffe Sans sul sito vero e nell'app Mac vera (in locale visti solo su pagina di prova); iPhone 17 pro non raggiungibile il 12/12. 4.15.1 (757ec2a): leggibilità da vedere nell'editor vero del sito, del Mac e dell'iPhone (in locale visto solo su ramo di prova). Ramo Neon `prova-df021-font` cancellato il 12/12.
 - **D5:** firma vista nelle Impostazioni vere (dopo l'accesso) su sito, Mac e iPhone 17 pro (non era raggiungibile il 04/12).
 - **Account non admin:** serve per provare il rifiuto 423 via API (B1) e A3 da utente normale.
 - **Primo tocco dopo l'avvio dell'app iPhone** a volte non preso (notato in D1a, da indagare).
