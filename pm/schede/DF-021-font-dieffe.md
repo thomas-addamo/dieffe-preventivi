@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Stato** | 🧪 Da pubblicare |
+| **Stato** | 🚀 Online (4.15.0) |
 | **Tipo** | 🎨 Grafica |
 | **Priorità** | P2 |
 | **Taglia · Rischio** | M · medio (tocca tutta l'interfaccia) |
@@ -10,7 +10,7 @@
 | **Modello · effort** | Opus 5.5 · high |
 | **Dipende da / sblocca** | DF-020 (coppia di font scelta) / DF-022 |
 | **Origine** | I-002 del 2026-12-12 |
-| **Branch · versione** | `claude/project-changes-documentation-e7b724` · da decidere alla pubblicazione |
+| **Branch · versione** | `claude/project-changes-documentation-e7b724` · 4.15.0 (9ddfafe) |
 
 ## 1. L'idea, con le parole dell'utente
 > voglio anche modificare i font (naturalmente lasciando intoccabili quelli dei pdf generati). sarebbe molto figo creare un nostro font tipo Dieffe Sans e Dieffe Serif, che assomigli molto a quello attualmente utilizzato da Antropich Sans. Non so come si creano i font e non credo nemmeno si possa fare.
@@ -93,6 +93,7 @@ Lavora la scheda DF-021 «Il font di Dieffe: Dieffe Sans e Dieffe Serif su sito,
 | 2026-12-12 | Idea registrata (I-002); strada decisa: font OFL rinominato |
 | 2026-12-12 | DF-020 chiusa: Host Grotesk → Dieffe Sans, Crimson Pro → Dieffe Serif; nessun ritocco ai glifi |
 | 2026-12-12 | Thomas: Serif anche nei titoli grandi delle pagine iPhone; le cifre invece restano in Sans. Corretto |
+| 2026-12-12 | Pubblicata 4.15.0 (9ddfafe); iPhone di Thomas build 191. Dopo: Home senza saluto e più spazio sopra i titoli (955da4a, da pubblicare) |
 | 2026-12-12 | Thomas: descrizioni dei gruppi troppo grandi. Intestazioni e descrizioni delle sezioni riportate alle misure di sistema (headline / footnote) in Dieffe Sans |
 | 2026-12-12 | Fatta nella sessione del PM (branch `claude/project-changes-documentation-e7b724`); 🧪 Da pubblicare |
 
