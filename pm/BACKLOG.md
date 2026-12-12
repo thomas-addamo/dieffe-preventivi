@@ -6,11 +6,11 @@
 ## 🔧 In corso
 | ID | Titolo | Tipo | Pr. | Taglia | Stato | Sessione / branch |
 |---|---|---|---|---|---|---|
-| DF-022 | App Mac più nativa, pagine a tutta finestra (stile B) | 🎨 | P1 | L | tappe a, b e c fatte, c da vedere da Thomas | `claude/project-changes-documentation-e7b724` |
 
 ## 🧪 Da pubblicare · 🚀 Online da verificare
 | ID | Titolo | Stato | Cosa manca |
 |---|---|---|---|
+| DF-022 | App Mac più nativa (a tutta finestra, tasto destro, conferme) | 🧪 4.16.0 preparata | ok di Thomas; poi push sito + tag `v4.16.0` per la nuova app Mac |
 | D1 | Sopralluogo con IA vocale (iPhone) | 🚀 4.10–4.13 | prova su iPhone vero (vedi `RILASCI.md`) |
 | D3 | Sopralluogo: annotazioni, foto, logistica | 🚀 4.14.0 | foto e sopralluogo vero su iPhone |
 | DF-021 | Font Dieffe Sans / Serif ovunque | 🚀 4.15.3 | da verificare su sito, Mac e iPhone veri |

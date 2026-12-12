@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Stato** | 🔧 In corso |
+| **Stato** | 🧪 Da pubblicare |
 | **Tipo** | 🎨 Grafica |
 | **Priorità** | P1 |
 | **Taglia · Rischio** | L · medio |
@@ -10,7 +10,7 @@
 | **Modello · effort** | Opus 5.5 · xhigh · modalità Piano |
 | **Dipende da / sblocca** | DF-020 (stile scelto), meglio dopo DF-021 / — |
 | **Origine** | I-001 del 2026-12-12 |
-| **Branch · versione** | `claude/project-changes-documentation-e7b724` · — |
+| **Branch · versione** | `claude/project-changes-documentation-e7b724` · 4.16.0 (preparata) |
 
 ## 1. L'idea, con le parole dell'utente
 > rendere l'app un po' più nativa, con tasti nativi ecc, ma ho paura di fare una schifezza […] desidero migliorare anche l'attuale impaginazione. ad esempio (naturalmente non prendendo alla lettera) l'app di claude è davvero molto bella. […] ora tasti e tendine mi piacciono, ma certe cose mi piacerebbe renderle native.
@@ -55,14 +55,15 @@ Nessun impatto: solo interfaccia.
 In modalità Piano: proponi il piano per tappe a–d, poi realizza una tappa per volta, ognuna provata e pubblicabile da sola.
 
 ## 8. Criteri di accettazione
-- [ ] app Mac uguale allo stile B del mockup approvato, a tutta finestra (screenshot a confronto), chiaro e scuro, macOS 26 e precedente (`data-os-legacy`)
-- [ ] logo Dieffe nella barra laterale; angoli concentrici
-- [ ] editor del preventivo e tabelle con la stessa impaginazione di oggi
-- [ ] menu contestuale nativo su preventivi, clienti, cantieri
-- [ ] conferme native nel Mac; sul sito nel browser invariato
-- [ ] sito nel browser (1440 e 375 px) non peggiorato
-- [ ] Windows: nessun errore (la build Windows esiste)
-- [ ] test di `pm/REGOLE.md` §3
+- [x] app Mac a tutta finestra come lo stile B (cornice, barra in alto), chiaro e scuro — provata nell'app Electron di prova; `data-os-legacy` non provato (nessun Mac con macOS precedente)
+- [x] logo Dieffe nella barra laterale; angoli concentrici (c'erano già)
+- [x] editor del preventivo e tabelle con la stessa impaginazione di oggi (non toccati)
+- [x] menu contestuale nativo su preventivi, clienti, cantieri
+- [x] conferme native nel Mac; sul sito nel browser invariato
+- [x] sito nel browser (1440, 768 e 375 px) non peggiorato
+- [~] Windows: il codice Electron compila (`tsc -p electron`); build Windows non provata
+- [x] test di `pm/REGOLE.md` §3: build ok; lint senza errori nei file toccati (gli errori di `pnpm lint` sono in file compilati e in file non toccati, c'erano già)
+- Impaginazione delle liste a tabella (stile B): **rifiutata** da Thomas, le liste restano a schede
 
 ## 9. Rischi
 Due stili mescolati (metà nativo, metà web) → seguire il mockup. Sito rotto da CSS desktop → regole sempre sotto `[data-shell="desktop"]`. Ritorno indietro: ogni tappa è un commit a sé.
@@ -98,4 +99,12 @@ Lavora la scheda DF-022 «App Mac più nativa e impaginata meglio» del project 
 | 2026-12-12 | Tappa d: provato l'elenco preventivi del Mac a tabella con righe sottili come nel mockup B (commit 64086fe). Thomas: «le liste così non mi piacciono per nulla, mi piacevano com'erano prima». Annullato (revert 7bb939c): preventivi, clienti e cantieri restano a schede anche sul Mac |
 
 ## 13. Esito
-—
+Fatte le tappe a, b e c; la d (liste a tabella) provata e annullata su richiesta di Thomas.
+- **a** pagine a tutta finestra, indietro/avanti, ricerca a destra (4d3a3e9)
+- **b** tasto destro nativo su preventivi, clienti, cantieri (899221b)
+- **c** 18 conferme native con `askConfirm()` (94e4940)
+- Versione 4.16.0 preparata, changelog senza `important`.
+
+**Per pubblicare servono due passi:** il sito (push su `main`, Vercel) e **una nuova app Mac** (tag `v4.16.0` → GitHub Actions «Build app desktop» → Release; l'app si aggiorna da lì). Senza la nuova app Mac il tasto destro e le conferme restano quelli di prima; la cornice a tutta finestra invece arriva subito col sito.
+
+**Non provato:** macOS precedente a 26 (`data-os-legacy`), build Windows, l'app Mac compilata vera (provata la copia di sviluppo collegata al sito locale).

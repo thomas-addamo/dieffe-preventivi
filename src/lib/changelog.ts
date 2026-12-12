@@ -43,6 +43,28 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.16.0",
+    date: "2026-12-12",
+    headline: "App Mac più nativa",
+    highlights: [
+      {
+        icon: "desktop",
+        title: "Pagine a tutta finestra",
+        description: "Sul Mac il contenuto arriva ai bordi, con indietro/avanti e la ricerca in alto a destra.",
+      },
+      {
+        icon: "keyboard",
+        title: "Tasto destro del Mac",
+        description: "Su preventivi, clienti e cantieri il tasto destro apre il menu di sistema: apri, copia, duplica, elimina.",
+      },
+      {
+        icon: "shield",
+        title: "Conferme del Mac",
+        description: "Prima di eliminare o spostare nel cestino compare la finestra di sistema, con il nome dell'azione sul pulsante.",
+      },
+    ],
+  },
+  {
     version: "4.15.3",
     date: "2026-12-12",
     headline: "Titoli e menu iPhone in ordine",
