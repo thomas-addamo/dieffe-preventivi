@@ -229,17 +229,34 @@ Stessa anima dell'iPhone (`ios/Dieffe/Native/Home/`), impaginata da Mac. **Una s
 - API: `/api/quotes`, `/api/quotes/[id]/duplicate`, `/api/quotes/[id]/status`.
 
 ### 7.4 Editor del preventivo (il cuore)
-- **Decisione di Thomas (2026-12-21): l'editor si fa come è sempre stato nell'app Mac di oggi (Electron, cioè il sito), non come l'iPhone.** Stessa disposizione, rifatta in Liquid Glass e curata in ogni dettaglio. Prima di costruirlo: studiare l'editor del sito (`src/`), proporre il disegno a Thomas e aspettare il suo ok.
-- **L'impaginazione resta quella di oggi** (decisione DF-020): intestazione, sezioni (anche opzionali e a corpo), voci con descrizione formattata, quantità, unità, prezzo, sconto; totali con sconto e IVA.
-- Cambia la **cornice**: titolo nella barra, a destra l'**ispettore** con cliente, cantiere, stato, blocco, link pubblico, firma, totali (che scorrono) e azioni (PDF ⌘E, Excel, Email, Lavori extra).
-- **Modifica sul posto**: clic sul campo → si modifica; Tab/⇧Tab tra i campi; Invio per una voce nuova sotto.
-- **Annulla/Ripeti veri** (⌘Z / ⇧⌘Z) per ogni modifica, cosa che il sito non ha.
-- **Salvataggio automatico** con indicatore discreto nella barra (nuvola che si riempie → spunta con `symbolEffect`).
-- **Voce dal listino**: ⌘L apre un popover con ricerca nel listino.
-- **IA**: suggerimento di testo e prezzo in un popover accanto alla voce (API `ai/improve-description`, `ai/suggest-price`); correzione (`ai/proofread`).
-- **Riordino** di sezioni e voci con il trascinamento nativo di macOS 27.
-- **Anteprima PDF** in un foglio grande con PDFKit, oppure Quick Look (spazio), con Condividi, Stampa, Mail.
-- **Bloccato**: tutto in sola lettura, lucchetto animato nella barra; l'admin sblocca dal lucchetto.
+- **Decisione di Thomas (2026-12-21): l'editor si fa come è sempre stato nell'app Mac di oggi (Electron, cioè il sito), non come l'iPhone.** Stessa disposizione, rifatta in Liquid Glass e curata in ogni dettaglio. Prima di costruirlo: proporre il disegno a Thomas e aspettare il suo ok.
+
+#### Com'è oggi (studiato il 2026-12-21 su `src/components/quote-editor/` e sull'app Electron, in sola lettura)
+- **Schede dei preventivi aperti** in alto (`QuoteTabsBar`), una per preventivo, con la ×.
+- **Avvisi** a tutta larghezza sotto le schede: bloccato (giallo, con «Sblocca» / «Richiedi sblocco»), lavoro extra (link al preventivo principale), elenco degli extra con «+ Nuovo»; sola lettura per chi non ha i permessi.
+- **Barra**: ← Preventivi · codice con lucchetto ed «Extra» · stato del salvataggio · menu **Stato** · **Condividi** (link pubblico) · **Esporta** ▾ (PDF anteprima, PDF scarica, Excel, CSV, JSON) · **Sopralluogo** · **Cantiere** · **⋯** (nuovo lavoro extra, duplica, blocca/sblocca, elimina).
+- **Intestazione** (si può comprimere): codice, stato, «Creato il … da …»; titolo grande modificabile; quattro riquadri **Cliente** (ricerca e creazione, «Scheda cliente»), **Cantiere** (indirizzo, «Apri nella mappa»), **Validità** (data, gialla se manca), **IVA**; **Note generali** stampate in fondo.
+- **Sezioni**: maniglia per trascinare, lettera, titolo, freccia per chiudere; opzionali e «prezzo a corpo»; tabella **N. · Descrizione · U.M. · Qtà · Prezzo · Sc.% · Totale**; per ogni voce: foto, salva nel listino, duplica, elimina, suggerimento IA del prezzo; «Aggiungi voce», «Aggiungi sezione»; poi la **firma del cliente**.
+- **Riepilogo** fisso a destra (288 px): totale per sezione, sezioni opzionali con la spunta, subtotale, sconto generale (nessuno / % / importo), imponibile, IVA, **TOTALE**, condizioni di pagamento.
+- **Assistente IA** come pulsante che galleggia in basso; **Sopralluogo** come pannello che si apre di lato.
+- Difetti visti: nella vista bloccata i numeri della voce vanno su una seconda riga e non sono in colonna con le intestazioni; l'IVA si sceglie in due posti (riquadro e riepilogo); il pulsante dell'IA copre l'ultima riga del riepilogo.
+
+#### Proposta per il Mac (disegno mostrato a Thomas il 2026-12-21, in attesa del suo ok)
+- **Stessa disposizione**: intestazione e sezioni al centro, riepilogo a destra, stessa tabella delle voci con le stesse colonne.
+- **Barra della finestra in vetro**: ‹ indietro; titolo del preventivo con sotto codice e «Salvato» (nuvola → spunta con `symbolEffect`); a destra il menu **Stato** come capsula colorata, un gruppo di pulsanti in vetro (Condividi, PDF ⌘E con Excel/CSV/JSON nel menu, Sopralluogo, Cantiere, ⋯) e il pulsante del riepilogo.
+- **Avvisi** (bloccato, extra) come striscia sottile sotto la barra (`safeAreaBar`), con il pulsante d'azione a destra; lucchetto animato nella barra.
+- **Pannello di destra** come **ispettore** nativo (`.inspector`, ~280 pt), sempre aperto di default, si nasconde con ⌥⌘I; resta fermo mentre le voci scorrono.
+- **Voci come oggi** (scelta di Thomas): descrizione sopra, a tutta larghezza; sotto, U.M., Qtà, Prezzo, Sc.% e Totale, allineati alle colonne delle intestazioni.
+- **Modifica sul posto**: clic sul campo → bordo blu; **Tab / ⇧Tab** tra i campi; **Invio** voce nuova sotto; ⌘D duplica; ⌫ elimina; **Annulla/Ripeti veri** (⌘Z / ⇧⌘Z), che il sito non ha.
+- **Dal listino** ⌘L: popover con ricerca. **IA**: popover accanto alla voce (testo, prezzo, correzione).
+- **Trascinamento** nativo di sezioni e voci; menu col tasto destro su voci e sezioni.
+- **Anteprima PDF** in un foglio grande (PDFKit) con Condividi, Stampa, Mail.
+- **Scelte di Thomas (2026-12-21):**
+  - preventivi aperti nelle **schede vere del Mac** (come Safari e Finder): la fila compare con due o più preventivi aperti, le schede si trascinano e si staccano in una finestra;
+  - voci **come oggi**, descrizione sopra e numeri sotto;
+  - **Sopralluogo e Assistente nel pannello di destra**, con tre linguette in alto: Riepilogo · Sopralluogo · Assistente; niente pulsante che galleggia;
+  - **IVA solo nel riepilogo**; nel quarto riquadro dell'intestazione va lo **Stato**.
+
 - Riuso: `QuoteEditorModel.swift`, `EditorForms.swift`, `ItemEditView.swift`, `RichText.swift` dell'iPhone.
 - API: `/api/quotes/[id]` e tutte le sotto-rotte (sezioni, voci, riordino, immagini, foto, stato, blocco, link pubblico, firma, email, extra, export).
 
