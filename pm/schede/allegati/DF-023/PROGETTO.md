@@ -206,14 +206,17 @@ Stessa anima dell'iPhone (`ios/Dieffe/Native/Home/`), impaginata da Mac. **Una s
 - Sfondo: la sfumatura del marchio dell'iPhone, più leggera, dietro la parte alta.
 - API: `/api/app/home`, `/api/ai/briefing`.
 
-### 7.3 Preventivi
-- In cima: **Aperti di recente**, schede che scorrono in orizzontale (spostate qui dalla Home il 2026-12-21), con clic destro Apri / Copia codice / Rimuovi dai recenti.
-- **Schede (card)**, non tabella (decisione DF-022): griglia adattiva (`LazyVGrid` con `GridItem(.adaptive(minimum: 300))`), stessa scheda di `QuoteRow` dell'iPhone ma più larga: codice, titolo, stato, cliente, totale, data, extra collegati.
-- In alto: filtri per **stato** a capsule (vetro, `GlassEffectContainer` che fonde le capsule selezionate), cliente, autore, ordinamento in un `Menu`.
-- **Selezione multipla** (⌘ e ⇧ clic, ⌘A) → barra d'azione galleggiante.
-- **Tasto destro** nativo: Apri · Apri in una nuova finestra · Copia codice · Duplica · Cambia stato ▸ · Sposta nel cestino.
-- **Doppio clic** → apre l'editor; **⌥ doppio clic** → nuova finestra.
-- Vuoto: illustrazione SF Symbol grande + «Nessun preventivo» + Nuovo.
+### 7.3 Preventivi (provata nel prototipo il 2026-12-21)
+- **Fila dei filtri fissa in alto** (`safeAreaBar`): capsule degli stati in vetro con il numero (Tutti, Bozze, Inviati, Accettati, Rifiutati, Archiviati; quelle a zero non compaiono). La capsula scelta prende il colore dello stato. A destra due tendine di sistema in vetro: **Cliente** e **Ordina** (Più recenti, Modificati di recente, Meno recenti, Importo più alto, Codice, Cliente A→Z, come l'iPhone; l'ordine scelto si ricorda). Con la finestra stretta le tendine mostrano solo il simbolo e le capsule non vanno mai a capo.
+- **Aperti di recente** in cima (spostati qui dalla Home), nascosti mentre c'è un filtro o una ricerca.
+- **Schede (card)**, non tabella (decisione DF-022): griglia adattiva (290–420 pt), divisa **per mese** con gli ordinamenti per data (come le Foto), unica con gli altri. Ogni scheda: icona colorata per stato, codice, data, etichetta di stato, titolo su due righe, cliente, «+N extra» (al passaggio del puntatore elenca gli extra), totale. I lavori extra non sono schede a sé: stanno dentro il loro preventivo, come sull'iPhone.
+- **Selezione come nel Finder**: clic seleziona, ⌘-clic aggiunge o toglie, ⇧-clic un tratto, ⌘A tutti, Esc toglie, Invio o doppio clic apre, ⌫ cestina. Selezionata: bordo blu e l'icona diventa una spunta.
+- **Barra d'azione in vetro** che sale dal basso con la selezione: «N selezionati» con la somma, Apri e Duplica (solo con uno), Stato ⌄, PDF, cestino rosso. I pezzi di vetro stanno in un `GlassEffectContainer`: quando cambiano, il vetro si allunga invece di saltare.
+- **Clic destro** nativo: Apri · Cambia stato ▸ · Duplica · Copia codice · Esporta PDF · Sposta nel cestino. Se la scheda fa parte della selezione, vale per tutti i selezionati.
+- **Cestino con conferma di sistema**: «Spostare 2 preventivi nel cestino? Si possono recuperare dal Cestino per 30 giorni.» (dice anche quanti lavori extra vanno insieme). Le schede si spostano per chiudere il vuoto; contatori e Cestino nella barra laterale si aggiornano.
+- **VoiceOver**: «premi» seleziona o toglie; «Apri» è un'azione a parte.
+- Vuoto: «Nessun preventivo» con «Togli i filtri», oppure la schermata di ricerca di sistema.
+- Da fare nella versione vera: «Apri in una nuova finestra» (⌥ doppio clic), filtro per autore.
 - API: `/api/quotes`, `/api/quotes/[id]/duplicate`, `/api/quotes/[id]/status`.
 
 ### 7.4 Editor del preventivo (il cuore)

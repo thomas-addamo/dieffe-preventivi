@@ -115,6 +115,38 @@ final class AppModel {
     }
 
     var recentIDs: [String] = SampleData.recentIDs
+    var trashCount = SampleData.trashCount
+
+    // MARK: Azioni sui preventivi (nel prototipo cambiano solo i dati finti)
+
+    func setStatus(_ status: QuoteStatus, for ids: Set<String>) {
+        for index in quotes.indices where ids.contains(quotes[index].id) {
+            quotes[index].status = status
+            quotes[index].updatedAt = .now
+        }
+    }
+
+    /// Copia come bozza, con il codice successivo; torna l'id della copia.
+    @discardableResult
+    func duplicate(_ id: String) -> String? {
+        guard let original = quote(id) else { return nil }
+        let next = (quotes.compactMap { Int($0.code.split(separator: "-").dropFirst(2).first ?? "") }.max() ?? 0) + 1
+        let copy = QuoteSummary(id: "q\(UUID().uuidString.prefix(6))", code: "P-2026-\(next)",
+                                title: original.title + " (copia)", status: .draft, createdAt: .now, updatedAt: .now,
+                                clientName: original.clientName, authorName: userName.components(separatedBy: " ").first ?? "",
+                                total: original.total)
+        quotes.insert(copy, at: 0)
+        return copy.id
+    }
+
+    /// Nel cestino vanno anche i lavori extra del preventivo, come sul sito.
+    func moveToTrash(_ ids: Set<String>) {
+        let all = ids.union(quotes.filter { $0.parentID.map(ids.contains) == true }.map(\.id))
+        quotes.removeAll { all.contains($0.id) }
+        recentIDs.removeAll { all.contains($0) }
+        trashCount += all.count
+        if case .quote(let id) = selection, all.contains(id) { select(.preventivi) }
+    }
 
     var recentQuotes: [QuoteSummary] {
         recentIDs.compactMap { id in quotes.first { $0.id == id } }
@@ -144,7 +176,7 @@ final class AppModel {
         switch section {
         case .preventivi: quotes.filter { !$0.isExtra && $0.status == .draft }.count
         case .extra: quotes.filter { $0.isExtra && $0.status == .draft }.count
-        case .cestino: SampleData.trashCount
+        case .cestino: trashCount
         default: 0
         }
     }
@@ -160,7 +192,7 @@ final class AppModel {
             let toSend = all.filter { $0.status == .draft }.count
             return "\(all.count) preventivi · \(toSend) da inviare"
         case .extra: return "\(quotes.filter(\.isExtra).count) lavori extra"
-        case .cestino: return "\(SampleData.trashCount) elementi · si svuota dopo 30 giorni"
+        case .cestino: return "\(Format.count(trashCount, "elemento", "elementi")) · si svuota dopo 30 giorni"
         default: return ""
         }
     }

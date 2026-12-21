@@ -1,0 +1,177 @@
+import SwiftUI
+
+/// Ordinamenti dell'archivio, gli stessi dell'iPhone (`QuoteSort` di HomeView.swift).
+enum QuoteSort: String, CaseIterable, Identifiable {
+    case recent, updated, oldest, value, code, client
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .recent: "Più recenti"
+        case .updated: "Modificati di recente"
+        case .oldest: "Meno recenti"
+        case .value: "Importo più alto"
+        case .code: "Codice"
+        case .client: "Cliente (A→Z)"
+        }
+    }
+
+    func areInOrder(_ a: QuoteSummary, _ b: QuoteSummary) -> Bool {
+        switch self {
+        case .recent: a.createdAt > b.createdAt
+        case .updated: a.updatedAt > b.updatedAt
+        case .oldest: a.createdAt < b.createdAt
+        case .value: a.total > b.total
+        case .code: a.code.localizedStandardCompare(b.code) == .orderedDescending
+        case .client: (a.clientName ?? "\u{FFFF}").localizedCompare(b.clientName ?? "\u{FFFF}") == .orderedAscending
+        }
+    }
+}
+
+/// Un preventivo con i suoi lavori extra (che non sono schede a sé), come sull'iPhone.
+struct QuoteGroup: Identifiable {
+    let quote: QuoteSummary
+    let extras: [QuoteSummary]
+    var id: String { quote.id }
+
+    static func make(_ quotes: [QuoteSummary], search: String, status: QuoteStatus?,
+                     client: String?, sort: QuoteSort) -> [QuoteGroup] {
+        let ids = Set(quotes.map(\.id))
+        let isChild = { (q: QuoteSummary) in q.isExtra && q.parentID.map(ids.contains) == true }
+        let extrasByParent = Dictionary(grouping: quotes.filter(isChild)) { $0.parentID ?? "" }
+        let needle = search.trimmingCharacters(in: .whitespaces)
+
+        func matches(_ q: QuoteSummary) -> Bool {
+            if !needle.isEmpty {
+                let hit = q.title.localizedStandardContains(needle) || q.code.localizedStandardContains(needle)
+                    || (q.clientName?.localizedStandardContains(needle) ?? false)
+                if !hit { return false }
+            }
+            if let status, q.status != status { return false }
+            if let client, q.clientName != client { return false }
+            return true
+        }
+
+        return quotes
+            .filter { !isChild($0) }
+            .map { QuoteGroup(quote: $0, extras: (extrasByParent[$0.id] ?? []).sorted { $0.createdAt < $1.createdAt }) }
+            .filter { matches($0.quote) || $0.extras.contains(where: matches) }
+            .sorted { sort.areInOrder($0.quote, $1.quote) }
+    }
+}
+
+/// La fila dei filtri, fissa in alto mentre si scorre l'archivio: le capsule
+/// degli stati in vetro (quella scelta prende il colore dello stato e il vetro
+/// «scivola» da una all'altra), poi cliente e ordinamento in tendine di sistema.
+struct QuoteFilterBar: View {
+    @Binding var status: QuoteStatus?
+    @Binding var client: String?
+    @Binding var sort: QuoteSort
+    let counts: [QuoteStatus: Int]
+    let total: Int
+    let clients: [String]
+    @Namespace private var glass
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Con la finestra stretta le tendine mostrano solo il simbolo (il nome
+    /// resta nel suggerimento e per VoiceOver); le capsule non vanno mai a capo.
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            row(compactMenus: false)
+            row(compactMenus: true)
+        }
+    }
+
+    private func row(compactMenus: Bool) -> some View {
+        HStack(spacing: 12) {
+            chips
+            Spacer(minLength: 8)
+            menus(compact: compactMenus)
+        }
+    }
+
+    private var chips: some View {
+        GlassEffectContainer(spacing: 6) {
+            HStack(spacing: 6) {
+                chip(nil, "Tutti", total)
+                ForEach(QuoteStatus.allCases) { item in
+                    if let count = counts[item], count > 0 {
+                        chip(item, item.pluralLabel, count)
+                    }
+                }
+            }
+        }
+        .fixedSize()
+    }
+
+    private func chip(_ value: QuoteStatus?, _ title: String, _ count: Int) -> some View {
+        let selected = status == value
+        let color = value?.color ?? Color.accentColor
+        return Button {
+            withAnimation(Motion.resolve(Motion.glass, reduceMotion: reduceMotion)) { status = value }
+        } label: {
+            HStack(spacing: 5) {
+                Text(title)
+                Text("\(count)")
+                    .monospacedDigit()
+                    .contentTransition(.numericText(value: Double(count)))
+                    .opacity(0.7)
+            }
+            .font(.df(.callout).weight(.semibold))
+            .lineLimit(1)
+            .foregroundStyle(selected ? .white : .primary)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .glassEffect(selected ? .regular.tint(color).interactive() : .regular.interactive(), in: .capsule)
+        .glassEffectID(value?.rawValue ?? "all", in: glass)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func menus(compact: Bool) -> some View {
+        HStack(spacing: 8) {
+            Menu {
+                Picker("Cliente", selection: $client) {
+                    Text("Tutti i clienti").tag(String?.none)
+                    Divider()
+                    ForEach(clients, id: \.self) { Text($0).tag(Optional($0)) }
+                }
+                .pickerStyle(.inline)
+            } label: {
+                Label(client ?? "Cliente", systemImage: client == nil ? "person" : "person.fill")
+                    .labelStyle(compact ? AnyLabelStyle(.iconOnly) : AnyLabelStyle(.titleAndIcon))
+                    .lineLimit(1)
+            }
+            .menuStyle(.button)
+            .buttonStyle(.glass)
+            .fixedSize()
+            .help("Filtra per cliente")
+
+            Menu {
+                Picker("Ordina per", selection: $sort) {
+                    ForEach(QuoteSort.allCases) { Text($0.label).tag($0) }
+                }
+                .pickerStyle(.inline)
+            } label: {
+                Label(sort.label, systemImage: "arrow.up.arrow.down")
+                    .labelStyle(compact ? AnyLabelStyle(.iconOnly) : AnyLabelStyle(.titleAndIcon))
+                    .lineLimit(1)
+            }
+            .menuStyle(.button)
+            .buttonStyle(.glass)
+            .fixedSize()
+            .help("Ordina i preventivi")
+        }
+        .font(.df(.callout).weight(.medium))
+    }
+}
+
+/// Per scegliere tra solo simbolo e simbolo con nome senza duplicare la tendina.
+struct AnyLabelStyle: LabelStyle {
+    private let make: (Configuration) -> AnyView
+    init<S: LabelStyle>(_ style: S) { make = { AnyView(Label($0).labelStyle(style)) } }
+    func makeBody(configuration: Configuration) -> some View { make(configuration) }
+}
