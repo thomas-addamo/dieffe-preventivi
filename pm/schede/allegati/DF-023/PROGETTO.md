@@ -33,6 +33,7 @@
 Decisioni già prese che restano valide (`pm/DECISIONI.md`):
 - font **Dieffe Sans** (Host Grotesk) e **Dieffe Serif** (Crimson Pro), serif **solo nei titoli**, cifre sempre in Sans;
 - **liste a schede (card)** per preventivi, clienti, cantieri — la tabella a righe sottili è stata rifiutata;
+  - **aggiornamento 2026-12-21 (Thomas):** per i **preventivi** si torna all'**elenco a righe di sempre**, con lo stile nuovo (riquadri con angoli tondi per mese, icone e colori di stato, vetro). Le schede in griglia sono state provate e scartate («voglio la disposizione in elenco come è sempre stato, mantenendo lo stesso stile»);
 - **l'editor del preventivo mantiene la sua impaginazione** (sezioni, voci, totali);
 - **angoli concentrici** ovunque;
 - il **sopralluogo con l'IA vocale resta solo su iPhone**;
@@ -206,20 +207,25 @@ Stessa anima dell'iPhone (`ios/Dieffe/Native/Home/`), impaginata da Mac. **Una s
 - Sfondo: la sfumatura del marchio dell'iPhone, più leggera, dietro la parte alta.
 - API: `/api/app/home`, `/api/ai/briefing`.
 
-### 7.3 Preventivi (provata nel prototipo il 2026-12-21)
+### 7.3 Preventivi (provata nel prototipo il 2026-12-21, rifatta in elenco)
+**Elenco a righe, come è sempre stato** (Thomas, 2026-12-21: la griglia di schede è stata provata e scartata), con lo stile della nuova app.
 - **Fila dei filtri fissa in alto** (`safeAreaBar`): capsule degli stati in vetro con il numero (Tutti, Bozze, Inviati, Accettati, Rifiutati, Archiviati; quelle a zero non compaiono). La capsula scelta prende il colore dello stato. A destra due tendine di sistema in vetro: **Cliente** e **Ordina** (Più recenti, Modificati di recente, Meno recenti, Importo più alto, Codice, Cliente A→Z, come l'iPhone; l'ordine scelto si ricorda). Con la finestra stretta le tendine mostrano solo il simbolo e le capsule non vanno mai a capo.
 - **Aperti di recente** in cima (spostati qui dalla Home), nascosti mentre c'è un filtro o una ricerca.
-- **Schede (card)**, non tabella (decisione DF-022): griglia adattiva (290–420 pt), divisa **per mese** con gli ordinamenti per data (come le Foto), unica con gli altri. Ogni scheda: icona colorata per stato, codice, data, etichetta di stato, titolo su due righe, cliente, «+N extra» (al passaggio del puntatore elenca gli extra), totale. I lavori extra non sono schede a sé: stanno dentro il loro preventivo, come sull'iPhone.
-- **Selezione come nel Finder**: clic seleziona, ⌘-clic aggiunge o toglie, ⇧-clic un tratto, ⌘A tutti, Esc toglie, Invio o doppio clic apre, ⌫ cestina. Selezionata: bordo blu e l'icona diventa una spunta.
+- **Un riquadro bianco con gli angoli tondi per ogni mese** (con gli ordinamenti per data; uno solo con gli altri), titolo del mese e numero sopra. Dentro, le righe divise da linee che partono dal titolo.
+- **Riga** (la `QuoteRow` dell'iPhone allargata): icona colorata per stato · codice (con 🔗 se il link pubblico è attivo, «Extra» per i lavori extra) · titolo · cliente e «+N extra ⌄». A destra, **in colonna su tutte le righe**: stato (92 pt), data (96 pt), importo (116 pt). Sotto i 704 pt la data va sotto il titolo.
+- **Lavori extra**: «+1 extra ⌄» li apre sotto la riga, rientrati con la freccia ↳; si selezionano e aprono come gli altri.
+- **Selezione come nel Finder**: clic seleziona, ⌘-clic aggiunge o toglie, ⇧-clic un tratto, frecce ↑↓ (con ⇧ allargano), ⌘A tutti, Esc toglie, Invio o doppio clic apre, ⌫ cestina. Riga selezionata: fondo azzurro leggero (grigio se la finestra non è in primo piano) e l'icona diventa una spunta blu; i colori degli stati restano leggibili. Al passaggio del puntatore un grigio leggero.
+- Nota tecnica: l'elenco standard del Mac (`List`) è stato provato ma scartato. Con il fondo a riquadro la selezione di sistema sporge ai lati e fa diventare bianco il testo su fondo chiaro. L'elenco è disegnato a mano con la stessa logica di selezione.
 - **Barra d'azione in vetro** che sale dal basso con la selezione: «N selezionati» con la somma, Apri e Duplica (solo con uno), Stato ⌄, PDF, cestino rosso. I pezzi di vetro stanno in un `GlassEffectContainer`: quando cambiano, il vetro si allunga invece di saltare.
-- **Clic destro** nativo: Apri · Cambia stato ▸ · Duplica · Copia codice · Esporta PDF · Sposta nel cestino. Se la scheda fa parte della selezione, vale per tutti i selezionati.
-- **Cestino con conferma di sistema**: «Spostare 2 preventivi nel cestino? Si possono recuperare dal Cestino per 30 giorni.» (dice anche quanti lavori extra vanno insieme). Le schede si spostano per chiudere il vuoto; contatori e Cestino nella barra laterale si aggiornano.
-- **VoiceOver**: «premi» seleziona o toglie; «Apri» è un'azione a parte.
+- **Clic destro** nativo: Apri · Cambia stato ▸ · Duplica · Copia codice · Esporta PDF · Sposta nel cestino. Se la riga fa parte della selezione, vale per tutti i selezionati.
+- **Cestino con conferma di sistema**: «Spostare 2 preventivi nel cestino? Si possono recuperare dal Cestino per 30 giorni.» (dice anche quanti lavori extra vanno insieme).
+- **VoiceOver**: «premi» seleziona o toglie; «Apri» e «Mostra lavori extra» sono azioni a parte.
 - Vuoto: «Nessun preventivo» con «Togli i filtri», oppure la schermata di ricerca di sistema.
 - Da fare nella versione vera: «Apri in una nuova finestra» (⌥ doppio clic), filtro per autore.
 - API: `/api/quotes`, `/api/quotes/[id]/duplicate`, `/api/quotes/[id]/status`.
 
 ### 7.4 Editor del preventivo (il cuore)
+- **Decisione di Thomas (2026-12-21): l'editor si fa come è sempre stato nell'app Mac di oggi (Electron, cioè il sito), non come l'iPhone.** Stessa disposizione, rifatta in Liquid Glass e curata in ogni dettaglio. Prima di costruirlo: studiare l'editor del sito (`src/`), proporre il disegno a Thomas e aspettare il suo ok.
 - **L'impaginazione resta quella di oggi** (decisione DF-020): intestazione, sezioni (anche opzionali e a corpo), voci con descrizione formattata, quantità, unità, prezzo, sconto; totali con sconto e IVA.
 - Cambia la **cornice**: titolo nella barra, a destra l'**ispettore** con cliente, cantiere, stato, blocco, link pubblico, firma, totali (che scorrono) e azioni (PDF ⌘E, Excel, Email, Lavori extra).
 - **Modifica sul posto**: clic sul campo → si modifica; Tab/⇧Tab tra i campi; Invio per una voce nuova sotto.
