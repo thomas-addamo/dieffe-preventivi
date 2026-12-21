@@ -193,21 +193,21 @@ Per ognuna: cosa c'è, impaginazione, e di che API del server ha bisogno (le ste
 - **Touch ID** all'apertura e dopo 5 minuti di inattività (impostabile), come Face ID sull'iPhone (`AppLock.swift`); contenuto sfocato quando l'app è bloccata.
 - API: `POST /api/auth/login`, cookie `dieffe_session` nel Portachiavi (`SessionStore.swift`).
 
-### 7.2 Home (provata nel prototipo il 2026-12-21)
-Stessa anima dell'iPhone (`ios/Dieffe/Native/Home/`), impaginata da Mac. L'archivio dei preventivi non c'è: sul Mac ha la sua voce nella barra laterale.
+### 7.2 Home (provata nel prototipo il 2026-12-21, rivista con Thomas)
+Stessa anima dell'iPhone (`ios/Dieffe/Native/Home/`), impaginata da Mac. **Una sola scheda forte** (il mese, in blu); il resto è **aperto sulla pagina**, come un giornale: testo, numeri e un elenco divisi da linee sottili (Thomas: «non per forza tutto deve stare dentro delle card»). L'archivio e **«Aperti di recente» stanno nella pagina Preventivi**, non qui.
 - **Saluto** in Dieffe Serif («Buon pomeriggio, Thomas»), con sotto una frase su cosa conta oggi («2 preventivi aspettano risposta · 1 bozza da inviare»). La data è già nella barra in alto.
 - **Riquadro del mese** blu-viola come sull'iPhone: accettato nel mese senza centesimi, numero di preventivi, % accettati negli ultimi 12 mesi, colonne dei 6 mesi. **Passando con il puntatore su una colonna** si accende e mostra il suo valore.
-- **4 riquadri rapidi** in griglia 2×2 accanto al mese: In attesa (con il valore), Bozze (con quante sono ferme), Clienti, Cantieri in corso. Un clic apre la sezione.
-- **Da seguire**: inviati senza risposta da più di 7 giorni e bozze ferme da più di 14 (stesse regole dell'iPhone), con i giorni in una pastiglia arancio/grigia.
-- **Il punto del giorno**: il riassunto dell'assistente, con la sfera che gira piano; «Aggiorna» fa girare la freccia.
-- **Aperti di recente**: schede che scorrono in orizzontale, clic destro con Apri / Copia codice / Rimuovi dai recenti.
-- Aprire un preventivo da qualsiasi punto lo porta **in cima ai recenti** della barra laterale.
-- **Movimento:** all'apertura della Home le cifre rotolano da zero (`numericText`) una volta sola, anche se poi si ridimensiona la finestra. Le schede si sollevano di 1 pt al passaggio del puntatore e si stringono appena al clic. Con «Riduci movimento» non si muove nulla, cambia solo il bordo.
-- **Sotto i 900 pt** di larghezza: i riquadri rapidi vanno in riga sotto il mese, «Da seguire» e «Il punto del giorno» uno sotto l'altro. Se il riquadro del mese si stringe, la pastiglia «% accettati» si nasconde.
+- **Il punto del giorno** accanto al mese, senza scheda: sfera che gira piano, titolo, testo dell'assistente, «Aggiorna» (la freccia gira).
+- **Quattro numeri in riga**, senza schede, divisi da linee verticali: In attesa (con il valore), Bozze (con quante sono ferme), Clienti, Cantieri in corso. Simbolo piccolo nel colore dell'iPhone. Un clic apre la sezione; al passaggio si accende un fondo leggero.
+- **Da seguire** come elenco aperto: titolo con il numero, una linea, le righe divise da linee rientrate. Inviati senza risposta da più di 7 giorni e bozze ferme da più di 14 (stesse regole dell'iPhone).
+- Aprire un preventivo da qualsiasi punto lo porta **in cima ai recenti** (barra laterale e pagina Preventivi).
+- **Movimento:** all'apertura della Home le cifre rotolano da zero (`numericText`) una volta sola, anche se poi si ridimensiona la finestra. Con «Riduci movimento» compaiono subito.
+- **Sotto i 900 pt** di larghezza il punto del giorno va sotto il mese. Se il riquadro del mese si stringe, la pastiglia «% accettati» si nasconde.
 - Sfondo: la sfumatura del marchio dell'iPhone, più leggera, dietro la parte alta.
 - API: `/api/app/home`, `/api/ai/briefing`.
 
 ### 7.3 Preventivi
+- In cima: **Aperti di recente**, schede che scorrono in orizzontale (spostate qui dalla Home il 2026-12-21), con clic destro Apri / Copia codice / Rimuovi dai recenti.
 - **Schede (card)**, non tabella (decisione DF-022): griglia adattiva (`LazyVGrid` con `GridItem(.adaptive(minimum: 300))`), stessa scheda di `QuoteRow` dell'iPhone ma più larga: codice, titolo, stato, cliente, totale, data, extra collegati.
 - In alto: filtri per **stato** a capsule (vetro, `GlassEffectContainer` che fonde le capsule selezionate), cliente, autore, ordinamento in un `Menu`.
 - **Selezione multipla** (⌘ e ⇧ clic, ⌘A) → barra d'azione galleggiante.

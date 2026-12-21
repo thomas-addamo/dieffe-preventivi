@@ -59,6 +59,9 @@ struct SectionScreen: View {
         if item == .section(.home) {
             HomeScreen()
                 .pageEntrance()
+        } else if item == .section(.preventivi) {
+            QuotesScreen()
+                .pageEntrance()
         } else {
             // Le altre schermate arrivano nei passi successivi del prototipo.
             ComingSoonView(title: title, symbol: item == .section(section) ? section.symbol : "doc.text")

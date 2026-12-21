@@ -1,19 +1,25 @@
 import SwiftUI
 
-/// La Home (PROGETTO.md §7.2): stessa anima dell'iPhone (riquadro del mese,
-/// riquadri rapidi, «Da seguire», aperti di recente), impaginata da Mac.
-/// L'archivio dei preventivi non è qui: sul Mac ha la sua voce nella barra.
+/// La Home (PROGETTO.md §7.2): stessa anima dell'iPhone, impaginata da Mac.
+/// Una sola scheda forte (il mese, in blu); il resto è aperto sulla pagina,
+/// come un giornale: testo, numeri e un elenco divisi da linee sottili.
+/// «Aperti di recente» e l'archivio stanno nella pagina Preventivi.
 ///
-///     Buongiorno, Thomas
-///     ┌──────── mese (blu) ────────┐ ┌ In attesa ┐ ┌ Bozze ───┐
-///     │ 49.590 €        ▂▅▃▇▂█     │ ├ Clienti ──┤ ├ Cantieri ┤
-///     └────────────────────────────┘ └───────────┘ └──────────┘
-///     ┌──────── Da seguire ────────┐ ┌──── Il punto del giorno ┐
-///     └────────────────────────────┘ └─────────────────────────┘
-///     Aperti di recente  ▸ schede che scorrono
+///     Buon pomeriggio, Thomas
+///     2 preventivi aspettano risposta · 1 bozza da inviare
 ///
-/// Sotto i 900 pt i riquadri rapidi vanno in riga sotto il mese, e «Da seguire»
-/// e «Il punto del giorno» uno sotto l'altro.
+///     ┌──────── mese (blu) ────────┐   ◉ Il punto del giorno
+///     │ 49.610 €        ▂▅▃▇▂█     │   Due preventivi aspettano…
+///     └────────────────────────────┘   ↻ Aggiorna
+///
+///     In attesa │ Bozze │ Clienti │ Cantieri in corso
+///     3 117,6 mila € │ 1 │ 24 │ 4
+///
+///     Da seguire 2
+///     ─────────────────────────────────────────────
+///     ⧗ Bagno di servizio…                11,6 mila €
+///
+/// Sotto i 900 pt il punto del giorno va sotto il mese.
 struct HomeScreen: View {
     @Environment(AppModel.self) private var model
     @State private var width: CGFloat = 1000
@@ -25,16 +31,20 @@ struct HomeScreen: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
+            VStack(alignment: .leading, spacing: 0) {
                 greeting
+                    .padding(.bottom, 24)
                 overview
-                details
-                recents
+                    .padding(.bottom, 28)
+                StatStrip(items: stats) { model.select($0) }
+                    .padding(.horizontal, -18) // il testo dei numeri si allinea al bordo del mese
+                    .padding(.bottom, 32)
+                FollowUpList(items: insights.followUps)
             }
-            .padding(.horizontal, 28)
+            .padding(.horizontal, 32)
             .padding(.top, 20)
-            .padding(.bottom, 32)
-            .frame(maxWidth: 1240)
+            .padding(.bottom, 40)
+            .frame(maxWidth: 1180)
             .frame(maxWidth: .infinity)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         }
@@ -62,7 +72,7 @@ struct HomeScreen: View {
         .accessibilityAddTraits(.isHeader)
     }
 
-    /// Una frase con quello che conta oggi, dalle stesse cifre dei riquadri.
+    /// Una frase con quello che conta oggi, dalle stesse cifre dei numeri sotto.
     private var summary: String {
         let waiting = insights.followUps.filter { !$0.isDraft }.count
         var parts: [String] = []
@@ -79,101 +89,41 @@ struct HomeScreen: View {
         }
     }
 
-    // MARK: Mese e riquadri rapidi
+    // MARK: Mese e punto del giorno
 
     @ViewBuilder
     private var overview: some View {
         if isWide {
-            HStack(alignment: .top, spacing: Theme.cardSpacing) {
+            HStack(alignment: .top, spacing: 32) {
                 MonthHeroCard(insights: insights)
                     .frame(maxWidth: .infinity)
                     .layoutPriority(1)
-                kpiGrid(columns: 2)
-                    .frame(width: min(440, width * 0.4))
+                BriefingPanel(text: SampleData.briefing)
+                    .frame(width: min(400, width * 0.36))
             }
             .frame(height: 212)
         } else {
-            VStack(spacing: Theme.cardSpacing) {
+            VStack(alignment: .leading, spacing: 24) {
                 MonthHeroCard(insights: insights).frame(height: 212)
-                kpiGrid(columns: 4)
+                BriefingPanel(text: SampleData.briefing)
             }
         }
     }
 
-    private func kpiGrid(columns: Int) -> some View {
-        let tiles: [KPITile.Item] = [
-            .init(symbol: "paperplane.fill", colors: [.init(hex: 0x38BDF8), .init(hex: 0x2563EB)],
-                  value: insights.pending, label: "In attesa",
+    // MARK: Numeri
+
+    private var stats: [StatStrip.Item] {
+        let staleDrafts = insights.followUps.filter(\.isDraft).count
+        return [
+            .init(symbol: "paperplane.fill", color: Color(hex: 0x2563EB), value: insights.pending, label: "In attesa",
                   detail: insights.pendingValue > 0 ? Format.compactCurrency(insights.pendingValue) : nil,
                   target: .preventivi),
-            .init(symbol: "pencil", colors: [.init(hex: 0xA3A3A3), .init(hex: 0x52525B)],
-                  value: insights.drafts, label: "Bozze",
-                  detail: {
-                      let stale = insights.followUps.filter(\.isDraft).count
-                      return stale > 0 ? "\(stale) ferme" : nil
-                  }(),
-                  target: .preventivi),
-            .init(symbol: "person.2.fill", colors: [.init(hex: 0xC084FC), .init(hex: 0x7C3AED)],
-                  value: SampleData.clientsCount, label: "Clienti", detail: nil, target: .clienti),
-            .init(symbol: "hammer.fill", colors: [.init(hex: 0xFDBA74), .init(hex: 0xEA580C)],
-                  value: SampleData.activeSites, label: "Cantieri in corso", detail: nil, target: .cantieri),
+            .init(symbol: "pencil", color: Color(hex: 0x71717A), value: insights.drafts, label: "Bozze",
+                  detail: staleDrafts > 0 ? "\(staleDrafts) ferme" : nil, target: .preventivi),
+            .init(symbol: "person.2.fill", color: Color(hex: 0x7C3AED), value: SampleData.clientsCount,
+                  label: "Clienti", detail: nil, target: .clienti),
+            .init(symbol: "hammer.fill", color: Color(hex: 0xEA580C), value: SampleData.activeSites,
+                  label: "Cantieri in corso", detail: nil, target: .cantieri),
         ]
-        return Grid(horizontalSpacing: Theme.cardSpacing, verticalSpacing: Theme.cardSpacing) {
-            ForEach(0..<(tiles.count / columns), id: \.self) { row in
-                GridRow {
-                    ForEach(tiles[(row * columns)..<((row + 1) * columns)]) { tile in
-                        KPITile(item: tile) { model.select(tile.target) }
-                    }
-                }
-            }
-        }
-    }
-
-    // MARK: Da seguire e il punto del giorno
-
-    @ViewBuilder
-    private var details: some View {
-        if isWide {
-            HStack(alignment: .top, spacing: Theme.cardSpacing) {
-                FollowUpCard(items: insights.followUps).frame(maxWidth: .infinity)
-                BriefingCard(text: SampleData.briefing).frame(width: min(440, width * 0.4))
-            }
-        } else {
-            VStack(spacing: Theme.cardSpacing) {
-                FollowUpCard(items: insights.followUps)
-                BriefingCard(text: SampleData.briefing)
-            }
-        }
-    }
-
-    // MARK: Aperti di recente
-
-    @ViewBuilder
-    private var recents: some View {
-        let quotes = model.recentQuotes
-        if !quotes.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("Aperti di recente")
-                        .font(.df(.title3).weight(.semibold))
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer()
-                    Button("Tutti i preventivi") { model.select(.preventivi) }
-                        .buttonStyle(.link)
-                        .font(.df(.callout))
-                }
-                ScrollView(.horizontal) {
-                    HStack(spacing: Theme.cardSpacing) {
-                        ForEach(quotes) { quote in
-                            RecentQuoteCard(quote: quote) { model.openQuote(quote.id) }
-                        }
-                    }
-                    // Spazio per il sollevamento al passaggio del puntatore.
-                    .padding(.vertical, 4)
-                }
-                .scrollIndicators(.never)
-                .scrollClipDisabled()
-            }
-        }
     }
 }

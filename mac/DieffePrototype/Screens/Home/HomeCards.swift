@@ -35,66 +35,6 @@ struct HomeBackground: View {
     }
 }
 
-// MARK: - Comportamento comune delle schede
-
-/// Scheda cliccabile: al passaggio del puntatore si solleva di 1 pt e il bordo
-/// si fa più scuro; alla pressione si stringe appena. Molla `snappy`.
-/// Con «Riduci movimento» resta ferma e cambia solo il bordo.
-struct CardButtonStyle: ButtonStyle {
-    var radius: CGFloat = Theme.cardRadius
-
-    func makeBody(configuration: Configuration) -> some View {
-        CardButtonBody(configuration: configuration, radius: radius)
-    }
-}
-
-private struct CardButtonBody: View {
-    let configuration: ButtonStyleConfiguration
-    let radius: CGFloat
-    @State private var hovering = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        let lift = hovering && !reduceMotion
-        configuration.label
-            .overlay {
-                RoundedRectangle(cornerRadius: radius)
-                    .strokeBorder(.primary.opacity(hovering ? 0.14 : 0), lineWidth: 0.5)
-            }
-            .shadow(color: .black.opacity(lift ? 0.08 : 0), radius: 10, y: 4)
-            .offset(y: lift ? -1 : 0)
-            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.985 : 1)
-            .onHover { hovering = $0 }
-            .animation(Motion.resolve(Motion.snappy, reduceMotion: reduceMotion), value: hovering)
-            .animation(Motion.resolve(Motion.snappy, reduceMotion: reduceMotion), value: configuration.isPressed)
-    }
-}
-
-/// Una cifra che all'apertura della Home «rotola» da zero al suo valore
-/// (`numericText`, come nell'app Borsa) e poi segue ogni cambiamento.
-/// Il «via» lo dà la Home una volta sola (`homeNumbersRevealed`): se la
-/// scheda viene ricreata, per esempio stringendo la finestra, non riparte da zero.
-struct RollingNumber: View {
-    let value: Double
-    let format: (Double) -> String
-    @Environment(\.homeNumbersRevealed) private var revealed
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        let current = revealed ? value : 0
-        Text(format(current))
-            .monospacedDigit()
-            .contentTransition(.numericText(value: current))
-            .animation(Motion.resolve(Motion.number, reduceMotion: reduceMotion), value: current)
-            .accessibilityLabel(format(value))
-    }
-}
-
-extension EnvironmentValues {
-    /// Falso per un attimo all'apertura della Home, poi vero: le cifre rotolano.
-    @Entry var homeNumbersRevealed = true
-}
-
 // MARK: - Riquadro del mese
 
 /// Il valore accettato nel mese, il tasso di accettazione e i 6 mesi in
@@ -232,118 +172,9 @@ struct MonthHeroCard: View {
     }
 }
 
-// MARK: - Riquadri rapidi
-
-struct KPITile: View {
-    struct Item: Identifiable {
-        let symbol: String
-        let colors: [Color]
-        let value: Int
-        let label: String
-        let detail: String?
-        let target: AppSection
-        var id: String { label }
-    }
-
-    let item: Item
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .top) {
-                    Image(systemName: item.symbol)
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 28, height: 28)
-                        .background(LinearGradient(colors: item.colors, startPoint: .topLeading, endPoint: .bottomTrailing),
-                                    in: Circle())
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(.tertiary)
-                }
-                Spacer(minLength: 8)
-                RollingNumber(value: Double(item.value)) { Int($0.rounded()).formatted() }
-                    .font(.df(size: 24, weight: .bold, relativeTo: .title))
-                    .foregroundStyle(.primary)
-                HStack(spacing: 6) {
-                    Text(item.label)
-                        .font(.df(.callout).weight(.medium))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                    if let detail = item.detail {
-                        Text(detail)
-                            .font(.df(.caption).weight(.semibold))
-                            .foregroundStyle(item.colors.last ?? .secondary)
-                            .lineLimit(1)
-                    }
-                }
-                .minimumScaleFactor(0.85)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .card()
-            .contentShape(.rect(cornerRadius: Theme.cardRadius))
-        }
-        .buttonStyle(CardButtonStyle())
-        .help("Apri \(item.target.title)")
-        .accessibilityElement(children: .combine)
-        .accessibilityHint("Apre \(item.target.title)")
-    }
-}
-
 // MARK: - Da seguire
 
-struct FollowUpCard: View {
-    @Environment(AppModel.self) private var model
-    let items: [HomeInsights.FollowUp]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Label("Da seguire", systemImage: "bell.and.waves.left.and.right")
-                    .font(.df(.headline))
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                if !items.isEmpty {
-                    Text("\(items.count)")
-                        .font(.df(.callout).weight(.semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                }
-            }
-
-            if items.isEmpty {
-                Label("Niente da seguire: tutti i preventivi hanno una risposta.", systemImage: "checkmark.circle")
-                    .font(.df(.callout))
-                    .foregroundStyle(.secondary)
-                    .padding(.vertical, 18)
-                    .frame(maxWidth: .infinity)
-            } else {
-                VStack(spacing: 0) {
-                    ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                        if index > 0 {
-                            Divider().padding(.leading, 52)
-                        }
-                        FollowUpRow(item: item) { model.openQuote(item.quote.id) }
-                    }
-                }
-                // Le righe evidenziate sporgono di 8 pt, il testo resta allineato al titolo.
-                .padding(.horizontal, -8)
-            }
-
-            Spacer(minLength: 0)
-
-            Text("Inviati senza risposta da più di \(HomeInsights.followUpDays) giorni e bozze ferme da più di \(HomeInsights.staleDraftDays).")
-                .font(.df(.caption))
-                .foregroundStyle(.tertiary)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .card(padding: 16)
-    }
-}
-
-private struct FollowUpRow: View {
+struct FollowUpRow: View {
     let item: HomeInsights.FollowUp
     let open: () -> Void
     @State private var hovering = false
@@ -395,53 +226,6 @@ private struct FollowUpRow: View {
 
 // MARK: - Il punto del giorno
 
-/// Il riassunto dell'assistente (sul server `/api/ai/briefing`), con la sfera
-/// che gira piano come quella dell'iPhone. «Aggiorna» la fa ripartire.
-struct BriefingCard: View {
-    let text: String
-    @State private var refreshes = 0
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 10) {
-                AssistantOrb(size: 26)
-                Text("Il punto del giorno")
-                    .font(.df(.headline))
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                Text("Alle 8:00")
-                    .font(.df(.caption))
-                    .foregroundStyle(.tertiary)
-            }
-            Text(text)
-                .font(.df(.body))
-                .lineSpacing(3)
-                .foregroundStyle(.primary.opacity(0.88))
-                .fixedSize(horizontal: false, vertical: true)
-                .textSelection(.enabled)
-            Spacer(minLength: 0)
-            Button {
-                refreshes += 1
-            } label: {
-                Label("Aggiorna", systemImage: "arrow.clockwise")
-                    .symbolEffect(.rotate, value: refreshes)
-            }
-            .buttonStyle(.borderless)
-            .font(.df(.callout).weight(.medium))
-            .help("Chiedi all'assistente un nuovo riassunto")
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .card(padding: 16)
-        .background(alignment: .topTrailing) {
-            // Un alone viola dietro la sfera: lega la scheda al riquadro del mese.
-            RadialGradient(colors: [Color(hex: 0x7C3AED).opacity(0.10), .clear], center: .topLeading,
-                           startRadius: 0, endRadius: 260)
-                .clipShape(.rect(cornerRadius: Theme.cardRadius))
-                .allowsHitTesting(false)
-        }
-    }
-}
-
 /// La sfera dell'assistente: colori del marchio che ruotano piano (un giro in
 /// 12 s). Con «Riduci movimento» è ferma.
 struct AssistantOrb: View {
@@ -467,68 +251,184 @@ struct AssistantOrb: View {
     }
 }
 
-// MARK: - Aperti di recente
+// MARK: - Numeri (senza schede)
 
-struct RecentQuoteCard: View {
-    @Environment(AppModel.self) private var model
-    let quote: QuoteSummary
-    let open: () -> Void
+/// I quattro numeri rapidi in riga, aperti sulla pagina e divisi da sottili
+/// linee verticali, come i dati sotto un titolo di giornale. Ognuno è un
+/// pulsante: al passaggio del puntatore si accende un fondo leggero.
+struct StatStrip: View {
+    struct Item: Identifiable {
+        let symbol: String
+        let color: Color
+        let value: Int
+        let label: String
+        let detail: String?
+        let target: AppSection
+        var id: String { label }
+    }
+
+    let items: [Item]
+    let open: (AppSection) -> Void
 
     var body: some View {
-        Button(action: open) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 6) {
-                    Image(systemName: quote.status.symbol)
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(quote.status.color)
-                    Text(quote.code)
-                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(.secondary)
-                    Spacer(minLength: 2)
-                    Text(quote.status.label)
-                        .font(.df(.caption).weight(.medium))
-                        .foregroundStyle(quote.status.color)
+        HStack(spacing: 0) {
+            ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                if index > 0 {
+                    Rectangle().fill(Theme.hairline).frame(width: 0.5, height: 44)
                 }
-                Text(quote.title)
-                    .font(.df(.body).weight(.semibold))
-                    .lineLimit(2, reservesSpace: true)
-                    .multilineTextAlignment(.leading)
-                HStack {
-                    Text(quote.clientName ?? "Nessun cliente")
-                        .font(.df(.caption))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                    Spacer(minLength: 4)
-                    Text(Format.compactCurrency(quote.total))
-                        .font(.df(.callout).weight(.bold))
-                        .monospacedDigit()
-                }
+                StatCell(item: item) { open(item.target) }
             }
-            .frame(width: 228, alignment: .leading)
-            .padding(14)
-            .background {
-                RoundedRectangle(cornerRadius: Theme.cardRadius)
-                    .fill(Theme.cardFill)
-                    .overlay(alignment: .top) {
-                        LinearGradient(colors: [quote.status.color.opacity(0.16), .clear], startPoint: .top, endPoint: .bottom)
-                            .frame(height: 46)
+        }
+    }
+}
+
+private struct StatCell: View {
+    let item: StatStrip.Item
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 2) {
+                Label(item.label, systemImage: item.symbol)
+                    .font(.df(.callout).weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .labelStyle(StatLabelStyle(color: item.color))
+                    .lineLimit(1)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    RollingNumber(value: Double(item.value)) { Int($0.rounded()).formatted() }
+                        .font(.df(size: 30, weight: .bold, relativeTo: .title))
+                        .foregroundStyle(.primary)
+                    if let detail = item.detail {
+                        Text(detail)
+                            .font(.df(.callout).weight(.semibold))
+                            .foregroundStyle(item.color)
+                            .lineLimit(1)
                     }
-                    .clipShape(RoundedRectangle(cornerRadius: Theme.cardRadius))
-                    .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).strokeBorder(Theme.hairline, lineWidth: 0.5))
+                }
             }
-            .contentShape(.rect(cornerRadius: Theme.cardRadius))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .contentShape(.rect(cornerRadius: 10))
+            .background(.primary.opacity(hovering ? 0.05 : 0), in: .rect(cornerRadius: 10))
         }
-        .buttonStyle(CardButtonStyle())
-        .help("\(quote.code) · \(quote.title)")
-        .contextMenu {
-            Button("Apri", systemImage: "doc.text") { open() }
-            Button("Copia codice", systemImage: "doc.on.doc") {
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(quote.code, forType: .string)
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .animation(Motion.snappy, value: hovering)
+        .padding(.horizontal, 6)
+        .help("Apri \(item.target.title)")
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Apre \(item.target.title)")
+    }
+}
+
+/// Simbolo piccolo nel colore del numero (gli stessi colori dei riquadri dell'iPhone).
+private struct StatLabelStyle: LabelStyle {
+    let color: Color
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 6) {
+            configuration.icon
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(color)
+            configuration.title
+        }
+    }
+}
+
+// MARK: - Da seguire (elenco aperto)
+
+/// «Da seguire» come elenco sulla pagina, senza scheda intorno: titolo,
+/// una linea, le righe divise da linee rientrate, una nota in fondo.
+struct FollowUpList: View {
+    @Environment(AppModel.self) private var model
+    let items: [HomeInsights.FollowUp]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Da seguire")
+                    .font(.df(.title3).weight(.semibold))
+                    .accessibilityAddTraits(.isHeader)
+                if !items.isEmpty {
+                    Text("\(items.count)")
+                        .font(.df(.title3).weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(.tertiary)
+                }
+                Spacer()
             }
+            .padding(.bottom, 8)
+
             Divider()
-            Button("Rimuovi dai recenti", systemImage: "minus.circle") { model.removeFromRecents(quote.id) }
+
+            if items.isEmpty {
+                Label("Niente da seguire: tutti i preventivi hanno una risposta.", systemImage: "checkmark.circle")
+                    .font(.df(.callout))
+                    .foregroundStyle(.secondary)
+                    .padding(.vertical, 16)
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                        if index > 0 {
+                            // Dentro le righe che sporgono di 8 pt: la linea finisce al bordo del titolo.
+                            Divider().padding(.leading, 52).padding(.trailing, 8)
+                        }
+                        FollowUpRow(item: item) { model.openQuote(item.quote.id) }
+                    }
+                }
+                .padding(.top, 4)
+                // Le righe evidenziate sporgono di 8 pt, il testo resta allineato al titolo.
+                .padding(.horizontal, -8)
+            }
+
+            Text("Inviati senza risposta da più di \(HomeInsights.followUpDays) giorni e bozze ferme da più di \(HomeInsights.staleDraftDays).")
+                .font(.df(.caption))
+                .foregroundStyle(.tertiary)
+                .padding(.top, 10)
         }
-        .accessibilityLabel("\(quote.title), \(quote.status.label), \(quote.clientName ?? "nessun cliente"), \(Format.compactCurrency(quote.total))")
+    }
+}
+
+// MARK: - Il punto del giorno (testo aperto)
+
+/// Il riassunto dell'assistente (sul server `/api/ai/briefing`), scritto
+/// direttamente sulla pagina accanto al riquadro del mese, come un breve
+/// articolo: sfera, titolo, testo, «Aggiorna».
+struct BriefingPanel: View {
+    let text: String
+    @State private var refreshes = 0
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                AssistantOrb(size: 24)
+                Text("Il punto del giorno")
+                    .font(.df(.headline))
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Text("Alle 8:00")
+                    .font(.df(.caption))
+                    .foregroundStyle(.tertiary)
+            }
+            Text(text)
+                .font(.df(size: 15, relativeTo: .body))
+                .lineSpacing(4)
+                .foregroundStyle(.primary.opacity(0.85))
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+            Spacer(minLength: 0)
+            Button {
+                refreshes += 1
+            } label: {
+                Label("Aggiorna", systemImage: "arrow.clockwise")
+                    .symbolEffect(.rotate, value: refreshes)
+            }
+            .buttonStyle(.borderless)
+            .font(.df(.callout).weight(.medium))
+            .help("Chiedi all'assistente un nuovo riassunto")
+        }
+        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }
