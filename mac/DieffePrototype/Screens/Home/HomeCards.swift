@@ -129,7 +129,7 @@ struct MonthHeroCard: View {
                 .annotation(position: .top, spacing: 4) {
                     if hovered == month.start {
                         Text(Format.compactCurrency(month.accepted))
-                            .font(.df(size: 11, weight: .semibold))
+                            .font(.df(size: 12, weight: .semibold))
                             .monospacedDigit()
                             .foregroundStyle(.white)
                             .fixedSize()
@@ -141,7 +141,7 @@ struct MonthHeroCard: View {
                 AxisValueLabel {
                     if let date = value.as(Date.self) {
                         Text(date.formatted(Self.monthShort).replacingOccurrences(of: ".", with: "").capitalized)
-                            .font(.df(size: 10.5, weight: .semibold))
+                            .font(.df(size: 11.5, weight: .semibold))
                             .foregroundStyle(.white.opacity(date == highlighted ? 1 : 0.65))
                     }
                 }
@@ -204,7 +204,7 @@ struct FollowUpRow: View {
                         .font(.df(.body).weight(.semibold))
                         .monospacedDigit()
                     Text("\(item.days) gg")
-                        .font(.df(size: 10.5, weight: .bold))
+                        .font(.df(size: 11.5, weight: .bold))
                         .monospacedDigit()
                         .padding(.horizontal, 6)
                         .padding(.vertical, 1)
@@ -412,7 +412,7 @@ struct BriefingPanel: View {
                     .foregroundStyle(.tertiary)
             }
             Text(text)
-                .font(.df(size: 15, relativeTo: .body))
+                .font(.df(size: 16, relativeTo: .body))
                 .lineSpacing(4)
                 .foregroundStyle(.primary.opacity(0.85))
                 .fixedSize(horizontal: false, vertical: true)

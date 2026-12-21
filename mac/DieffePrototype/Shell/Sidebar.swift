@@ -112,7 +112,7 @@ private struct SidebarHeader: View {
 
     var body: some View {
         Text(title)
-            .font(.df(size: 11.5, weight: .semibold, relativeTo: .caption))
+            .font(.df(size: 12.5, weight: .semibold, relativeTo: .caption))
             .foregroundStyle(.secondary)
             .accessibilityAddTraits(.isHeader)
     }
@@ -218,7 +218,7 @@ private struct SidebarTop: View {
                 Text("Dieffe")
                     .font(.dfSerif(size: 19, weight: .semibold))
                 Text("Ristrutturazioni")
-                    .font(.df(size: 11, relativeTo: .caption))
+                    .font(.df(size: 12, relativeTo: .caption))
                     .foregroundStyle(.secondary)
             }
             .padding(.leading, SidebarMetrics.iconTextSpacing)
@@ -337,7 +337,7 @@ private struct SidebarBottom: View {
         } label: {
             HStack(spacing: SidebarMetrics.iconTextSpacing) {
                 Text(initials)
-                    .font(.df(size: 10.5, weight: .semibold, relativeTo: .caption))
+                    .font(.df(size: 11, weight: .semibold, relativeTo: .caption))
                     .foregroundStyle(.white)
                     .frame(width: 26, height: 26)
                     .background(Color.accentColor.gradient, in: Circle())
@@ -347,7 +347,7 @@ private struct SidebarBottom: View {
                         .font(.df(.body).weight(.medium))
                         .lineLimit(1)
                     Text(model.userRole)
-                        .font(.df(size: 11, relativeTo: .caption))
+                        .font(.df(size: 12, relativeTo: .caption))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }

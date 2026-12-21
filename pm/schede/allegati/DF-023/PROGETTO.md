@@ -32,6 +32,7 @@
 
 Decisioni già prese che restano valide (`pm/DECISIONI.md`):
 - font **Dieffe Sans** (Host Grotesk) e **Dieffe Serif** (Crimson Pro), serif **solo nei titoli**, cifre sempre in Sans;
+  - **aggiornamento 2026-12-21 (Thomas):** sul Mac il testo passa a **SF Pro** in corpi più grandi; Dieffe Serif resta per i titoli grandi (§4.2);
 - **liste a schede (card)** per preventivi, clienti, cantieri — la tabella a righe sottili è stata rifiutata;
   - **aggiornamento 2026-12-21 (Thomas):** per i **preventivi** si torna all'**elenco a righe di sempre**, con lo stile nuovo (riquadri con angoli tondi per mese, icone e colori di stato, vetro). Le schede in griglia sono state provate e scartate («voglio la disposizione in elenco come è sempre stato, mantenendo lo stesso stile»);
 - **l'editor del preventivo mantiene la sua impaginazione** (sezioni, voci, totali);
@@ -97,7 +98,7 @@ Ci stanno sopra il logo, il «+» di Nuovo preventivo, le icone delle voci, i pa
 - **Recenti** (apribile): i 5 ultimi preventivi, come **righe vere**. Si selezionano, si scorrono con le frecce, li legge VoiceOver. Il pallino ha il colore dello stato (bianco sulla riga selezionata). Clic destro: Apri, Copia codice, Rimuovi dai recenti. Aperto, il preventivo mostra nel titolo il nome, il codice e il cliente.
 - **Amministrazione** (solo admin, apribile, **chiusa di partenza**): Utenti · Sessioni attive · Audit log · Invia notifica.
 - **In fondo, fissa:** solo la scheda utente (avatar, nome, ruolo, ⌃⌄) → menu Profilo, Impostazioni…, Aspetto, Esci.
-- Icone grigie a contorno, uguali di peso; piene e bianche sulla voce selezionata, con il passaggio animato di SF Symbols. Testo in Dieffe Sans.
+- Icone grigie a contorno, uguali di peso; piene e bianche sulla voce selezionata, con il passaggio animato di SF Symbols. Testo in SF Pro.
 - **Gruppi apribili = quelli di sistema** (`Section(isExpanded:)`), come nel Finder e in Mail: la freccia compare passando sul titolo e la tendina si apre e chiude con l'animazione di macOS. Aperto/chiuso resta salvato. Provata anche una freccia nostra sempre visibile, ma l'elenco di macOS 27 non aggiunge le righe a un gruppo che parte chiuso: scartata.
 - Ogni voce ha la scorciatoia ⌘1…⌘8 (come oggi nel menu dell'app Electron).
 
@@ -116,18 +117,21 @@ Ci stanno sopra il logo, il «+» di Nuovo preventivo, le icone delle voci, i pa
 
 Il vetro tinto (`.tint(.accentColor)`) solo sull'**azione principale** di una schermata (Nuovo preventivo, Salva, Invia). Una per schermata.
 
-### 4.2 Tipografia (Dieffe Sans / Dieffe Serif, già nell'app iPhone: `DieffeFont.swift`)
+### 4.2 Tipografia (SF Pro + Dieffe Serif — decisione di Thomas del 2026-12-21)
+Dieffe Sans (Host Grotesk) è stato provato nel prototipo e scartato sul Mac: «sembra troppo schiacciato, piccolo, e i grassetti rendono poco visibili i testi». Confronto in `05-font-*.jpg`. Ora tutto il testo è in **SF Pro**, 1,5–2 pt sopra i corpi di sistema; **Dieffe Serif** solo nei titoli grandi. Codice in `mac/DieffePrototype/Design/DieffeFont.swift` (i nomi `.df`/`.dfSerif` restano quelli dell'iPhone).
+
 | Uso | Font | Corpo · peso |
 |---|---|---|
 | Titolo grande di pagina (Home, nome cliente/cantiere) | Dieffe Serif | 30 · Semibold |
-| Titolo nella barra | Dieffe Sans | 15 · Semibold (di sistema) |
-| Titolo di sezione | Dieffe Sans | 13 · Semibold, maiuscoletto `.secondary` |
-| Titolo scheda | Dieffe Sans | 14 · Semibold |
-| Testo | Dieffe Sans | 13 · Regular |
-| Note, date | Dieffe Sans | 11 · Regular `.secondary` |
-| Cifre grandi (totali, KPI) | Dieffe Sans | 28 · Semibold, cifre tabellari |
-| Importi in colonna | Dieffe Sans | 13 · Medium, `monospacedDigit()` |
-| Codice preventivo | SF Mono | 11 · Semibold, accento |
+| Titolo nella barra | SF Pro (di sistema) | 15 · Semibold |
+| Titolo di un blocco (mese, «Da seguire») | SF Pro | 17,5 · Semibold |
+| Titolo di una riga | SF Pro | 15 · Semibold |
+| Testo | SF Pro | 15 · Regular |
+| Testo secondario (cliente, date) | SF Pro | 14 · Regular `.secondary` |
+| Note, etichette piccole | SF Pro | 12–13 · Regular |
+| Cifre grandi (totali, KPI) | SF Pro | 30–40 · Bold, cifre tabellari |
+| Importi in colonna | SF Pro | 15 · Bold, `monospacedDigit()` |
+| Codice preventivo | SF Mono | 12,5 · Semibold, accento |
 
 Con **Dynamic Type del Mac** (Impostazioni › Accessibilità › Dimensione testo) tutto scala: si usano stili relativi (`.df(.body)`), non punti fissi, dove possibile.
 

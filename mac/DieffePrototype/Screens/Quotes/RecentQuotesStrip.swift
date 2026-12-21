@@ -42,7 +42,7 @@ struct RecentQuoteCard: View {
                         .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(quote.status.color)
                     Text(quote.code)
-                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                        .font(.system(size: 12, weight: .semibold, design: .monospaced))
                         .foregroundStyle(.secondary)
                     Spacer(minLength: 2)
                     Text(quote.status.label)

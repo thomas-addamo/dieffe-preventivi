@@ -53,7 +53,7 @@ struct QuoteListRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(quote.code)
-                        .font(.system(size: 11.5, weight: .semibold, design: .monospaced))
+                        .font(.system(size: 12.5, weight: .semibold, design: .monospaced))
                         .foregroundStyle(onAccent ? AnyShapeStyle(.white.opacity(0.85)) : AnyShapeStyle(Color.accentColor))
                     if quote.isExtra {
                         tag("Extra", .orange)
