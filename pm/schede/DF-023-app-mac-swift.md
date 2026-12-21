@@ -1,0 +1,111 @@
+# DF-023 · Nuova app Mac nativa in Swift: progetto e prototipo vero
+
+| | |
+|---|---|
+| **Stato** | 📝 Pronta (progetto scritto; manca il prototipo) |
+| **Tipo** | 🔬 Studio + 🎨 Grafica |
+| **Priorità** | P1 |
+| **Taglia · Rischio** | L · basso (nessun dato reale: il prototipo usa dati finti) |
+| **Piattaforme** | app Mac (nuova, Swift). Sito, iPhone e DB non si toccano |
+| **Modello · effort** | Opus 5.5 · high · modalità Piano |
+| **Dipende da / sblocca** | — / DF-024 … DF-030 (tutto il progetto) |
+| **Origine** | I-003 del 2026-12-12, ripresa il 2026-12-21 |
+| **Branch · versione** | `dev` (ramo del progetto) · uscita unica 5.0.0 a fine progetto |
+
+## 1. L'idea, con le parole dell'utente
+> sento la necessità di convertire completamente l'app in swift utilizzando il liquid glass ecc, quindi a macos 27. […] dovrai creare un branch dev per la costruzione del nuovo programma che naturalmente farà sempre riferimento al server. Voglio però qualcosa di studiato nei mini dettagli, che appaia bello e non come i soliti programmi per mac che sono realizzati non tanto visivamente belli. […] Dovrà essere progettato nei minimi dettagli e avere un interfaccia che si avvicini anche leggermente a quella per iPhone. […] fare qualcosa di modernissimo, che utilizza le migliori strumentazioni per un concreto stile liquid glass, naturalmente inserendo tutte le animazioni vere e proprie di apple, anche per le tendine.
+
+## 2. Problema e valore
+L'app Mac di oggi è Electron: mostra il sito in una finestra. È già rifinita (DF-022), ma resta un sito: niente vero Liquid Glass, animazioni web, menu e tendine non di sistema. Thomas la usa ogni giorno. Un'app Swift nativa per macOS 27 dà il vetro vero, le animazioni Apple, la tastiera e le finestre del Mac, e condivide il codice con l'app iPhone (già SwiftUI, ~20.000 righe).
+
+Uso reale (sessioni degli ultimi 60 giorni, 2026-12-21): app Mac 2 utenti, **entrambi su macOS 27**; app Windows nessuno; iPhone 2 utenti.
+
+## 3. Proposta decisa
+Tutto il progetto è descritto nei dettagli in **`pm/schede/allegati/DF-023/PROGETTO.md`** (principi, finestra, colori, font, vetro, animazioni, ogni schermata, architettura, tappe, rischi).
+
+Scelte di Thomas (2026-12-21):
+- uscita **solo quando è tutta pronta** (5.0.0), niente beta intermedie sui Mac di lavoro;
+- **Electron si ritira** a fine progetto; Windows usa il sito;
+- grafica decisa con un **prototipo vero in Swift** con dati finti;
+- **stessa anima dell'iPhone, impaginata da Mac**;
+- **solo macOS 27**.
+
+Questa scheda: **il prototipo**. Una vera app Mac (target separato, dati finti scritti nel codice, nessuna chiamata al server) con:
+1. finestra, barra laterale in vetro con logo, barra degli strumenti a gruppi, sottotitolo;
+2. **Home** con saluto in serif, KPI con cifre che scorrono, aperti di recente, scheda briefing con la sfera;
+3. **Preventivi** a schede, filtri a capsule di vetro che si fondono, selezione multipla con la **barra d'azione galleggiante** che nasce dalla barra in alto, tasto destro nativo, scorrimento a due dita;
+4. **Editor del preventivo** con l'impaginazione di oggi (sezioni, voci, totali) + ispettore a destra, totali che scorrono quando si cambia una quantità, riordino delle voci col trascinamento di macOS 27;
+5. **Tendine e popover**: scelta del cliente con ricerca, stato, voce dal listino; foglio «Nuovo preventivo»; conferma nativa «Sposta nel cestino»; avviso «Salvato»;
+6. **Accesso** con la scheda di vetro sullo sfondo animato;
+7. chiaro e scuro, Riduci trasparenza, Riduci movimento.
+
+**Miglioramenti proposti da Claude e accettati:** prototipo vero invece del mockup web; codice condiviso iPhone/Mac (DieffeKit, da DF-024); ritiro di Electron.
+**Proposti, da decidere dopo il prototipo:** §12 di `PROGETTO.md` (finestre multiple, annulla/ripeti, Touch ID, Spotlight, trascina PDF, icona nella barra dei menu, widget, Handoff).
+**Proposti e rifiutati (non riproporre):** beta accanto all'app di oggi durante i lavori.
+
+## 4. Ambito
+- **Dentro:** `mac/` (nuova cartella: `project.yml` XcodeGen, target `DieffePrototype`), `pm/`.
+- **Fuori (non fare):** server, DB, app iPhone (`ios/` si legge e si copia, non si modifica), app Electron, sito, pubblicazione.
+- **Piattaforme:** solo un'app Mac di prova che non va sui Mac di lavoro.
+
+## 5. Analisi del database
+Nessun impatto: il prototipo usa dati finti e non chiama il server. Per l'intero progetto il server non cambia (stesse API dell'iPhone); le misure si rifanno nelle tappe che leggono dati veri (DF-025 in poi).
+
+## 6. Dove
+- Progetto: `pm/schede/allegati/DF-023/PROGETTO.md` (da seguire alla lettera; le parti «[prototipo]» si decidono qui).
+- Da copiare/riusare dall'iPhone: `ios/Dieffe/Native/DieffeFont.swift` e i font in `ios/Dieffe/Resources/Fonts/`, `ios/Dieffe/Native/Components.swift` (`StatusBadge`, `QuoteRow`), `ios/Dieffe/Data/Models.swift` e `QuoteModels.swift` (forma dei dati finti), `ios/Dieffe/Native/Survey/SurveyOrb.swift` (sfera), `ios/Dieffe/Resources/Assets.xcassets` (AccentColor, Logo), `ios/project.yml` (come è fatto XcodeGen).
+- Editor di oggi da imitare nell'impaginazione: `src/app/(app)/preventivi/[id]/page.tsx` e i suoi componenti.
+- Guide Apple in Xcode: `/Applications/Xcode.app/Contents/PlugIns/IDEIntelligenceChat.framework/Versions/A/Resources/` (`AdditionalDocumentation/SwiftUI-Implementing-Liquid-Glass-Design.md`, `swiftui-whats-new-27*`, `SwiftUI-New-Toolbar-Features.md`).
+
+## 7. Piano
+1. Modalità Piano: proponi la struttura di `mac/` e la lista dei file del prototipo.
+2. Design system: `Theme.swift`, `Motion.swift`, font, componenti.
+3. Finestra + barra laterale + barra degli strumenti → screenshot a Thomas.
+4. Home → Preventivi → Editor → tendine e fogli → Accesso, con screenshot a ogni passo.
+5. Prova chiaro/scuro, Riduci trasparenza, Riduci movimento, finestra stretta (1080 px) e larga (1920 px).
+6. Thomas prova il prototipo: le sue correzioni vanno nel `PROGETTO.md` (sezione «Esito del prototipo»), poi si scrivono le schede DF-024 → DF-030 con i prompt.
+
+## 8. Criteri di accettazione
+- [ ] `xcodegen` + build Xcode del target `DieffePrototype` senza errori né avvisi nuovi, deployment target macOS 27.0
+- [ ] le 6 schermate/situazioni del §3 navigabili con mouse e tastiera (⌘1…⌘8, ⌘N, ⌘F, ⌘A, Esc)
+- [ ] vetro solo sullo strato di comando (tabella §5 di `PROGETTO.md`); nessun testo importante su vetro
+- [ ] animazioni del §6 di `PROGETTO.md` visibili: vetro che si divide/fonde, cifre che scorrono, icone animate, righe che entrano/escono, riordino
+- [ ] tendine, menu, popover, fogli e conferme di sistema
+- [ ] chiaro e scuro; Riduci trasparenza e Riduci movimento rispettati
+- [ ] finestra a 1080 × 700 senza testi tagliati o sovrapposti; a schermo intero
+- [ ] font Dieffe Sans/Serif come in `pm/DECISIONI.md` (serif solo nei titoli)
+- [ ] screenshot di ogni schermata (chiaro e scuro) allegati in `pm/schede/allegati/DF-023/`
+- [ ] Thomas ha provato il prototipo e ha dato l'ok allo stile (o le correzioni sono scritte)
+
+## 9. Rischi
+- **Il prototipo piace ma è «finto»**: deve usare solo componenti che poi useremo davvero (niente effetti impossibili con i dati veri).
+- **Gusto**: se lo stile non convince, si corregge qui, che costa poco, non nelle tappe successive.
+- Ritorno indietro: è tutto in `mac/DieffePrototype/`, si può cancellare senza toccare nient'altro.
+
+## 10. Domande aperte
+Nessuna per il prototipo. Per DF-030: firma e notarizzazione (serve l'Apple Developer Program?), canale degli aggiornamenti.
+
+## 11. Prompt
+````
+Modello: Opus 5.5 · Effort: high · Modalità: Piano · Worktree: sì (dal ramo dev)
+
+Lavora la scheda DF-023 «Nuova app Mac nativa in Swift: progetto e prototipo vero» del project management di Dieffe Preventivi.
+
+1. Leggi, in quest'ordine: pm/REGOLE.md, pm/BACKLOG.md, pm/schede/DF-023-app-mac-swift.md e tutto pm/schede/allegati/DF-023/PROGETTO.md. Non leggere l'archivio.
+2. Lavora su un branch nato da `dev` e alla fine fai il merge in `dev` (mai su main). Segna la scheda 🔧 In corso (scheda e backlog), con branch e data.
+3. Obiettivo: un prototipo vero dell'app Mac in SwiftUI per macOS 27 (target DieffePrototype in mac/, XcodeGen), con dati finti e senza server, che mostri finestra, barra laterale, Home, Preventivi, Editor, tendine/fogli/conferme e Accesso come descritto nel PROGETTO.md, con Liquid Glass e animazioni Apple.
+4. Parti da: PROGETTO.md §2–§7, ios/project.yml, ios/Dieffe/Native/DieffeFont.swift, ios/Dieffe/Native/Components.swift, ios/Dieffe/Data/Models.swift e QuoteModels.swift, ios/Dieffe/Native/Survey/SurveyOrb.swift, ios/Dieffe/Resources/. Prima di usare un'API di SwiftUI 27 leggi la guida Apple relativa in /Applications/Xcode.app/Contents/PlugIns/IDEIntelligenceChat.framework/Versions/A/Resources/ (swiftui-whats-new-27*, AdditionalDocumentation/SwiftUI-Implementing-Liquid-Glass-Design.md, SwiftUI-New-Toolbar-Features.md) e controlla nell'SDK che esista su macOS.
+5. Vincoli: solo mac/ e pm/; non modificare ios/, src/, electron/, il DB; vetro solo sullo strato di comando; liste a schede (niente tabelle a righe sottili per preventivi, clienti, cantieri); impaginazione dell'editor come quella di oggi; angoli concentrici; Dieffe Serif solo nei titoli; componenti di sistema per menu, tendine, popover, fogli e conferme.
+6. Fermati e chiedimi prima di: scelte grafiche che il PROGETTO.md non copre o lascia «[prototipo]»; passare da una schermata alla successiva (mostrami gli screenshot, chiaro e scuro).
+7. È fatta quando sono veri tutti i criteri del §8 della scheda. Scrivi l'esito nella scheda e le correzioni di Thomas nel PROGETTO.md («Esito del prototipo»), compreso ciò che non hai potuto provare.
+8. Non pubblicare nulla e non installare il prototipo sui Mac di lavoro. Alla fine proponi le schede DF-024 → DF-030 aggiornate con l'esito.
+````
+
+## 12. Registro
+| Data | Cosa |
+|---|---|
+| 2026-12-12 | Idea registrata (I-003): «in futuro, dopo DF-022» |
+| 2026-12-21 | Thomas la vuole ora. Scelte: uscita unica a fine progetto, Electron ritirata, prototipo vero, stessa anima dell'iPhone da Mac, solo macOS 27. Letta la documentazione Apple di Xcode 27.3 e verificate le API nell'SDK macOS 27.3. Scritto `PROGETTO.md`. Creato il ramo `dev` e la PR in bozza `dev → main` |
+
+## 13. Esito
+Progetto scritto (2026-12-21). Prototipo: da fare.

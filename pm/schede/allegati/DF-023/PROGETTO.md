@@ -1,0 +1,338 @@
+# Dieffe per Mac — progetto della nuova app nativa (Swift · macOS 27 · Liquid Glass)
+
+> Documento di progetto di **DF-023**. È la base di tutte le tappe DF-024 → DF-030.
+> Scritto il 2026-12-21 dopo aver letto la documentazione Apple inclusa in **Xcode 27.3 / SDK macOS 27.3**
+> (guide «Implementing Liquid Glass Design» SwiftUI e AppKit, «SwiftUI What's New 27», «New Toolbar Features»,
+> «SwiftUI specialist», «macOS touch gestures») e le intestazioni dell'SDK. Ogni API citata qui è stata
+> verificata nell'SDK; quelle che **non** esistono su macOS sono segnate (es. la transizione «zoom»).
+> Le parti marcate **[prototipo]** si decidono guardando il prototipo vero (DF-023), non prima.
+
+---
+
+## 0. In breve (per Thomas)
+
+- Una **vera app Mac**, scritta in Swift come quella dell'iPhone, non più il sito dentro una finestra.
+- **Solo macOS 27**: possiamo usare tutto il meglio di Apple senza compromessi (i 2 Mac che usano l'app oggi hanno già macOS 27).
+- **Stessa anima dell'iPhone** (colori, schede, icone, font Dieffe, sfera dell'IA), ma **impaginata da Mac**: barra laterale, più colonne, tastiera, più finestre.
+- **Liquid Glass dove serve, non ovunque**: il vetro sta sui comandi che «galleggiano» (barra laterale, barra in alto, pulsanti, tendine, barre d'azione). I contenuti (preventivi, cifre, tabelle) restano su fondo pieno e leggibile. È la regola di Apple ed è ciò che rende belle le loro app nuove.
+- **Animazioni Apple vere**: molle (spring) di sistema, vetro che si fonde e si divide, cifre che scorrono, icone animate, tendine e menu di sistema.
+- Si lavora sul ramo **`dev`**. L'app arriva sui Mac **solo quando è tutta pronta** (versione **5.0.0**). Poi l'app Electron si ritira; da Windows si usa il sito.
+- Il **server non cambia**: l'app usa le stesse API dell'iPhone.
+- Prima tappa: un **prototipo vero** con dati finti, da aprire e provare, per decidere la grafica prima di costruire tutto.
+
+## 1. Decisioni di partenza (Thomas, 2026-12-21)
+
+| Domanda | Scelta |
+|---|---|
+| Come arriva sui Mac | **Solo quando è tutta pronta** (niente beta intermedie sui Mac di lavoro) |
+| App Electron | **Si ritira** quando la Swift è completa; Windows usa il sito nel browser |
+| Come si vede la grafica prima | **Prototipo vero in Swift**, con dati finti |
+| Somiglianza con l'iPhone | **Stessa anima, impaginata da Mac** |
+| Sistema | **solo macOS 27** (deployment target 27.0) |
+
+Decisioni già prese che restano valide (`pm/DECISIONI.md`):
+- font **Dieffe Sans** (Host Grotesk) e **Dieffe Serif** (Crimson Pro), serif **solo nei titoli**, cifre sempre in Sans;
+- **liste a schede (card)** per preventivi, clienti, cantieri — la tabella a righe sottili è stata rifiutata;
+- **l'editor del preventivo mantiene la sua impaginazione** (sezioni, voci, totali);
+- **angoli concentrici** ovunque;
+- il **sopralluogo con l'IA vocale resta solo su iPhone**;
+- menu, tasto destro e finestre di dialogo **nativi**.
+
+## 2. Principi di design (le 8 regole)
+
+1. **Due strati.** Sotto: il contenuto, su fondo pieno. Sopra: lo strato di navigazione e comando, in Liquid Glass. Mai vetro sopra vetro, mai vetro dentro una scheda di contenuto.
+2. **Il sistema prima di tutto.** Barra laterale, barra degli strumenti, menu, tendine, fogli, popover, avvisi sono quelli di macOS 27: prendono il vetro, le animazioni e l'accessibilità gratis e invecchiano bene. Non si imitano a mano.
+3. **Il carattere viene da Dieffe, non dai controlli.** La personalità è nel font, nei colori di stato, nelle schede, nella sfera dell'IA, nelle cifre grandi e nelle micro-animazioni: non in pulsanti disegnati a mano.
+4. **Un solo colore d'accento** (blu Dieffe). Il colore serve a dire qualcosa (stato, azione principale), non a decorare.
+5. **Angoli concentrici.** Ogni forma annidata usa `ConcentricRectangle` / `containerShape`: raggio interno = raggio esterno − distanza.
+6. **Ogni cambiamento si muove.** Niente salti: ciò che compare, sparisce, cambia valore o posto lo fa con una molla di sistema. Ma breve: l'animazione accompagna, non fa aspettare.
+7. **Densità da Mac.** Più informazioni per schermata dell'iPhone, righe compatte, puntatore preciso, scorciatoie da tastiera per tutto ciò che si fa spesso.
+8. **Accessibile per costruzione.** Riduci trasparenza, Riduci movimento, Aumenta contrasto, VoiceOver e testo più grande funzionano in ogni schermata.
+
+## 3. Anatomia della finestra
+
+```
+┌───────────────────────────────────────────────────────────────────────────────┐
+│ ● ● ●                                                                          │
+│ ┌──────────────┐  ‹ ›  Preventivi                 [Filtri ▾] [🔍 Cerca   ⌘K] 🔔 ＋│ ← barra degli strumenti (vetro, gruppi)
+│ │  DIEFFE logo │  42 preventivi · 3 da inviare                                 │ ← sottotitolo
+│ │              │ ──────────────────────────────────────────────────── (bordo sfumato, scroll edge effect)
+│ │ ＋ Nuovo     │                                                    ┌─────────┐│
+│ │              │   ┌────────────┐ ┌────────────┐ ┌────────────┐     │Ispettore││ ← ispettore (vetro, a scomparsa ⌥⌘I)
+│ │ ⌂ Home       │   │  scheda    │ │  scheda    │ │  scheda    │     │ cliente ││
+│ │ ▤ Preventivi │   │ preventivo │ │ preventivo │ │ preventivo │     │ stato   ││
+│ │ ⊕ Extra      │   └────────────┘ └────────────┘ └────────────┘     │ totali  ││
+│ │ ☺ Clienti    │                                                    │ azioni  ││
+│ │ ⚒ Cantieri   │        contenuto su fondo pieno                    └─────────┘│
+│ │ ── Strumenti │                                                               │
+│ │ ☰ Listino    │                                                               │
+│ │ ✉ Comunic.   │                                     ╭──────────────────────╮  │
+│ │ ▥ Statistiche│                                     │ 3 selezionati  ⧉ ⇢ 🗑 │  │ ← barra d'azione galleggiante (vetro)
+│ │ ── Admin     │                                     ╰──────────────────────╯  │
+│ │ 👤 Thomas    │                                                               │
+│ └──────────────┘                                                               │
+└───────────────────────────────────────────────────────────────────────────────┘
+   barra laterale in vetro (di sistema, staccata dal bordo come in macOS 26/27)
+```
+
+- **Struttura:** `NavigationSplitView` a 2 colonne (barra laterale + contenuto) con `.inspector` a destra dove serve; a 3 colonne solo dove ha senso un elenco + dettaglio (Clienti, Listino, Comunicazioni).
+- **Misure:** finestra predefinita 1440 × 900, minima 1080 × 700 (`.defaultSize`, `.windowResizability(.contentMinSize)`); barra laterale 236 pt (min 210, max 300); ispettore 320 pt (min 280, max 420); colonna elenco 340 pt.
+- **Barra degli strumenti:** stile unificato, titolo + `navigationSubtitle` (es. «42 preventivi · 3 da inviare»). Elementi raggruppati in capsule di vetro con `ToolbarItemGroup` e `ToolbarSpacer(.fixed)`; priorità con `visibilityPriority(.high)` per ciò che non deve mai finire nel menu «»» quando la finestra è stretta. Ricerca con `.searchable` nella barra (⌘F) e ricerca globale ⌘K.
+- **Bordo del contenuto:** `scrollEdgeEffectStyle` per la sfumatura morbida sotto la barra quando si scorre, invece della riga dura.
+- **Contenuto sotto la barra laterale:** mappe e foto grandi usano `backgroundExtensionEffect()` per continuare sotto la barra laterale di vetro (effetto «a tutta finestra» di DF-020, ma vero).
+- **Finestra a schermo intero:** barra degli strumenti che si nasconde (`windowToolbarFullScreenVisibility(.onHover)`).
+- **Ripristino:** la finestra riapre l'ultima sezione e l'ultimo preventivo (`@SceneStorage`).
+
+### 3.1 La barra laterale
+- In cima: **logo Dieffe** + «Dieffe Preventivi / Dieffe Ristrutturazioni» (come oggi), sotto i semafori.
+- Pulsante **＋ Nuovo preventivo** in `.buttonStyle(.glassProminent)` tinto blu, a tutta larghezza (⌘N).
+- **Lavoro:** Home · Preventivi · Lavori extra · Clienti · Cantieri (se attiva la Gestione Cantieri).
+- **Strumenti:** Listino · Comunicazioni · Statistiche.
+- **Aperti di recente** (5, comprimibile): gli ultimi preventivi aperti, come nel menu laterale dell'iPhone.
+- **Amministrazione** (solo admin): Utenti · Sessioni · Audit log · Invia notifica.
+- In fondo: **scheda utente** (avatar, nome, ruolo) → menu con Profilo, Impostazioni (⌘,), Aspetto, Esci. Il **Cestino** con il suo numero accanto.
+- Contatori a destra delle voci con `.badge(n)` (preventivi da inviare, notifiche). Icone SF Symbols in versione «.fill» quando la voce è selezionata.
+- Ogni voce ha la scorciatoia ⌘1…⌘8 (come oggi nel menu dell'app Electron).
+
+## 4. Sistema visivo
+
+### 4.1 Colori
+| Ruolo | Chiaro | Scuro | Note |
+|---|---|---|---|
+| Accento (blu Dieffe) | `#1E40AF` | `#60A5FA` | lo stesso `AccentColor` dell'iPhone |
+| Fondo finestra | `windowBackgroundColor` di sistema | idem | il vetro prende colore da qui |
+| Fondo schede | bianco 100% | grigio 13% | leggero bordo 0,5 pt `separator` |
+| Testo | `.primary` / `.secondary` / `.tertiary` | idem | mai grigi scritti a mano |
+| Stati del preventivo | quelli di `QuoteStatus.color` dell'iPhone | idem | badge a capsula con fondo al 14% |
+| Extra | arancio di sistema | idem | come sull'iPhone |
+| Pericolo | rosso di sistema | idem | solo per eliminare |
+
+Il vetro tinto (`.tint(.accentColor)`) solo sull'**azione principale** di una schermata (Nuovo preventivo, Salva, Invia). Una per schermata.
+
+### 4.2 Tipografia (Dieffe Sans / Dieffe Serif, già nell'app iPhone: `DieffeFont.swift`)
+| Uso | Font | Corpo · peso |
+|---|---|---|
+| Titolo grande di pagina (Home, nome cliente/cantiere) | Dieffe Serif | 30 · Semibold |
+| Titolo nella barra | Dieffe Sans | 15 · Semibold (di sistema) |
+| Titolo di sezione | Dieffe Sans | 13 · Semibold, maiuscoletto `.secondary` |
+| Titolo scheda | Dieffe Sans | 14 · Semibold |
+| Testo | Dieffe Sans | 13 · Regular |
+| Note, date | Dieffe Sans | 11 · Regular `.secondary` |
+| Cifre grandi (totali, KPI) | Dieffe Sans | 28 · Semibold, cifre tabellari |
+| Importi in colonna | Dieffe Sans | 13 · Medium, `monospacedDigit()` |
+| Codice preventivo | SF Mono | 11 · Semibold, accento |
+
+Con **Dynamic Type del Mac** (Impostazioni › Accessibilità › Dimensione testo) tutto scala: si usano stili relativi (`.df(.body)`), non punti fissi, dove possibile.
+
+### 4.3 Forme e spazi
+- Griglia da **4 pt**; margini di pagina 24 pt; spazio tra schede 12 pt; dentro una scheda 14 pt.
+- Raggi: schede 14 → elementi interni concentrici (`ConcentricRectangle()` dentro `.containerShape(.rect(cornerRadius: 14))`); campi e pulsanti piccoli a capsula; foto 10.
+- Ombre: **nessuna** sulle schede (solo bordo 0,5 pt e, al passaggio del puntatore, un leggero sollevamento); il vetro ha già la sua profondità.
+- Icone: SF Symbols 7, peso Medium, nella «scala» del testo vicino; icone di stato in un quadrato concentrico tinto al 13% (come `QuoteRow` dell'iPhone).
+
+## 5. Liquid Glass: dove sì, dove no
+
+| Elemento | Vetro? | Come |
+|---|---|---|
+| Barra laterale, barra degli strumenti, ispettore | sì (di sistema) | `NavigationSplitView`, `.toolbar`, `.inspector` |
+| Pulsanti nella barra | sì (di sistema) | gruppi automatici; `.sharedBackgroundVisibility(.hidden)` per elementi solo testo |
+| Azione principale | sì, tinto | `.buttonStyle(.glassProminent)` |
+| Azioni secondarie fuori dalla barra | sì | `.buttonStyle(.glass)` |
+| **Barra d'azione galleggiante** (selezione multipla, editor) | sì, interattivo | `GlassEffectContainer` + `.glassEffect(.regular.interactive())`, capsula |
+| Menu, tendine, popover, fogli, avvisi | sì (di sistema) | `Menu`, `Picker`, `.popover`, `.sheet`, `.confirmationDialog` |
+| Avvisi brevi («Salvato», «Copiato») | sì | capsula di vetro in basso al centro, compare con molla e sparisce dopo 1,8 s |
+| Pannelli sopra la **mappa** dei cantieri e sopra le **foto** | sì, `.clear` | il vetro chiaro serve proprio sopra immagini ricche |
+| Pannello dell'**assistente IA** e sfera | sì | la sfera dell'iPhone (`SurveyOrb.swift`) dentro una capsula di vetro |
+| Schede, righe, tabelle, moduli, editor | **no** | fondo pieno: si leggono cifre e testi |
+| Titoli e cifre | **no** | mai testo importante appoggiato su vetro chiaro |
+
+Regole tecniche (dalla guida Apple):
+- più elementi di vetro vicini stanno sempre in un **`GlassEffectContainer`** (prestazioni e fusione);
+- `.glassEffect()` si applica **per ultimo**, dopo padding e frame;
+- `.interactive()` solo su ciò che si clicca;
+- con **Riduci trasparenza** il sistema rende il vetro opaco; per i vetri fatti da noi si controlla `accessibilityReduceTransparency` e si passa a un fondo pieno.
+
+## 6. Movimento (le animazioni Apple)
+
+### 6.1 Le molle, una volta per tutte (`Motion.swift`)
+| Nome | Valore SwiftUI | Per cosa |
+|---|---|---|
+| `snappy` | `.snappy(duration: 0.25)` | selezione, hover, pulsanti, filtri |
+| `smooth` | `.smooth(duration: 0.35)` | pannelli che si aprono, ispettore, righe che entrano/escono |
+| `glass` | `.bouncy(duration: 0.4, extraBounce: 0.05)` | vetro che si fonde/divide, barra d'azione che compare |
+| `number` | `.smooth(duration: 0.5)` + `.contentTransition(.numericText(value:))` | totali, KPI, contatori |
+| `page` | `.smooth(duration: 0.3)` + dissolvenza e 8 pt di salita | cambio di sezione |
+
+Con **Riduci movimento** (`accessibilityReduceMotion`) ogni movimento diventa una dissolvenza di 0,15 s.
+
+### 6.2 Dove si vedono
+- **Vetro che si trasforma:** selezionando più preventivi, la barra in alto «si divide» e compare la barra d'azione galleggiante (`glassEffectID` + `glassEffectTransition(.matchedGeometry)`), che torna a fondersi quando si deseleziona.
+- **Cifre che scorrono:** ogni totale (imponibile, IVA, totale, SAL, KPI della Home) cambia con `numericText` — si vede la cifra rotolare, come nell'app Borsa.
+- **Icone vive:** `symbolEffect(.bounce)` quando si salva o si copia, `.replace` quando cambia lo stato (lucchetto aperto/chiuso), `.pulse` sulla campanella con notifiche nuove, `.wiggle` sul cestino quando ci finisce qualcosa.
+- **Righe e schede:** entrano e escono con `.transition(.blurReplace)` e la molla `smooth`; riordino di sezioni e voci con il trascinamento nativo **macOS 27** (`.reorderable()` + `.reorderContainer`), che sposta le altre voci con la molla di sistema.
+- **Scorrimento a due dita** sulle schede (macOS 27 `swipeActionsContainer()`): a sinistra «Duplica», a destra «Cestino», come sull'iPhone.
+- **Tirare per aggiornare** anche sul Mac (novità macOS 27, `NSRefreshController` / `.refreshable`) — **[prototipo]** da verificare che sia bello col trackpad.
+- **Hover:** le schede si sollevano di 1 pt e prendono un bordo un po' più scuro (`.onHover` + `snappy`); il puntatore diventa la manina sui link.
+- **Tendine:** sono `Menu` e `Picker` di sistema: in macOS 27 si aprono già in vetro con la loro animazione. Per le scelte ricche (cliente, voce del listino) si usa un **popover** con ricerca, che si apre dal campo con la molla di sistema.
+- **Fogli:** `.sheet` con `presentationSizing(.form)` / `.page`: in macOS 27 scendono dalla barra in vetro.
+- **Cosa NON c'è su macOS:** la transizione «zoom» da scheda a pagina dell'iPhone (`navigationTransition(.zoom)`) **non esiste su macOS** nell'SDK 27.3. Al suo posto: `matchedGeometryEffect` dentro la stessa schermata (es. scheda → anteprima grande) e la transizione `page` tra sezioni.
+
+## 7. Le schermate
+
+Per ognuna: cosa c'è, impaginazione, e di che API del server ha bisogno (le stesse dell'iPhone, `ios/Dieffe/Data/`).
+
+### 7.1 Accesso e blocco
+- Finestra senza barra laterale, sfondo con il colore Dieffe molto sfumato in movimento lento (`MeshGradient` animato, 20 s per giro); al centro una **scheda di vetro** con logo, email, password (riempimento automatico dal Portachiavi / Password), «Accedi».
+- Errore: la scheda fa il «no» (scuote orizzontalmente) e il campo si colora.
+- **Touch ID** all'apertura e dopo 5 minuti di inattività (impostabile), come Face ID sull'iPhone (`AppLock.swift`); contenuto sfocato quando l'app è bloccata.
+- API: `POST /api/auth/login`, cookie `dieffe_session` nel Portachiavi (`SessionStore.swift`).
+
+### 7.2 Home
+- Saluto in Dieffe Serif («Buongiorno, Thomas») + data.
+- Riga di **KPI** (4 schede): preventivi aperti, da inviare, valore accettato del mese, cantieri in corso — cifre grandi con `numericText`.
+- **Aperti di recente**: schede orizzontali (scorrimento con trackpad).
+- **Briefing IA** del giorno in una scheda con la sfera (API `ai/briefing`).
+- **Cantieri**: prossimi eventi e ritardi (se attiva la Gestione Cantieri).
+- API: `/api/app/home`, `/api/ai/briefing`.
+
+### 7.3 Preventivi
+- **Schede (card)**, non tabella (decisione DF-022): griglia adattiva (`LazyVGrid` con `GridItem(.adaptive(minimum: 300))`), stessa scheda di `QuoteRow` dell'iPhone ma più larga: codice, titolo, stato, cliente, totale, data, extra collegati.
+- In alto: filtri per **stato** a capsule (vetro, `GlassEffectContainer` che fonde le capsule selezionate), cliente, autore, ordinamento in un `Menu`.
+- **Selezione multipla** (⌘ e ⇧ clic, ⌘A) → barra d'azione galleggiante.
+- **Tasto destro** nativo: Apri · Apri in una nuova finestra · Copia codice · Duplica · Cambia stato ▸ · Sposta nel cestino.
+- **Doppio clic** → apre l'editor; **⌥ doppio clic** → nuova finestra.
+- Vuoto: illustrazione SF Symbol grande + «Nessun preventivo» + Nuovo.
+- API: `/api/quotes`, `/api/quotes/[id]/duplicate`, `/api/quotes/[id]/status`.
+
+### 7.4 Editor del preventivo (il cuore)
+- **L'impaginazione resta quella di oggi** (decisione DF-020): intestazione, sezioni (anche opzionali e a corpo), voci con descrizione formattata, quantità, unità, prezzo, sconto; totali con sconto e IVA.
+- Cambia la **cornice**: titolo nella barra, a destra l'**ispettore** con cliente, cantiere, stato, blocco, link pubblico, firma, totali (che scorrono) e azioni (PDF ⌘E, Excel, Email, Lavori extra).
+- **Modifica sul posto**: clic sul campo → si modifica; Tab/⇧Tab tra i campi; Invio per una voce nuova sotto.
+- **Annulla/Ripeti veri** (⌘Z / ⇧⌘Z) per ogni modifica, cosa che il sito non ha.
+- **Salvataggio automatico** con indicatore discreto nella barra (nuvola che si riempie → spunta con `symbolEffect`).
+- **Voce dal listino**: ⌘L apre un popover con ricerca nel listino.
+- **IA**: suggerimento di testo e prezzo in un popover accanto alla voce (API `ai/improve-description`, `ai/suggest-price`); correzione (`ai/proofread`).
+- **Riordino** di sezioni e voci con il trascinamento nativo di macOS 27.
+- **Anteprima PDF** in un foglio grande con PDFKit, oppure Quick Look (spazio), con Condividi, Stampa, Mail.
+- **Bloccato**: tutto in sola lettura, lucchetto animato nella barra; l'admin sblocca dal lucchetto.
+- Riuso: `QuoteEditorModel.swift`, `EditorForms.swift`, `ItemEditView.swift`, `RichText.swift` dell'iPhone.
+- API: `/api/quotes/[id]` e tutte le sotto-rotte (sezioni, voci, riordino, immagini, foto, stato, blocco, link pubblico, firma, email, extra, export).
+
+### 7.5 Lavori extra
+- Come Preventivi, filtrata sugli extra, raggruppati sotto il preventivo principale.
+
+### 7.6 Clienti
+- 3 colonne: elenco a schede compatte con ricerca → scheda del cliente (nome in Dieffe Serif, contatti, Chiama via FaceTime/iPhone, Email, Indicazioni in Mappe) → preventivi collegati.
+- Nuovo / Modifica in un foglio `.form`.
+- API: `/api/clients`, `/api/clients/[id]`.
+
+### 7.7 Cantieri
+- **Mappa di Apple a tutta finestra** che continua sotto la barra laterale (`backgroundExtensionEffect`), con i cantieri come segnaposto colorati per avanzamento; sopra, pannelli di **vetro chiaro**: panoramica (da fatturare, in corso, ritardi) ed elenco.
+- **Pagina del cantiere**: titolo serif, avanzamento ad anello animato, schede a segmenti (`Picker` stile `.tabs`, novità macOS 27): **Fasi** (spunte con molla), **SAL** (fatturato/incassato, cifre che scorrono), **Calendario** (eventi, analisi del ritardo con grafico Swift Charts), **Diario** e consigli IA con meteo, **Documenti** (Quick Look, trascina file dal Finder per caricarli), **Foto** (griglia, anteprima grande con `matchedGeometryEffect`).
+- Concludi lavori / Riapri con conferma nativa.
+- Riuso: `SiteDetailView.swift`, `SiteSections.swift`, `SitePhotos.swift`, `SiteDocuments.swift`, `SiteModels.swift`.
+- API: `/api/sites/*`.
+
+### 7.8 Listino
+- 3 colonne: categorie → voci (schede compatte, fissate in cima) → scheda della voce con utilizzo.
+- Ricerca in tutto il listino, nuova voce, modifica, attiva/disattiva, fissa, elimina; import/export.
+- Riuso: `PriceListHome.swift`, `PriceListComponents.swift`, `PriceList.swift`.
+
+### 7.9 Comunicazioni
+- Elenco → editor della lettera con anteprima PDF a fianco (`LetterDoc.swift`, `CommunicationsView.swift`).
+
+### 7.10 Statistiche
+- Swift Charts: andamento mensile, per stato, per cliente; selezione col puntatore che mostra il valore (`chartXSelection`); cifre che scorrono.
+
+### 7.11 Notifiche
+- **Campanella** nella barra → popover di vetro con l'elenco; badge sull'icona del Dock; notifiche di sistema (UserNotifications) come `LocalNotifier.swift` dell'iPhone.
+
+### 7.12 Cestino
+- Schede in grigio, Ripristina / Elimina definitivamente (conferma nativa con il nome dell'azione sul pulsante).
+
+### 7.13 Impostazioni (⌘,)
+- Finestra **Impostazioni** di macOS (scena `Settings`) a schede: Generale (aspetto, blocco Touch ID), Azienda (dati, logo, contatore), Notifiche, Account (password), Info (versione, firma thoadd.).
+
+### 7.14 Profilo, Amministrazione, Novità
+- Profilo nel menu della scheda utente.
+- Amministrazione: Utenti (schede), Sessioni attive, Audit log (qui una `Table` nativa con colonne ordinabili è giusta: è un registro, non un elenco di lavoro), Invia notifica, Impersona.
+- **Novità**: foglio con le novità della versione (`WhatsNew.swift`), solo per i rilasci `important`.
+
+### 7.15 Sopralluogo
+- Resta **solo su iPhone** (decisione). Sul Mac si vedono le annotazioni, le foto e la logistica nella pagina del preventivo/cantiere.
+
+## 8. Cose da Mac (oltre a quello che fa il sito)
+
+| Cosa | Come | Stato |
+|---|---|---|
+| Barra dei menu completa | `CommandMenu` / `CommandGroup`, stesse voci e scorciatoie dell'app di oggi (`electron/menu.ts`) | deciso |
+| Più finestre | un preventivo in una finestra a sé (`WindowGroup(for: Quote.ID.self)`), per confrontarne due | proposta |
+| Tasto destro ovunque | `.contextMenu` con anteprima | deciso |
+| Conferme native | `.confirmationDialog` / `.alert(item:)` (macOS 27) | deciso |
+| Quick Look | spazio su un PDF, un documento, una foto | proposta |
+| Trascina dal Finder | PDF/Word/Excel sul pulsante Importa → preventivo con l'IA; file sui Documenti del cantiere | proposta |
+| Stampa | ⌘P stampa il PDF del preventivo | proposta |
+| Touch ID | blocco app | proposta |
+| Spotlight e Comandi rapidi | preventivi e clienti cercabili da Spotlight; «Nuovo preventivo per…» (App Intents) | proposta |
+| Icona nella barra dei menu | numero di notifiche e accesso rapido agli ultimi preventivi | proposta |
+| Widget sulla scrivania | gli stessi dell'iPhone (`DieffeWidgets`) sul desktop del Mac | proposta, dopo la 5.0 |
+| Handoff | apri sul Mac il preventivo che hai sull'iPhone | proposta, dopo la 5.0 |
+| Aggiornamenti automatici | da GitHub Releases come oggi | da decidere (DF-030) |
+
+## 9. Architettura tecnica
+
+- **SwiftUI** per tutto; **AppKit** solo dove SwiftUI non basta (editor di testo ricco, eventuale `NSRefreshController`), dentro `NSViewRepresentable`.
+- **Swift 6**, concorrenza stretta per il codice nuovo; `@Observable` per i modelli; `async/await` per la rete.
+- **Cartelle:**
+  ```
+  apple/
+    DieffeKit/          ← pacchetto Swift condiviso iPhone + Mac (modelli, APIClient, SessionStore, Format, RichText, LetterDoc…)
+  mac/
+    project.yml         ← XcodeGen, come ios/project.yml
+    Dieffe/             ← l'app Mac (App, Design, Screens, Components, Commands)
+    DieffePrototype/    ← il prototipo con dati finti (DF-023), poi si cancella
+  ios/                  ← l'app iPhone, che passa a usare DieffeKit (DF-024)
+  ```
+- **Codice condiviso con l'iPhone:** i ~2.300 righe di `ios/Dieffe/Data/` (modelli e chiamate) non dipendono da UIKit: diventano il pacchetto **DieffeKit**, usato da entrambe le app. Così una correzione vale per tutti e due. L'iPhone va ricompilato e provato in quella tappa (rischio medio, ma una volta sola).
+- **Design system Mac** in `mac/Dieffe/Design/`: `Motion.swift` (molle), `Theme.swift` (colori, spazi, raggi), `DieffeFont` (dall'iPhone), componenti (`QuoteCard`, `StatusBadge`, `KPIView`, `GlassActionBar`, `Toast`, `EmptyState`, `OrbView`).
+- **Server:** nessuna modifica prevista. Stesse API `/api/app/*`, `/api/quotes`, `/api/clients`, `/api/price-list`, `/api/sites` ecc. La nuova app si presenta con lo User-Agent `DieffeMac/x.y` (per le statistiche delle sessioni).
+- **Versione:** la stessa di `src/lib/version.ts` (script come quello dell'iPhone). Uscita prevista: **5.0.0**, `important: true`.
+- **Senza rete:** schermata nativa «Sei offline» come sull'iPhone; le modifiche dell'editor restano in coda e ripartono.
+- **Firma e distribuzione:** da decidere in DF-030. Per installarla su più Mac senza avvisi di Gatekeeper serve l'**Apple Developer Program** (99 €/anno, firma «Developer ID» + notarizzazione). Il flusso dell'app Electron è già pronto a notarizzare se ci sono le credenziali: da controllare. Senza, l'app si apre col tasto destro › Apri la prima volta.
+
+## 10. Le tappe (tutte sul ramo `dev`, uscita unica alla fine)
+
+| Tappa | Cosa | Taglia | Modello · effort | Dipende da |
+|---|---|---|---|---|
+| **DF-023** | Progetto (questo documento) + **prototipo vero** con dati finti: finestra, barra laterale, Home, Preventivi, Editor, tendine, barra d'azione, animazioni | L | Opus 5.5 · high | — |
+| DF-024 | Fondamenta: pacchetto **DieffeKit** (iPhone compreso), progetto Mac, accesso, Touch ID, finestra e barra laterale vere, menu, offline | L | Opus 5.5 · xhigh | DF-023 |
+| DF-025 | Home, Preventivi, Lavori extra, Clienti, ricerca ⌘K, notifiche | L | Opus 5.5 · high | DF-024 |
+| DF-026 | **Editor del preventivo** completo (totali, IVA, blocco, PDF, email, link, firma, IA, annulla) | L | Opus 5.5 · xhigh (soldi) | DF-025 |
+| DF-027 | Cantieri: mappa, pagina, fasi, SAL, calendario, diario, documenti, foto | L | Opus 5.5 · xhigh (SAL) | DF-024 |
+| DF-028 | Listino, Comunicazioni, Statistiche, Cestino | L | Opus 5.5 · high | DF-024 |
+| DF-029 | Impostazioni, Profilo, Amministrazione, Novità | M | Opus 5.5 · high | DF-024 |
+| DF-030 | Cose da Mac (finestre, Spotlight, Quick Look, stampa, trascina), firma e aggiornamenti, ritiro di Electron, **uscita 5.0.0** | L | Opus 5.5 · xhigh | tutte |
+
+DF-027, DF-028 e DF-029 si possono fare **in parallelo** dopo DF-024 (cartelle diverse). Ogni tappa finisce con un commit su `dev`, la PR `dev → main` resta in bozza fino a DF-030.
+
+## 11. Rischi
+
+| Rischio | Come lo evitiamo |
+|---|---|
+| Un'app «bella ma lenta» (vetro ovunque) | vetro solo sullo strato di comando, `GlassEffectContainer`, misure con Instruments in ogni tappa |
+| Effetto «app Mac basica» | personalità da font, colori, schede, cifre animate, sfera IA; prototipo approvato prima di costruire |
+| Rompere l'iPhone con DieffeKit | una sola tappa (DF-024), build e prova completa sul simulatore e sull'iPhone vero prima di continuare |
+| Calcoli dei soldi diversi dal sito | i totali li calcola il server come oggi; l'editor mostra quelli restituiti; prove su ramo Neon con preventivi di prova |
+| Lavoro lungo senza uscite | il ramo `dev` resta allineato a `main` (merge di `main` in `dev` a ogni tappa); Electron resta online fino alla 5.0 |
+| Funzioni del sito non ancora native | elenco completo delle pagine qui sopra (§7): la 5.0 esce solo quando sono tutte native |
+| macOS 27 cambia | si usa l'SDK 27.3; con Xcode nuovi si rilegge la guida «What's New» prima di toccare il codice |
+
+## 12. Proposte di Claude da approvare (dopo il prototipo)
+
+1. **Preventivo in una finestra a sé** per confrontarne due (⌥ doppio clic).
+2. **Annulla/Ripeti veri** nell'editor.
+3. **Touch ID** per sbloccare l'app.
+4. **Spotlight**: cercare un preventivo o un cliente dalla lente di macOS.
+5. **Trascina un PDF del fornitore** sull'icona dell'app → nuovo preventivo con l'IA.
+6. **Icona nella barra dei menu** con notifiche e ultimi preventivi.
+7. Dopo la 5.0: **widget** sulla scrivania e **Handoff** dall'iPhone.

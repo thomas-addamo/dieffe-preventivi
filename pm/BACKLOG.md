@@ -1,7 +1,7 @@
 # Backlog — Dieffe Preventivi
 
 > Indice unico delle modifiche. **Ogni sessione lo legge per intero.** Come funziona: `pm/README.md` · Regole: `pm/REGOLE.md`.
-> Una riga per scheda. Aggiornato al **2026-12-12** · online: **4.16.0**.
+> Una riga per scheda. Aggiornato al **2026-12-21** · online: **4.16.0**.
 
 ## 🔧 In corso
 | ID | Titolo | Tipo | Pr. | Taglia | Stato | Sessione / branch |
@@ -19,14 +19,23 @@
 ## 📝 Pronte (in ordine di lavoro)
 | # | ID | Titolo | Tipo | Pr. | Taglia | Rischio | Modello · effort | Scheda |
 |---|---|---|---|---|---|---|---|---|
+| 1 | DF-023 | App Mac nativa in Swift (macOS 27): progetto + **prototipo vero** | 🔬🎨 | P1 | L | basso | Opus 5.5 · high · Piano | `schede/DF-023-app-mac-swift.md` (+ `allegati/DF-023/PROGETTO.md`) |
 
 ## 🔍 In analisi
 | ID | Titolo | Tipo | Cosa manca per essere pronta |
 |---|---|---|---|
-| — | | | |
+| DF-024 | App Mac Swift · fondamenta: DieffeKit condiviso con l'iPhone, accesso, finestra, menu | ⚙️ | scheda da scrivere dopo il prototipo (DF-023) |
+| DF-025 | App Mac Swift · Home, Preventivi, Lavori extra, Clienti, ricerca, notifiche | ✨ | idem |
+| DF-026 | App Mac Swift · editor del preventivo | ✨ | idem |
+| DF-027 | App Mac Swift · Cantieri | ✨ | idem |
+| DF-028 | App Mac Swift · Listino, Comunicazioni, Statistiche, Cestino | ✨ | idem |
+| DF-029 | App Mac Swift · Impostazioni, Profilo, Amministrazione, Novità | ✨ | idem |
+| DF-030 | App Mac Swift · cose da Mac, firma, aggiornamenti, ritiro Electron, uscita 5.0.0 | ⚙️ | idem; domanda aperta: Apple Developer Program |
+
+> Il progetto Swift vive sul ramo **`dev`** (PR in bozza `dev → main`). Esce tutto insieme con la 5.0.0.
 
 ## 💡 Idee in attesa
-- I-003 · App Mac nativa in Swift (futuro, dopo DF-022) — `pm/IDEE.md`
+- —
 
 Le idee nuove vanno in `pm/IDEE.md` (con `/pm idea …`).
 
@@ -47,4 +56,4 @@ Le idee nuove vanno in `pm/IDEE.md` (con `/pm idea …`).
 Storia completa delle voci A–D: `pm/archivio/2026-11-roadmap-A-D.md`.
 
 ---
-**Prossimo numero libero:** `DF-023` · **Prossima idea:** `I-004`
+**Prossimo numero libero:** `DF-031` · **Prossima idea:** `I-004`
