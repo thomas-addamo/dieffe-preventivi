@@ -55,6 +55,8 @@ struct QuoteSummary: Identifiable, Hashable, Sendable {
     var title: String
     var status: QuoteStatus
     let createdAt: Date
+    /// Ultima modifica: «accettato nel mese» usa questa data, come il sito.
+    var updatedAt: Date
     var clientName: String?
     let authorName: String
     var isExtra: Bool = false
@@ -67,6 +69,27 @@ struct QuoteSummary: Identifiable, Hashable, Sendable {
 enum Format {
     static func currency(_ value: Double) -> String {
         value.formatted(.currency(code: "EUR").locale(Locale(identifier: "it_IT")))
+    }
+
+    /// Euro senza centesimi, per le cifre grandi: «49.610 €».
+    static func currencyWhole(_ value: Double) -> String {
+        value.formatted(.currency(code: "EUR").precision(.fractionLength(0)).locale(Locale(identifier: "it_IT")))
+    }
+
+    /// Cifre brevi per le schede: «18,5 mila €», «1,2 mln €».
+    static func compactCurrency(_ value: Double) -> String {
+        let it = Locale(identifier: "it_IT")
+        if value >= 1_000_000 {
+            return (value / 1_000_000).formatted(.number.precision(.fractionLength(0...1)).locale(it)) + " mln €"
+        }
+        if value >= 10_000 {
+            return (value / 1_000).formatted(.number.precision(.fractionLength(0...1)).locale(it)) + " mila €"
+        }
+        return value.formatted(.number.precision(.fractionLength(0)).locale(it)) + " €"
+    }
+
+    static func count(_ n: Int, _ one: String, _ many: String) -> String {
+        "\(n) \(n == 1 ? one : many)"
     }
 
     static func date(_ date: Date) -> String {

@@ -56,9 +56,14 @@ struct SectionScreen: View {
 
     @ViewBuilder
     private var content: some View {
-        // Le schermate vere arrivano nei passi successivi del prototipo.
-        ComingSoonView(title: title, symbol: item == .section(section) ? section.symbol : "doc.text")
-            .pageEntrance()
+        if item == .section(.home) {
+            HomeScreen()
+                .pageEntrance()
+        } else {
+            // Le altre schermate arrivano nei passi successivi del prototipo.
+            ComingSoonView(title: title, symbol: item == .section(section) ? section.symbol : "doc.text")
+                .pageEntrance()
+        }
     }
 }
 

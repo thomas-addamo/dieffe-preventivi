@@ -193,12 +193,18 @@ Per ognuna: cosa c'è, impaginazione, e di che API del server ha bisogno (le ste
 - **Touch ID** all'apertura e dopo 5 minuti di inattività (impostabile), come Face ID sull'iPhone (`AppLock.swift`); contenuto sfocato quando l'app è bloccata.
 - API: `POST /api/auth/login`, cookie `dieffe_session` nel Portachiavi (`SessionStore.swift`).
 
-### 7.2 Home
-- Saluto in Dieffe Serif («Buongiorno, Thomas») + data.
-- Riga di **KPI** (4 schede): preventivi aperti, da inviare, valore accettato del mese, cantieri in corso — cifre grandi con `numericText`.
-- **Aperti di recente**: schede orizzontali (scorrimento con trackpad).
-- **Briefing IA** del giorno in una scheda con la sfera (API `ai/briefing`).
-- **Cantieri**: prossimi eventi e ritardi (se attiva la Gestione Cantieri).
+### 7.2 Home (provata nel prototipo il 2026-12-21)
+Stessa anima dell'iPhone (`ios/Dieffe/Native/Home/`), impaginata da Mac. L'archivio dei preventivi non c'è: sul Mac ha la sua voce nella barra laterale.
+- **Saluto** in Dieffe Serif («Buon pomeriggio, Thomas»), con sotto una frase su cosa conta oggi («2 preventivi aspettano risposta · 1 bozza da inviare»). La data è già nella barra in alto.
+- **Riquadro del mese** blu-viola come sull'iPhone: accettato nel mese senza centesimi, numero di preventivi, % accettati negli ultimi 12 mesi, colonne dei 6 mesi. **Passando con il puntatore su una colonna** si accende e mostra il suo valore.
+- **4 riquadri rapidi** in griglia 2×2 accanto al mese: In attesa (con il valore), Bozze (con quante sono ferme), Clienti, Cantieri in corso. Un clic apre la sezione.
+- **Da seguire**: inviati senza risposta da più di 7 giorni e bozze ferme da più di 14 (stesse regole dell'iPhone), con i giorni in una pastiglia arancio/grigia.
+- **Il punto del giorno**: il riassunto dell'assistente, con la sfera che gira piano; «Aggiorna» fa girare la freccia.
+- **Aperti di recente**: schede che scorrono in orizzontale, clic destro con Apri / Copia codice / Rimuovi dai recenti.
+- Aprire un preventivo da qualsiasi punto lo porta **in cima ai recenti** della barra laterale.
+- **Movimento:** all'apertura della Home le cifre rotolano da zero (`numericText`) una volta sola, anche se poi si ridimensiona la finestra. Le schede si sollevano di 1 pt al passaggio del puntatore e si stringono appena al clic. Con «Riduci movimento» non si muove nulla, cambia solo il bordo.
+- **Sotto i 900 pt** di larghezza: i riquadri rapidi vanno in riga sotto il mese, «Da seguire» e «Il punto del giorno» uno sotto l'altro. Se il riquadro del mese si stringe, la pastiglia «% accettati» si nasconde.
+- Sfondo: la sfumatura del marchio dell'iPhone, più leggera, dietro la parte alta.
 - API: `/api/app/home`, `/api/ai/briefing`.
 
 ### 7.3 Preventivi

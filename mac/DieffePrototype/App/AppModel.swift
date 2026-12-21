@@ -124,6 +124,14 @@ final class AppModel {
 
     func select(_ section: AppSection) { selection = .section(section) }
 
+    /// Apre un preventivo: va in cima ai recenti (massimo 5), come sull'iPhone.
+    func openQuote(_ id: String) {
+        recentIDs.removeAll { $0 == id }
+        recentIDs.insert(id, at: 0)
+        if recentIDs.count > 5 { recentIDs.removeLast(recentIDs.count - 5) }
+        selection = .quote(id)
+    }
+
     func removeFromRecents(_ id: String) {
         recentIDs.removeAll { $0 == id }
         if selection == .quote(id) { select(.preventivi) }
