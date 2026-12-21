@@ -6,6 +6,7 @@
 ## 🔧 In corso
 | ID | Titolo | Tipo | Pr. | Taglia | Stato | Sessione / branch |
 |---|---|---|---|---|---|---|
+| DF-023 | App Mac nativa in Swift (macOS 27): progetto + **prototipo vero** | 🔬🎨 | P1 | L | 🔧 dal 2026-12-21 | `claude/df-023-prototipo` (da `dev`) |
 
 ## 🧪 Da pubblicare · 🚀 Online da verificare
 | ID | Titolo | Stato | Cosa manca |
@@ -19,7 +20,6 @@
 ## 📝 Pronte (in ordine di lavoro)
 | # | ID | Titolo | Tipo | Pr. | Taglia | Rischio | Modello · effort | Scheda |
 |---|---|---|---|---|---|---|---|---|
-| 1 | DF-023 | App Mac nativa in Swift (macOS 27): progetto + **prototipo vero** | 🔬🎨 | P1 | L | basso | Opus 5.5 · high · Piano | `schede/DF-023-app-mac-swift.md` (+ `allegati/DF-023/PROGETTO.md`) |
 
 ## 🔍 In analisi
 | ID | Titolo | Tipo | Cosa manca per essere pronta |

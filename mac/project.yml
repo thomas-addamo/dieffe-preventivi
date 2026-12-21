@@ -1,0 +1,48 @@
+# Progetto Xcode dell'app Mac nativa (DF-023 → DF-030), generato con XcodeGen:
+#   cd mac && xcodegen        →  DieffeMac.xcodeproj (non va nel repository)
+# Progetto e regole: pm/schede/allegati/DF-023/PROGETTO.md
+name: DieffeMac
+options:
+  bundleIdPrefix: it.dieffe
+  deploymentTarget:
+    macOS: "27.0"
+  createIntermediateGroups: true
+  developmentLanguage: it
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "5.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Firma locale («Firma per l'esecuzione locale»): basta per provare sul proprio Mac.
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+targets:
+  DieffePrototype:
+    type: application
+    platform: macOS
+    sources:
+      - path: DieffePrototype
+      # Logo e colore d'accento: gli stessi dell'app iPhone, non una copia.
+      - path: ../ios/Dieffe/Resources/Assets.xcassets
+      - path: ../ios/Dieffe/Resources/AppIcon.icon
+      # Font Dieffe Sans / Dieffe Serif (DF-021), copiati in Resources/Fonts.
+      - path: ../ios/Dieffe/Resources/Fonts
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_NAME: Dieffe Prototipo
+        PRODUCT_BUNDLE_IDENTIFIER: it.dieffe.preventivi.mac.prototype
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Dieffe Prototipo
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.business
+        INFOPLIST_KEY_NSHumanReadableCopyright: Dieffe Ristrutturazioni
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_APP_SANDBOX: NO
+    info:
+      path: DieffePrototype/Info.plist
+      properties:
+        ATSApplicationFontsPath: Fonts

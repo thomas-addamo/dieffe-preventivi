@@ -1,0 +1,154 @@
+import SwiftUI
+
+/// La finestra (PROGETTO.md §3): barra laterale in vetro + contenuto su fondo pieno.
+struct RootView: View {
+    @Environment(AppModel.self) private var model
+    @State private var columns: NavigationSplitViewVisibility = .all
+
+    var body: some View {
+        @Bindable var model = model
+
+        NavigationSplitView(columnVisibility: $columns) {
+            Sidebar()
+        } detail: {
+            NavigationStack {
+                SectionScreen(section: model.selection ?? .home)
+                    .id(model.selection) // ogni sezione rientra con la sua animazione
+            }
+        }
+        .navigationSplitViewStyle(.balanced)
+        .searchable(text: $model.searchText, placement: .toolbar, prompt: "Cerca preventivi, clienti, cantieri")
+    }
+}
+
+/// Una sezione: titolo e sottotitolo nella barra, comandi comuni, contenuto.
+struct SectionScreen: View {
+    @Environment(AppModel.self) private var model
+    let section: AppSection
+
+    var body: some View {
+        @Bindable var model = model
+
+        content
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Theme.pageFill)
+            .navigationTitle(section.title)
+            .navigationSubtitle(model.subtitle(for: section))
+            .toolbar { PageToolbar() }
+            .sheet(isPresented: $model.showNewQuote) {
+                NewQuotePlaceholder()
+            }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        // Le schermate vere arrivano nei passi successivi del prototipo.
+        ComingSoonView(section: section)
+            .pageEntrance()
+    }
+}
+
+/// Comandi a destra nella barra, raggruppati nelle capsule di vetro di sistema.
+struct PageToolbar: ToolbarContent {
+    @Environment(AppModel.self) private var model
+
+    var body: some ToolbarContent {
+        @Bindable var model = model
+
+        // Un solo gruppo = una sola capsula di vetro (come i comandi dell'app Note).
+        ToolbarItemGroup(placement: .primaryAction) {
+            Button {
+                model.showNotifications.toggle()
+            } label: {
+                Label("Notifiche", systemImage: "bell")
+                    .symbolEffect(.wiggle, options: .nonRepeating, value: model.showNotifications)
+            }
+            .badge(SampleData.unreadNotifications)
+            .help("Notifiche")
+            .popover(isPresented: $model.showNotifications, arrowEdge: .bottom) {
+                NotificationsPlaceholder()
+            }
+
+            Button {
+                model.showNewQuote = true
+            } label: {
+                Label("Nuovo preventivo", systemImage: "plus")
+            }
+            .help("Nuovo preventivo (⌘N)")
+        }
+        .visibilityPriority(.high)
+    }
+}
+
+/// Segnaposto di una sezione non ancora disegnata nel prototipo.
+private struct ComingSoonView: View {
+    let section: AppSection
+
+    var body: some View {
+        ContentUnavailableView {
+            Label {
+                Text(section.title)
+                    .font(.dfSerif(size: 26))
+            } icon: {
+                Image(systemName: section.symbol)
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(Color.accentColor)
+            }
+        } description: {
+            Text("Questa schermata arriva nei prossimi passi del prototipo.")
+                .font(.df(.body))
+        }
+    }
+}
+
+private struct NewQuotePlaceholder: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Nuovo preventivo")
+                .font(.dfSerif(size: 24))
+            Text("Il foglio vero (titolo, cliente, cantiere) arriva nel passo «Tendine e fogli».")
+                .font(.df(.body))
+                .foregroundStyle(.secondary)
+            HStack {
+                Spacer()
+                Button("Annulla", role: .cancel) { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                Button("Crea") { dismiss() }
+                    .buttonStyle(.glassProminent)
+                    .keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(24)
+        .frame(width: 460)
+        .presentationSizing(.form)
+    }
+}
+
+private struct NotificationsPlaceholder: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Notifiche")
+                .font(.df(.headline))
+            ForEach(["P-2026-117 visto dal cliente", "Cantiere Villa Ferri: fase completata", "Davide ha creato P-2026-116-E1"], id: \.self) { text in
+                Label(text, systemImage: "circle.fill")
+                    .labelStyle(NotificationLabelStyle())
+            }
+        }
+        .padding(16)
+        .frame(width: 320, alignment: .leading)
+    }
+}
+
+private struct NotificationLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            configuration.icon
+                .font(.system(size: 6))
+                .foregroundStyle(Color.accentColor)
+            configuration.title
+                .font(.df(.body))
+        }
+    }
+}

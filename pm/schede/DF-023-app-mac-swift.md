@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Stato** | 📝 Pronta (progetto scritto; manca il prototipo) |
+| **Stato** | 🔧 In corso (prototipo) |
 | **Tipo** | 🔬 Studio + 🎨 Grafica |
 | **Priorità** | P1 |
 | **Taglia · Rischio** | L · basso (nessun dato reale: il prototipo usa dati finti) |
@@ -10,7 +10,7 @@
 | **Modello · effort** | Opus 5.5 · high · modalità Piano |
 | **Dipende da / sblocca** | — / DF-024 … DF-030 (tutto il progetto) |
 | **Origine** | I-003 del 2026-12-12, ripresa il 2026-12-21 |
-| **Branch · versione** | `dev` (ramo del progetto) · uscita unica 5.0.0 a fine progetto |
+| **Branch · versione** | `claude/df-023-prototipo` → `dev` · uscita unica 5.0.0 a fine progetto |
 
 ## 1. L'idea, con le parole dell'utente
 > sento la necessità di convertire completamente l'app in swift utilizzando il liquid glass ecc, quindi a macos 27. […] dovrai creare un branch dev per la costruzione del nuovo programma che naturalmente farà sempre riferimento al server. Voglio però qualcosa di studiato nei mini dettagli, che appaia bello e non come i soliti programmi per mac che sono realizzati non tanto visivamente belli. […] Dovrà essere progettato nei minimi dettagli e avere un interfaccia che si avvicini anche leggermente a quella per iPhone. […] fare qualcosa di modernissimo, che utilizza le migliori strumentazioni per un concreto stile liquid glass, naturalmente inserendo tutte le animazioni vere e proprie di apple, anche per le tendine.
@@ -106,6 +106,9 @@ Lavora la scheda DF-023 «Nuova app Mac nativa in Swift: progetto e prototipo ve
 |---|---|
 | 2026-12-12 | Idea registrata (I-003): «in futuro, dopo DF-022» |
 | 2026-12-21 | Thomas la vuole ora. Scelte: uscita unica a fine progetto, Electron ritirata, prototipo vero, stessa anima dell'iPhone da Mac, solo macOS 27. Letta la documentazione Apple di Xcode 27.3 e verificate le API nell'SDK macOS 27.3. Scritto `PROGETTO.md`. Creato il ramo `dev` e la PR in bozza `dev → main` |
+
+| 2026-12-21 | Prototipo preso in carico (branch `claude/df-023-prototipo` da `dev`). Tappa 1: progetto Xcode, design system, cornice |
+| 2026-12-21 | Tappa 1 fatta: `mac/project.yml` (XcodeGen, macOS 27, Swift 6, font e logo presi da `ios/`), design system (`Theme`, `Motion`, `DieffeFont` per Mac), finestra con barra laterale (logo, Nuovo preventivo in vetro tinto, sezioni con contatori, aperti di recente, amministrazione, cestino, utente), barra in alto (titolo + sottotitolo, notifiche e ＋ in una capsula di vetro, ricerca), menu Vai ⌘1…⌘8, foglio Nuovo preventivo. Build senza errori. Nota: su macOS 27 la barra laterale di sistema è attaccata al bordo (come in Note), non più staccata come in macOS 26. Da decidere: blu d'accento nel tema scuro (bianco su `#60A5FA` si legge poco). Screenshot `01-cornice-*.jpg` |
 
 ## 13. Esito
 Progetto scritto (2026-12-21). Prototipo: da fare.
