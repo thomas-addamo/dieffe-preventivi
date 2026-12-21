@@ -83,15 +83,21 @@ Decisioni già prese che restano valide (`pm/DECISIONI.md`):
 - **Finestra a schermo intero:** barra degli strumenti che si nasconde (`windowToolbarFullScreenVisibility(.onHover)`).
 - **Ripristino:** la finestra riapre l'ultima sezione e l'ultimo preventivo (`@SceneStorage`).
 
-### 3.1 La barra laterale
-- In cima: **logo Dieffe** + «Dieffe Preventivi / Dieffe Ristrutturazioni» (come oggi), sotto i semafori.
-- Pulsante **＋ Nuovo preventivo** in `.buttonStyle(.glassProminent)` tinto blu, a tutta larghezza (⌘N).
-- **Lavoro:** Home · Preventivi · Lavori extra · Clienti · Cantieri (se attiva la Gestione Cantieri).
-- **Strumenti:** Listino · Comunicazioni · Statistiche.
-- **Aperti di recente** (5, comprimibile): gli ultimi preventivi aperti, come nel menu laterale dell'iPhone.
-- **Amministrazione** (solo admin): Utenti · Sessioni · Audit log · Invia notifica.
-- In fondo: **scheda utente** (avatar, nome, ruolo) → menu con Profilo, Impostazioni (⌘,), Aspetto, Esci. Il **Cestino** con il suo numero accanto.
-- Contatori a destra delle voci con `.badge(n)` (preventivi da inviare, notifiche). Icone SF Symbols in versione «.fill» quando la voce è selezionata.
+### 3.1 La barra laterale (rifatta il 2026-12-21, provata nel prototipo)
+**Una griglia sola.** Tutto quello che sta nella barra usa le stesse colonne, misurate con lo zoom sulle righe di sistema di macOS 27 (codice: `SidebarMetrics` in `mac/DieffePrototype/Shell/Sidebar.swift`):
+- colonna delle icone: centro a 26 pt dal bordo; colonna del testo: 44 pt; colonna dei numeri: 20 pt dal bordo destro;
+- evidenziazione rientrata di 10 pt, raggio 8 pt, come le righe di sistema.
+
+Ci stanno sopra il logo, il «+» di Nuovo preventivo, le icone delle voci, i pallini dei recenti e l'avatar dell'utente. «⌘N», i contatori, la freccia dei gruppi e quella del menu utente sono tutti nella colonna di destra.
+
+- **In cima, fissi:** logo + «Dieffe» (Serif) / «Ristrutturazioni» (non «Preventivi», che ripeteva la voce sotto). Poi **Nuovo preventivo** come riga, non come pulsante pieno a tutta larghezza (troppo pesante): cerchio blu con «+» nella colonna delle icone e «⌘N» a destra. Al passaggio del puntatore si accende come una riga. Se la barra è stretta, «⌘N» sparisce e il titolo resta intero.
+- **Lavoro** (senza titolo, è il gruppo principale): Home · Preventivi · Lavori extra · Clienti · Cantieri.
+- **Strumenti:** Listino · Comunicazioni · Statistiche · **Cestino** (ora è una voce vera, con il suo numero, non un pulsante in fondo).
+- **Recenti** (apribile): i 5 ultimi preventivi, come **righe vere**. Si selezionano, si scorrono con le frecce, li legge VoiceOver. Il pallino ha il colore dello stato (bianco sulla riga selezionata). Clic destro: Apri, Copia codice, Rimuovi dai recenti. Aperto, il preventivo mostra nel titolo il nome, il codice e il cliente.
+- **Amministrazione** (solo admin, apribile, **chiusa di partenza**): Utenti · Sessioni attive · Audit log · Invia notifica.
+- **In fondo, fissa:** solo la scheda utente (avatar, nome, ruolo, ⌃⌄) → menu Profilo, Impostazioni…, Aspetto, Esci.
+- Icone grigie a contorno, uguali di peso; piene e bianche sulla voce selezionata, con il passaggio animato di SF Symbols. Testo in Dieffe Sans.
+- **Gruppi apribili = quelli di sistema** (`Section(isExpanded:)`), come nel Finder e in Mail: la freccia compare passando sul titolo e la tendina si apre e chiude con l'animazione di macOS. Aperto/chiuso resta salvato. Provata anche una freccia nostra sempre visibile, ma l'elenco di macOS 27 non aggiunge le righe a un gruppo che parte chiuso: scartata.
 - Ogni voce ha la scorciatoia ⌘1…⌘8 (come oggi nel menu dell'app Electron).
 
 ## 4. Sistema visivo
@@ -99,7 +105,7 @@ Decisioni già prese che restano valide (`pm/DECISIONI.md`):
 ### 4.1 Colori
 | Ruolo | Chiaro | Scuro | Note |
 |---|---|---|---|
-| Accento (blu Dieffe) | `#1E40AF` | `#60A5FA` | lo stesso `AccentColor` dell'iPhone |
+| Accento (blu Dieffe) | `#1E40AF` | `#2563EB` | sul Mac il tema scuro usa un blu più deciso (`AccentColorMac`): il bianco su `#60A5FA` dell'iPhone si leggeva poco |
 | Fondo finestra | `windowBackgroundColor` di sistema | idem | il vetro prende colore da qui |
 | Fondo schede | bianco 100% | grigio 13% | leggero bordo 0,5 pt `separator` |
 | Testo | `.primary` / `.secondary` / `.tertiary` | idem | mai grigi scritti a mano |

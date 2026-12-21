@@ -1,44 +1,92 @@
 import SwiftUI
 
-/// Barra laterale (PROGETTO.md §3.1): vetro di sistema, logo in cima, Nuovo
-/// preventivo, sezioni, aperti di recente, amministrazione, utente in fondo.
+// MARK: - Griglia della barra laterale
+
+/// Tutte le misure della barra laterale in un posto solo. Le righe dell'elenco
+/// sono di sistema (selezione, tastiera, VoiceOver, «Dimensione icone barra
+/// laterale» di Impostazioni); intestazione e piede sono nostri e usano le
+/// stesse colonne, misurate sulle righe di sistema di macOS 27:
+///
+///     |←10→|  evidenziazione (rientro di sistema)                    |←10→|
+///     |←── 16 ──→[ icona 20 ]←8→ testo …                    badge ←20→|
+///                ↑ colonna icone, centro a 26        ↑ colonna testo a 44
+///
+/// Misurate con lo zoom sulle righe di sistema (2026-12-21): testo a 44 pt,
+/// centro delle icone a 26 pt, bordo destro dei contatori a 20 pt dal bordo.
+enum SidebarMetrics {
+    /// Rientro dell'evidenziazione dai bordi della barra (lo stesso delle righe di sistema).
+    static let highlightInset: CGFloat = 10
+    /// Bordo sinistro della colonna delle icone.
+    static let iconLeading: CGFloat = 16
+    /// Larghezza della colonna delle icone: ogni simbolo è centrato qui dentro.
+    static let iconColumn: CGFloat = 20
+    static let iconTextSpacing: CGFloat = 8
+    /// Bordo sinistro della colonna del testo.
+    static var textLeading: CGFloat { iconLeading + iconColumn + iconTextSpacing }
+    /// Spazio a destra per contatori, scorciatoie e frecce (allineato ai badge di sistema).
+    static let trailing: CGFloat = 20
+    /// Corpo delle icone: con la colonna da 20 pt i simboli hanno tutti lo stesso peso.
+    static let iconPointSize: CGFloat = 14
+    static let rowHeight: CGFloat = 32
+    /// Raggio delle evidenziazioni nostre (passaggio del puntatore, scheda utente),
+    /// uguale a quello delle righe di sistema.
+    static let highlightRadius: CGFloat = 8
+}
+
+// MARK: - Barra laterale
+
+/// Barra laterale (PROGETTO.md §3.1).
+///
+/// In cima (fissi): marchio Dieffe, «Nuovo preventivo».
+/// Elenco (scorre): sezioni di lavoro · Strumenti · Recenti · Amministrazione (chiusa).
+/// In fondo (fisso): la scheda dell'utente.
 struct Sidebar: View {
     @Environment(AppModel.self) private var model
-    @State private var recentsExpanded = true
-    @State private var adminExpanded = true
+    @AppStorage("sidebar.recentsExpanded") private var recentsExpanded = true
+    @AppStorage("sidebar.adminExpanded") private var adminExpanded = false
 
     var body: some View {
         @Bindable var model = model
 
         List(selection: $model.selection) {
-            Section(AppSection.Group.lavoro.rawValue) {
+            Section {
                 rows(.lavoro)
             }
 
-            Section(AppSection.Group.strumenti.rawValue) {
+            Section {
                 rows(.strumenti)
+            } header: {
+                SidebarHeader("Strumenti")
             }
 
-            Section("Aperti di recente", isExpanded: $recentsExpanded) {
-                ForEach(model.recentQuotes) { quote in
-                    // Non selezionabile come sezione: il clic apre il preventivo
-                    // (nel prototipo l'elenco Preventivi).
-                    Button { model.selection = .preventivi } label: {
-                        RecentQuoteRow(quote: quote)
+            // Gruppi che si chiudono: quelli di sistema, come nel Finder e in Mail.
+            // La freccia compare passando sul titolo; apertura e chiusura usano
+            // la tendina animata di macOS (e rispettano «Riduci movimento»).
+            // Il loro stato resta salvato tra un'apertura e l'altra dell'app.
+            if !model.recentQuotes.isEmpty {
+                Section(isExpanded: $recentsExpanded) {
+                    ForEach(model.recentQuotes) { quote in
+                        RecentQuoteRow(quote: quote, isSelected: model.selection == .quote(quote.id))
+                            .tag(SidebarItem.quote(quote.id))
                     }
-                    .buttonStyle(.plain)
+                } header: {
+                    SidebarHeader("Recenti")
                 }
             }
 
             if model.isAdmin {
-                Section(AppSection.Group.admin.rawValue, isExpanded: $adminExpanded) {
+                Section(isExpanded: $adminExpanded) {
                     rows(.admin)
+                } header: {
+                    SidebarHeader("Amministrazione")
                 }
             }
         }
         .listStyle(.sidebar)
-        .safeAreaBar(edge: .top, spacing: 0) { header }
-        .safeAreaBar(edge: .bottom, spacing: 0) { footer }
+        .font(.df(.body))
+        .animation(Motion.smooth, value: model.recentIDs)
+        .safeAreaBar(edge: .top, spacing: 0) { SidebarTop() }
+        .safeAreaBar(edge: .bottom, spacing: 0) { SidebarBottom() }
         .navigationSplitViewColumnWidth(min: Theme.sidebarWidth.min,
                                         ideal: Theme.sidebarWidth.ideal,
                                         max: Theme.sidebarWidth.max)
@@ -47,145 +95,286 @@ struct Sidebar: View {
     @ViewBuilder
     private func rows(_ group: AppSection.Group) -> some View {
         ForEach(AppSection.allCases.filter { $0.group == group }) { section in
-            Label(section.title, systemImage: section.symbol)
-                .badge(model.badge(for: section))
-                .tag(section)
+            SectionRow(section: section,
+                       badge: model.badge(for: section),
+                       isSelected: model.selection == .section(section))
+                .tag(SidebarItem.section(section))
         }
-    }
-
-    // MARK: In cima
-
-    /// Logo e «Dieffe» con le grazie (come il menu laterale dell'iPhone),
-    /// poi il pulsante principale in vetro tinto.
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 10) {
-                Image("Logo")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 30, height: 30)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: -2) {
-                    Text("Dieffe")
-                        .font(.dfSerif(size: 22, weight: .semibold))
-                    Text("Preventivi")
-                        .font(.df(.caption))
-                        .foregroundStyle(.secondary)
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel("Dieffe Preventivi")
-                .accessibilityAddTraits(.isHeader)
-            }
-            .padding(.horizontal, 6)
-
-            Button {
-                model.showNewQuote = true
-            } label: {
-                Label("Nuovo preventivo", systemImage: "plus")
-                    .font(.df(.body).weight(.semibold))
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.glassProminent)
-            .controlSize(.large)
-            .help("Nuovo preventivo (⌘N)")
-        }
-        .padding(.horizontal, 12)
-        .padding(.top, 4)
-        .padding(.bottom, 10)
-    }
-
-    // MARK: In fondo
-
-    private var footer: some View {
-        VStack(spacing: 6) {
-            Button {
-                model.selection = .cestino
-            } label: {
-                HStack {
-                    Label("Cestino", systemImage: model.selection == .cestino ? "trash.fill" : "trash")
-                    Spacer()
-                    Text("\(model.badge(for: .cestino))")
-                        .font(.df(.caption).monospacedDigit())
-                        .foregroundStyle(.secondary)
-                }
-                .font(.df(.body))
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .background(model.selection == .cestino ? AnyShapeStyle(.fill.tertiary) : AnyShapeStyle(.clear),
-                        in: ConcentricRectangle())
-
-            UserCard()
-        }
-        .padding(.horizontal, 10)
-        .padding(.bottom, 10)
-        .containerShape(.rect(cornerRadius: 10))
     }
 }
 
-/// Riga di un preventivo aperto di recente: icona dello stato e titolo.
-private struct RecentQuoteRow: View {
-    let quote: QuoteSummary
+// MARK: - Righe dell'elenco
+
+/// Titolo di gruppo, discreto, come le barre laterali di sistema.
+private struct SidebarHeader: View {
+    let title: String
+    init(_ title: String) { self.title = title }
 
     var body: some View {
-        Label {
+        Text(title)
+            .font(.df(size: 11.5, weight: .semibold, relativeTo: .caption))
+            .foregroundStyle(.secondary)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Icona di una riga, centrata nella colonna delle icone. Contorno a riposo,
+/// piena quando la riga è selezionata (con il passaggio animato di SF Symbols).
+private struct SidebarIcon: View {
+    let symbol: String
+    let isSelected: Bool
+
+    var body: some View {
+        Image(systemName: symbol)
+            .symbolVariant(isSelected ? .fill : .none)
+            .contentTransition(.symbolEffect(.replace))
+            .font(.system(size: SidebarMetrics.iconPointSize, weight: .regular))
+            .foregroundStyle(isSelected ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+            .frame(width: SidebarMetrics.iconColumn, height: SidebarMetrics.iconColumn)
+    }
+}
+
+/// Riga di una sezione: icona, titolo, contatore di sistema a destra.
+private struct SectionRow: View {
+    let section: AppSection
+    let badge: Int
+    let isSelected: Bool
+
+    var body: some View {
+        HStack(spacing: SidebarMetrics.iconTextSpacing) {
+            SidebarIcon(symbol: section.symbol, isSelected: isSelected)
+            Text(section.title)
+                .lineLimit(1)
+        }
+        .badge(badge)
+        .help(section.shortcut.map { "\(section.title) (⌘\($0.character))" } ?? section.title)
+        .accessibilityLabel(section.title)
+    }
+}
+
+/// Preventivo aperto di recente: pallino del colore dello stato al posto
+/// dell'icona (un solo tocco di colore, non un'icona colorata per riga).
+private struct RecentQuoteRow: View {
+    @Environment(AppModel.self) private var model
+    let quote: QuoteSummary
+    let isSelected: Bool
+
+    var body: some View {
+        HStack(spacing: SidebarMetrics.iconTextSpacing) {
+            Circle()
+                // Sull'evidenziazione blu il colore dello stato si perde: bianco.
+                .fill(isSelected ? AnyShapeStyle(.white) : AnyShapeStyle(quote.status.color.gradient))
+                .frame(width: 7, height: 7)
+                .frame(width: SidebarMetrics.iconColumn, height: SidebarMetrics.iconColumn)
+                .accessibilityHidden(true)
             Text(quote.title)
                 .lineLimit(1)
                 .truncationMode(.tail)
-        } icon: {
-            Image(systemName: "doc.text")
-                .foregroundStyle(quote.status.color)
         }
-        .help("\(quote.code) · \(quote.title)")
+        .help("\(quote.code) · \(quote.title)\n\(quote.clientName ?? "") · \(quote.status.label)")
+        .accessibilityLabel("\(quote.title), \(quote.status.label)")
+        .contextMenu {
+            Button("Apri", systemImage: "doc.text") { model.selection = .quote(quote.id) }
+            Button("Copia codice", systemImage: "doc.on.doc") {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(quote.code, forType: .string)
+            }
+            Divider()
+            Button("Rimuovi dai recenti", systemImage: "minus.circle") {
+                model.removeFromRecents(quote.id)
+            }
+        }
     }
 }
 
-/// Utente in fondo alla barra laterale: avatar, nome, ruolo; il clic apre il menu.
-private struct UserCard: View {
+// MARK: - In cima
+
+/// Marchio e «Nuovo preventivo», fissi sopra l'elenco. Sotto i semafori: la
+/// barra degli strumenti di sistema occupa già quello spazio.
+private struct SidebarTop: View {
     @Environment(AppModel.self) private var model
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            brand
+            newQuote
+        }
+        .padding(.top, 2)
+        .padding(.bottom, 8)
+    }
+
+    /// Logo nella colonna delle icone (24 pt, centrato sulla colonna da 20),
+    /// «Dieffe» con le grazie nella colonna del testo.
+    private var brand: some View {
+        HStack(spacing: 0) {
+            Image("Logo")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 24, height: 24)
+                .frame(width: SidebarMetrics.iconColumn)
+                .padding(.leading, SidebarMetrics.iconLeading)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: -1) {
+                Text("Dieffe")
+                    .font(.dfSerif(size: 19, weight: .semibold))
+                Text("Ristrutturazioni")
+                    .font(.df(size: 11, relativeTo: .caption))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.leading, SidebarMetrics.iconTextSpacing)
+            Spacer(minLength: 0)
+        }
+        .frame(height: 40)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Dieffe Ristrutturazioni")
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Azione principale con l'aspetto di una riga, così resta nella griglia:
+    /// cerchio pieno del colore d'accento nella colonna delle icone, ⌘N a destra.
+    private var newQuote: some View {
+        SidebarActionRow(help: "Nuovo preventivo (⌘N)") {
+            model.showNewQuote = true
+        } icon: {
+            Image(systemName: "plus")
+                .font(.system(size: 10.5, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(width: 20, height: 20)
+                .background(Color.accentColor.gradient, in: Circle())
+        } title: {
+            Text("Nuovo preventivo")
+                .font(.df(.body).weight(.medium))
+        } trailing: {
+            Text("⌘N")
+                .font(.df(.caption))
+                .foregroundStyle(.tertiary)
+        }
+    }
+}
+
+/// Riga d'azione fuori dall'elenco (non selezionabile): stessa griglia e
+/// stessa evidenziazione delle righe di sistema, al passaggio e alla pressione.
+private struct SidebarActionRow<Icon: View, Title: View, Trailing: View>: View {
+    var help: String
+    var action: () -> Void
+    @ViewBuilder var icon: Icon
+    @ViewBuilder var title: Title
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        Button(action: action) {
+            // Con la barra stretta la scorciatoia lascia il posto al titolo intero.
+            ViewThatFits(in: .horizontal) {
+                content(showsTrailing: true)
+                content(showsTrailing: false)
+            }
+            .padding(.leading, SidebarMetrics.iconLeading - SidebarMetrics.highlightInset)
+            .padding(.trailing, SidebarMetrics.trailing - SidebarMetrics.highlightInset)
+            .frame(height: SidebarMetrics.rowHeight)
+            .contentShape(.rect(cornerRadius: SidebarMetrics.highlightRadius))
+        }
+        .buttonStyle(SidebarRowButtonStyle())
+        .padding(.horizontal, SidebarMetrics.highlightInset)
+        .help(help)
+    }
+
+    private func content(showsTrailing: Bool) -> some View {
+        HStack(spacing: SidebarMetrics.iconTextSpacing) {
+            icon.frame(width: SidebarMetrics.iconColumn)
+            title.lineLimit(1).fixedSize()
+            Spacer(minLength: 4)
+            if showsTrailing { trailing.fixedSize() }
+        }
+    }
+}
+
+/// Evidenziazione al passaggio del puntatore e alla pressione, con la molla `snappy`.
+private struct SidebarRowButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        SidebarRowHighlight(isPressed: configuration.isPressed) { configuration.label }
+    }
+}
+
+private struct SidebarRowHighlight<Content: View>: View {
+    var isPressed: Bool
+    @ViewBuilder var content: Content
+    @State private var hovering = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        content
+            .background {
+                RoundedRectangle(cornerRadius: SidebarMetrics.highlightRadius)
+                    .fill(.primary.opacity(isPressed ? 0.11 : hovering ? 0.06 : 0))
+            }
+            .onHover { hovering = $0 }
+            .animation(Motion.resolve(Motion.snappy, reduceMotion: reduceMotion), value: hovering)
+            .animation(Motion.resolve(Motion.snappy, reduceMotion: reduceMotion), value: isPressed)
+    }
+}
+
+// MARK: - In fondo
+
+/// La scheda dell'utente, fissa in fondo: avatar nella colonna delle icone,
+/// nome e ruolo nella colonna del testo, menu dell'account al clic.
+private struct SidebarBottom: View {
+    @Environment(AppModel.self) private var model
+    @State private var hovering = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Menu {
             Button("Profilo", systemImage: "person.crop.circle") {}
             Button("Impostazioni…", systemImage: "gearshape") {}
-                .keyboardShortcut(",")
             Divider()
-            Menu("Aspetto", systemImage: "circle.lefthalf.filled") {
-                Button("Automatico") {}
-                Button("Chiaro") {}
-                Button("Scuro") {}
+            Picker("Aspetto", systemImage: "circle.lefthalf.filled", selection: .constant(0)) {
+                Text("Automatico").tag(0)
+                Text("Chiaro").tag(1)
+                Text("Scuro").tag(2)
             }
             Divider()
-            Button("Esci", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {}
+            Button("Esci", systemImage: "rectangle.portrait.and.arrow.right") {}
         } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: SidebarMetrics.iconTextSpacing) {
                 Text(initials)
-                    .font(.df(size: 12, weight: .semibold))
+                    .font(.df(size: 10.5, weight: .semibold, relativeTo: .caption))
                     .foregroundStyle(.white)
-                    .frame(width: 30, height: 30)
+                    .frame(width: 26, height: 26)
                     .background(Color.accentColor.gradient, in: Circle())
-                VStack(alignment: .leading, spacing: 1) {
+                    .frame(width: SidebarMetrics.iconColumn)
+                VStack(alignment: .leading, spacing: 0) {
                     Text(model.userName)
-                        .font(.df(.body).weight(.semibold))
+                        .font(.df(.body).weight(.medium))
                         .lineLimit(1)
                     Text(model.userRole)
-                        .font(.df(.caption))
+                        .font(.df(size: 11, relativeTo: .caption))
                         .foregroundStyle(.secondary)
+                        .lineLimit(1)
                 }
-                Spacer(minLength: 0)
+                Spacer(minLength: 4)
                 Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.system(size: 9.5, weight: .semibold))
                     .foregroundStyle(.tertiary)
             }
-            .padding(8)
-            .contentShape(.rect)
+            .padding(.leading, SidebarMetrics.iconLeading - SidebarMetrics.highlightInset)
+            .padding(.trailing, SidebarMetrics.trailing - SidebarMetrics.highlightInset)
+            .frame(height: 44)
+            .contentShape(.rect(cornerRadius: SidebarMetrics.highlightRadius))
+            .background {
+                RoundedRectangle(cornerRadius: SidebarMetrics.highlightRadius)
+                    .fill(.primary.opacity(hovering ? 0.06 : 0))
+            }
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
-        .background(.fill.quinary, in: ConcentricRectangle())
+        .onHover { hovering = $0 }
+        .animation(Motion.resolve(Motion.snappy, reduceMotion: reduceMotion), value: hovering)
+        .padding(.horizontal, SidebarMetrics.highlightInset)
+        .padding(.top, 4)
+        .padding(.bottom, 8)
+        .help("Account, impostazioni e aspetto")
+        .accessibilityLabel("\(model.userName), \(model.userRole). Menu dell'account")
     }
 
     private var initials: String {

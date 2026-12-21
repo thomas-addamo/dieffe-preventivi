@@ -15,12 +15,11 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
         case admin = "Amministrazione"
     }
 
-    var group: Group? {
+    var group: Group {
         switch self {
         case .home, .preventivi, .extra, .clienti, .cantieri: .lavoro
-        case .listino, .comunicazioni, .statistiche: .strumenti
+        case .listino, .comunicazioni, .statistiche, .cestino: .strumenti
         case .utenti, .sessioni, .audit, .notifica: .admin
-        case .cestino: nil
         }
     }
 
@@ -42,7 +41,9 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    /// SF Symbols: nella barra laterale il sistema usa la versione piena quando la voce è selezionata.
+    /// SF Symbols scelti per avere lo stesso peso visivo (niente simboli con
+    /// assi, badge o dettagli fitti). La barra laterale usa la versione piena
+    /// (`.fill`) solo sulla voce selezionata.
     var symbol: String {
         switch self {
         case .home: "house"
@@ -50,14 +51,14 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
         case .extra: "doc.badge.plus"
         case .clienti: "person.2"
         case .cantieri: "hammer"
-        case .listino: "list.bullet.rectangle.portrait"
+        case .listino: "list.bullet.rectangle"
         case .comunicazioni: "envelope"
-        case .statistiche: "chart.bar.xaxis"
-        case .utenti: "person.crop.circle.badge.checkmark"
-        case .sessioni: "waveform.path.ecg"
-        case .audit: "scroll"
-        case .notifica: "bell.badge"
+        case .statistiche: "chart.bar"
         case .cestino: "trash"
+        case .utenti: "person.crop.circle"
+        case .sessioni: "laptopcomputer.and.iphone"
+        case .audit: "list.bullet.clipboard"
+        case .notifica: "bell"
         }
     }
 
@@ -72,7 +73,23 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
         case .listino: "6"
         case .comunicazioni: "7"
         case .statistiche: "8"
+        case .cestino: nil
         default: nil
+        }
+    }
+}
+
+/// Una voce selezionabile della barra laterale: una sezione o un preventivo
+/// aperto di recente. Un solo tipo di selezione = frecce della tastiera,
+/// evidenziazione e VoiceOver uguali per tutte le righe.
+enum SidebarItem: Hashable {
+    case section(AppSection)
+    case quote(String)
+
+    var section: AppSection {
+        switch self {
+        case .section(let section): section
+        case .quote: .preventivi
         }
     }
 }
@@ -81,7 +98,7 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
 @Observable
 @MainActor
 final class AppModel {
-    var selection: AppSection? = .home
+    var selection: SidebarItem? = .section(.home)
     var quotes: [QuoteSummary] = SampleData.quotes
     var searchText = ""
     var showNewQuote = false
@@ -93,13 +110,26 @@ final class AppModel {
     init() {
         // Per gli screenshot: -DieffeSection preventivi
         if let raw = UserDefaults.standard.string(forKey: "DieffeSection"), let section = AppSection(rawValue: raw) {
-            selection = section
+            selection = .section(section)
         }
     }
 
+    var recentIDs: [String] = SampleData.recentIDs
+
     var recentQuotes: [QuoteSummary] {
-        SampleData.recentIDs.compactMap { id in quotes.first { $0.id == id } }
+        recentIDs.compactMap { id in quotes.first { $0.id == id } }
     }
+
+    var currentSection: AppSection { selection?.section ?? .home }
+
+    func select(_ section: AppSection) { selection = .section(section) }
+
+    func removeFromRecents(_ id: String) {
+        recentIDs.removeAll { $0 == id }
+        if selection == .quote(id) { select(.preventivi) }
+    }
+
+    func quote(_ id: String) -> QuoteSummary? { quotes.first { $0.id == id } }
 
     /// Contatore accanto alla voce della barra laterale (0 = nessun contatore).
     func badge(for section: AppSection) -> Int {
@@ -113,7 +143,10 @@ final class AppModel {
 
     func subtitle(for section: AppSection) -> String {
         switch section {
-        case .home: return Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "it_IT"))).capitalized
+        case .home:
+            // «Lunedì 21 dicembre»: in italiano maiuscola solo la prima lettera.
+            let text = Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "it_IT")))
+            return text.prefix(1).uppercased() + text.dropFirst()
         case .preventivi:
             let all = quotes.filter { !$0.isExtra }
             let toSend = all.filter { $0.status == .draft }.count

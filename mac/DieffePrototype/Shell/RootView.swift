@@ -12,7 +12,7 @@ struct RootView: View {
             Sidebar()
         } detail: {
             NavigationStack {
-                SectionScreen(section: model.selection ?? .home)
+                SectionScreen(item: model.selection ?? .section(.home))
                     .id(model.selection) // ogni sezione rientra con la sua animazione
             }
         }
@@ -24,7 +24,21 @@ struct RootView: View {
 /// Una sezione: titolo e sottotitolo nella barra, comandi comuni, contenuto.
 struct SectionScreen: View {
     @Environment(AppModel.self) private var model
-    let section: AppSection
+    let item: SidebarItem
+
+    private var section: AppSection { item.section }
+
+    private var title: String {
+        if case .quote(let id) = item, let quote = model.quote(id) { return quote.title }
+        return section.title
+    }
+
+    private var subtitle: String {
+        if case .quote(let id) = item, let quote = model.quote(id) {
+            return [quote.code, quote.clientName].compactMap { $0 }.joined(separator: " · ")
+        }
+        return model.subtitle(for: section)
+    }
 
     var body: some View {
         @Bindable var model = model
@@ -32,8 +46,8 @@ struct SectionScreen: View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Theme.pageFill)
-            .navigationTitle(section.title)
-            .navigationSubtitle(model.subtitle(for: section))
+            .navigationTitle(title)
+            .navigationSubtitle(subtitle)
             .toolbar { PageToolbar() }
             .sheet(isPresented: $model.showNewQuote) {
                 NewQuotePlaceholder()
@@ -43,7 +57,7 @@ struct SectionScreen: View {
     @ViewBuilder
     private var content: some View {
         // Le schermate vere arrivano nei passi successivi del prototipo.
-        ComingSoonView(section: section)
+        ComingSoonView(title: title, symbol: item == .section(section) ? section.symbol : "doc.text")
             .pageEntrance()
     }
 }
@@ -82,15 +96,17 @@ struct PageToolbar: ToolbarContent {
 
 /// Segnaposto di una sezione non ancora disegnata nel prototipo.
 private struct ComingSoonView: View {
-    let section: AppSection
+    let title: String
+    let symbol: String
 
     var body: some View {
         ContentUnavailableView {
             Label {
-                Text(section.title)
+                Text(title)
                     .font(.dfSerif(size: 26))
+                    .multilineTextAlignment(.center)
             } icon: {
-                Image(systemName: section.symbol)
+                Image(systemName: symbol)
                     .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(Color.accentColor)
             }

@@ -42,11 +42,11 @@ struct AppCommands: Commands {
         ToolbarCommands()
         CommandMenu("Vai") {
             ForEach(AppSection.allCases.filter { $0.shortcut != nil }) { section in
-                Button(section.title) { model.selection = section }
+                Button(section.title) { model.select(section) }
                     .keyboardShortcut(section.shortcut!)
             }
             Divider()
-            Button("Cestino") { model.selection = .cestino }
+            Button("Cestino") { model.select(.cestino) }
                 .keyboardShortcut(.delete, modifiers: [.command, .shift])
         }
     }
