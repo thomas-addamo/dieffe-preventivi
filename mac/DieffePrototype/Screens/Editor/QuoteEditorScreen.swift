@@ -16,8 +16,10 @@ struct QuoteEditorScreen: View {
 
     @State private var ui = EditorUI()
     @State private var metrics = EditorMetrics()
-    @AppStorage("editor.inspector") private var showInspector = true
-    @AppStorage("editor.inspectorTab") private var tab: InspectorTab = .summary
+    // Non si ricordano: aprendo un preventivo, o passando alla sua scheda, a
+    // destra c'è sempre il Riepilogo (Thomas, 2026-12-22).
+    @State private var showInspector = true
+    @State private var tab: InspectorTab = .summary
     @FocusState private var focus: EditorField?
 
     /// Senza le sezioni: così scrivere una voce non ridisegna barra, avvisi e menu.
@@ -66,6 +68,7 @@ struct QuoteEditorScreen: View {
             model.close()
         }
         .onChange(of: focus) { _, field in focusChanged(field) }
+        .onChange(of: app.tabExits) { open(.summary) }
         .onChange(of: model.isReadOnly) { _, readOnly in if readOnly { focus = nil } }
         .focusedSceneValue(\.editorCommands, commands)
         .sheet(isPresented: $ui.showPDF) { PDFPreviewSheet(quote: model.quote) }

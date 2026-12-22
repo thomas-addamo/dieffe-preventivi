@@ -40,15 +40,82 @@ enum SidebarMetrics {
 /// In cima (fissi): marchio Dieffe, «Nuovo preventivo».
 /// Elenco (scorre): sezioni di lavoro · Strumenti · Recenti · Amministrazione (chiusa).
 /// In fondo (fisso): la scheda dell'utente.
+///
+/// La freccia accanto a «Preventivi» fa scorrere via il menu e porta dentro
+/// l'elenco dei preventivi (`SidebarQuotes`). Il menu resta vivo fuori vista,
+/// così tornando indietro è come lo si era lasciato.
 struct Sidebar: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var width = Theme.sidebarWidth.ideal
+    /// Fuori vista del tutto: solo allora il menu si spegne (Tab non ci entra).
+    @State private var menuIsAway = false
+    /// Cresce a ogni ritorno dall'elenco: il menu riprende la tastiera.
+    @State private var returns = 0
+
+    var body: some View {
+        let isOpen = model.showsQuoteList
+
+        ZStack {
+            SidebarMenu(returns: returns)
+                .disabled(menuIsAway)
+                .accessibilityHidden(isOpen)
+                .allowsHitTesting(!isOpen)
+                .offset(x: isOpen && !reduceMotion ? -width : 0)
+                .opacity(isOpen && reduceMotion ? 0 : 1)
+            if isOpen {
+                SidebarQuotes {
+                    model.showsQuoteList = false
+                    returns += 1
+                }
+                    .transition(reduceMotion ? .opacity : .move(edge: .trailing))
+            }
+        }
+        .animation(Motion.resolve(Motion.smooth, reduceMotion: reduceMotion), value: isOpen)
+        .clipShape(ColumnClip())
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .safeAreaBar(edge: .bottom, spacing: 0) { SidebarBottom() }
+        .navigationSplitViewColumnWidth(min: Theme.sidebarWidth.min,
+                                        ideal: Theme.sidebarWidth.ideal,
+                                        max: Theme.sidebarWidth.max)
+        .task(id: isOpen) {
+            guard isOpen else { menuIsAway = false; return }
+            try? await Task.sleep(for: .milliseconds(400))
+            if !Task.isCancelled { menuIsAway = true }
+        }
+        // Dall'elenco i recenti si aggiornano solo se ci si ferma su un
+        // preventivo: scorrendo con le frecce non si riempiono di passaggi.
+        .task(id: model.selection) {
+            guard isOpen, case .quote(let id) = model.selection else { return }
+            try? await Task.sleep(for: .seconds(1))
+            if !Task.isCancelled { model.openQuote(id) }
+        }
+    }
+}
+
+/// Taglia ai lati (chi scorre non esce sulla pagina), non sopra e sotto, dove
+/// l'elenco passa dietro alla barra della finestra.
+private struct ColumnClip: Shape {
+    func path(in rect: CGRect) -> Path { Path(rect.insetBy(dx: 0, dy: -400)) }
+}
+
+// MARK: - Menu
+
+private struct SidebarMenu: View {
+    @Environment(AppModel.self) private var model
+    @FocusState private var focus: Bool?
+    @State private var pick: KeepsFocus<Bool>.Pick?
+    let returns: Int
     @AppStorage("sidebar.recentsExpanded") private var recentsExpanded = true
     @AppStorage("sidebar.adminExpanded") private var adminExpanded = false
 
     var body: some View {
-        @Bindable var model = model
+        let selection = Binding { model.selection } set: { item in
+            pick = .init(field: true)
+            model.selection = item
+        }
 
-        List(selection: $model.selection) {
+        List(selection: selection) {
             Section {
                 rows(.lavoro)
             }
@@ -66,7 +133,7 @@ struct Sidebar: View {
             if !model.recentQuotes.isEmpty {
                 Section(isExpanded: $recentsExpanded) {
                     ForEach(model.recentQuotes) { quote in
-                        RecentQuoteRow(quote: quote, isSelected: model.selection == .quote(quote.id))
+                        RecentQuoteRow(quote: quote)
                             .tag(SidebarItem.quote(quote.id))
                     }
                 } header: {
@@ -86,10 +153,18 @@ struct Sidebar: View {
         .font(.df(.body))
         .animation(Motion.smooth, value: model.recentIDs)
         .safeAreaBar(edge: .top, spacing: 0) { SidebarTop() }
-        .safeAreaBar(edge: .bottom, spacing: 0) { SidebarBottom() }
-        .navigationSplitViewColumnWidth(min: Theme.sidebarWidth.min,
-                                        ideal: Theme.sidebarWidth.ideal,
-                                        max: Theme.sidebarWidth.max)
+        .focused($focus, equals: true)
+        .modifier(KeepsFocus(focus: $focus, pick: pick))
+        .task(id: returns) {
+            guard returns > 0 else { return }
+            try? await Task.sleep(for: .milliseconds(50))
+            focus = true
+        }
+        .onKeyPress(.rightArrow) {
+            guard model.selection == .section(.preventivi) else { return .ignored }
+            model.showsQuoteList = true
+            return .handled
+        }
     }
 
     @ViewBuilder
@@ -97,7 +172,8 @@ struct Sidebar: View {
         ForEach(AppSection.allCases.filter { $0.group == group }) { section in
             SectionRow(section: section,
                        badge: model.badge(for: section),
-                       isSelected: model.selection == .section(section))
+                       isSelected: model.selection == .section(section),
+                       openList: section == .preventivi ? { model.showsQuoteList = true } : nil)
                 .tag(SidebarItem.section(section))
         }
     }
@@ -139,16 +215,59 @@ private struct SectionRow: View {
     let section: AppSection
     let badge: Int
     let isSelected: Bool
+    /// Se c'è, a destra compare la freccia che apre l'elenco.
+    var openList: (() -> Void)?
 
     var body: some View {
         HStack(spacing: SidebarMetrics.iconTextSpacing) {
             SidebarIcon(symbol: section.symbol, isSelected: isSelected)
             Text(section.title)
                 .lineLimit(1)
+            if let openList {
+                // Qui il numero lo mettiamo noi: quello di sistema starebbe
+                // sempre in fondo, dopo la freccia.
+                Spacer(minLength: 0)
+                HStack(spacing: 2) {
+                    if badge > 0 {
+                        Text(badge, format: .number)
+                            .font(.system(size: 11))
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                    }
+                    ListArrow(action: openList)
+                }
+                .padding(.trailing, -6)
+            }
         }
-        .badge(badge)
+        .badge(openList == nil ? badge : 0)
         .help(section.shortcut.map { "\(section.title) (⌘\($0.character))" } ?? section.title)
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(section.title)
+        .accessibilityValue(badge > 0 ? "\(badge)" : "")
+        .accessibilityActions {
+            if let openList { Button("Mostra elenco preventivi", action: openList) }
+        }
+    }
+}
+
+/// Freccia in un quadratino che si accende al passaggio del puntatore.
+private struct ListArrow: View {
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "chevron.right")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .frame(width: 24, height: 22)
+                .background(.primary.opacity(hovering ? 0.1 : 0), in: .rect(cornerRadius: 6))
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .animation(Motion.reduced, value: hovering)
+        .help("Elenco preventivi (⇧⌘2)")
     }
 }
 
@@ -156,18 +275,11 @@ private struct SectionRow: View {
 /// dell'icona (un solo tocco di colore, non un'icona colorata per riga).
 private struct RecentQuoteRow: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.openWindow) private var openWindow
     let quote: QuoteSummary
-    let isSelected: Bool
 
     var body: some View {
-        HStack(spacing: SidebarMetrics.iconTextSpacing) {
-            Circle()
-                // Sull'evidenziazione blu il colore dello stato si perde: bianco.
-                .fill(isSelected ? AnyShapeStyle(.white) : AnyShapeStyle(quote.status.color.gradient))
-                .frame(width: 7, height: 7)
-                .frame(width: SidebarMetrics.iconColumn, height: SidebarMetrics.iconColumn)
-                .accessibilityHidden(true)
+        HStack(alignment: .firstTextBaseline, spacing: SidebarMetrics.iconTextSpacing) {
+            StatusDot(status: quote.status)
             Text(quote.title)
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -175,14 +287,7 @@ private struct RecentQuoteRow: View {
         .help("\(quote.code) · \(quote.title)\n\(quote.clientName ?? "") · \(quote.status.label)")
         .accessibilityLabel("\(quote.title), \(quote.status.label)")
         .contextMenu {
-            Button("Apri", systemImage: "doc.text") { model.selection = .quote(quote.id) }
-            Button("Apri in una nuova scheda", systemImage: "plus.rectangle.on.rectangle") {
-                openWindow(id: "main", value: quote.id)
-            }
-            Button("Copia codice", systemImage: "doc.on.doc") {
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(quote.code, forType: .string)
-            }
+            SidebarQuoteMenu(quote: quote)
             Divider()
             Button("Rimuovi dai recenti", systemImage: "minus.circle") {
                 model.removeFromRecents(quote.id)
@@ -258,7 +363,7 @@ private struct SidebarTop: View {
 
 /// Riga d'azione fuori dall'elenco (non selezionabile): stessa griglia e
 /// stessa evidenziazione delle righe di sistema, al passaggio e alla pressione.
-private struct SidebarActionRow<Icon: View, Title: View, Trailing: View>: View {
+struct SidebarActionRow<Icon: View, Title: View, Trailing: View>: View {
     var help: String
     var action: () -> Void
     @ViewBuilder var icon: Icon

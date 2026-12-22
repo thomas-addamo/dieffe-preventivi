@@ -153,6 +153,10 @@ final class AppModel {
     var searchText = ""
     var showNewQuote = false
     var showNotifications = false
+    /// L'elenco dei preventivi al posto del menu nella barra laterale.
+    var showsQuoteList = false
+    /// Cresce ogni volta che si lascia questa scheda del Mac per un'altra.
+    var tabExits = 0
     var isAdmin = true
     var userName = "Thomas Addamo"
     var userRole = "Amministratore"
@@ -163,7 +167,8 @@ final class AppModel {
             selection = .quote(quoteID)
             return
         }
-        // Per gli screenshot: -DieffeSection preventivi · -DieffeQuote q1
+        // Per gli screenshot: -DieffeSection preventivi · -DieffeQuote q1 · -DieffeQuoteList YES
+        showsQuoteList = UserDefaults.standard.bool(forKey: "DieffeQuoteList")
         if let raw = UserDefaults.standard.string(forKey: "DieffeSection"), let section = AppSection(rawValue: raw) {
             selection = .section(section)
         }

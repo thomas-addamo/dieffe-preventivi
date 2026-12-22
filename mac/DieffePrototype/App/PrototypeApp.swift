@@ -40,22 +40,44 @@ struct MainWindow: View {
         RootView()
             .environment(model)
             .focusedSceneValue(\.appModel, model)
-            .background(WindowTabbing())
+            .background(WindowTabbing { model.tabExits += 1 })
     }
 }
 
 /// Le finestre dell'app si uniscono in schede, come Safari e il Finder.
 private struct WindowTabbing: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSView {
-        let view = NSView()
-        DispatchQueue.main.async {
-            view.window?.tabbingIdentifier = "dieffe"
-            view.window?.tabbingMode = .preferred
-        }
-        return view
-    }
+    /// Si è passati a un'altra scheda della stessa finestra (non a un'altra app).
+    let onTabHidden: () -> Void
 
+    func makeNSView(context: Context) -> NSView { Probe(onTabHidden: onTabHidden) }
     func updateNSView(_ nsView: NSView, context: Context) {}
+
+    private final class Probe: NSView {
+        private let onTabHidden: () -> Void
+
+        init(onTabHidden: @escaping () -> Void) {
+            self.onTabHidden = onTabHidden
+            super.init(frame: .zero)
+        }
+
+        @available(*, unavailable) required init?(coder: NSCoder) { nil }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            NotificationCenter.default.removeObserver(self)
+            guard let window else { return }
+            window.tabbingIdentifier = "dieffe"
+            window.tabbingMode = .preferred
+            NotificationCenter.default.addObserver(self, selector: #selector(visibilityChanged),
+                                                   name: NSWindow.didChangeOcclusionStateNotification, object: window)
+        }
+
+        @objc private func visibilityChanged() {
+            guard let window, !window.occlusionState.contains(.visible),
+                  let selected = window.tabGroup?.selectedWindow, selected !== window else { return }
+            onTabHidden()
+        }
+    }
 }
 
 extension FocusedValues {
@@ -84,6 +106,10 @@ struct AppCommands: Commands {
                     .keyboardShortcut(section.shortcut!)
             }
             Divider()
+            Button(model?.showsQuoteList == true ? "Torna al menu laterale" : "Elenco preventivi nel menu laterale") {
+                model?.showsQuoteList.toggle()
+            }
+            .keyboardShortcut("2", modifiers: [.command, .shift])
             Button("Cestino") { model?.select(.cestino) }
                 .keyboardShortcut(.delete, modifiers: [.command, .shift])
         }

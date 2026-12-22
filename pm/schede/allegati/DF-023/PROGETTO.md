@@ -94,6 +94,11 @@ Ci stanno sopra il logo, il «+» di Nuovo preventivo, le icone delle voci, i pa
 
 - **In cima, fissi:** logo + «Dieffe» (Serif) / «Ristrutturazioni» (non «Preventivi», che ripeteva la voce sotto). Poi **Nuovo preventivo** come riga, non come pulsante pieno a tutta larghezza (troppo pesante): cerchio blu con «+» nella colonna delle icone e «⌘N» a destra. Al passaggio del puntatore si accende come una riga. Se la barra è stretta, «⌘N» sparisce e il titolo resta intero.
 - **Lavoro** (senza titolo, è il gruppo principale): Home · Preventivi · Lavori extra · Clienti · Cantieri.
+- **Freccia su «Preventivi» → elenco nella barra** (chiesto da Thomas il 2026-12-22, come nell'app Electron; codice: `Shell/SidebarQuotes.swift`). Il menu esce a sinistra e l'elenco entra da destra; la scheda utente resta ferma. In cima «‹ Preventivi» con il numero, poi «Cerca preventivo»; righe con pallino dello stato, titolo e «Cliente · codice»; «+1» arancione apre i lavori extra sotto la riga. Cliccare la riga «Preventivi» (non la freccia) apre la pagina, come prima.
+  - Tastiera: → su «Preventivi» o ⇧⌘2 aprono; ↑↓ passano da un preventivo all'altro; Invio nella ricerca apre il primo; Esc cancella la ricerca, poi torna al menu; ← torna al menu.
+  - Aprendo un preventivo il Mac sposta da solo il cursore in un campo della pagina: `KeepsFocus` lo lascia nella barra se la scelta è partita da lì.
+  - I Recenti si aggiornano dopo 1 secondo su un preventivo, così scorrere l'elenco con le frecce non li riempie.
+  - Nell'app Electron c'è la stessa freccia su Cantieri: da fare con la pagina Cantieri.
 - **Strumenti:** Listino · Comunicazioni · Statistiche · **Cestino** (ora è una voce vera, con il suo numero, non un pulsante in fondo).
 - **Recenti** (apribile): i 5 ultimi preventivi, come **righe vere**. Si selezionano, si scorrono con le frecce, li legge VoiceOver. Il pallino ha il colore dello stato (bianco sulla riga selezionata). Clic destro: Apri, Copia codice, Rimuovi dai recenti. Aperto, il preventivo mostra nel titolo il nome, il codice e il cliente.
 - **Amministrazione** (solo admin, apribile, **chiusa di partenza**): Utenti · Sessioni attive · Audit log · Invia notifica.
@@ -258,6 +263,7 @@ Stessa anima dell'iPhone (`ios/Dieffe/Native/Home/`), impaginata da Mac. **Una s
   - preventivi aperti nelle **schede vere del Mac** (come Safari e Finder): la fila compare con due o più preventivi aperti, le schede si trascinano e si staccano in una finestra;
   - voci **come oggi**, descrizione sopra e numeri sotto;
   - **Sopralluogo e Assistente nel pannello di destra**, con tre linguette in alto: Riepilogo · Sopralluogo · Assistente; niente pulsante che galleggia;
+  - il pannello **parte sempre aperto sul Riepilogo** (Thomas, 2026-12-22): aprendo un preventivo e tornando alla sua scheda del Mac. Non ricorda né l'ultima linguetta né se era chiuso; passando a un'altra app e tornando, invece, resta com'era;
   - **IVA solo nel riepilogo**; nel quarto riquadro dell'intestazione va lo **Stato**.
 
 - Riuso: `QuoteEditorModel.swift`, `EditorForms.swift`, `ItemEditView.swift`, `RichText.swift` dell'iPhone.

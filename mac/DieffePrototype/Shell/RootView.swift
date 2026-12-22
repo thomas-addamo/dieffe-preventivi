@@ -24,6 +24,7 @@ struct RootView: View {
             }
         }
         .navigationSplitViewStyle(.balanced)
+        .onChange(of: model.showsQuoteList) { _, shows in if shows, columns == .detailOnly { columns = .all } }
         .searchable(text: $model.searchText, placement: .toolbar, prompt: "Cerca preventivi, clienti, cantieri")
         .sheet(isPresented: $model.showNewQuote) { NewQuotePlaceholder() }
     }
