@@ -2,7 +2,7 @@ import SwiftUI
 import WebKit
 
 /// Impostazioni dell'app iPhone: in un foglio (dal menu profilo) oppure
-/// dentro la navigazione (Altro › App iPhone, Profilo › App iPhone).
+/// dentro la navigazione (menu › App iPhone, Impostazioni › App iPhone).
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss

@@ -74,7 +74,7 @@ export const IPHONE_GUIDE = `
 DIEFFE PER IPHONE — guida rapida
 
 NAVIGAZIONE
-- Barra in basso: Home, Clienti, Cantieri.
+- Barra in basso: Home, Clienti, Cantieri, Impostazioni.
 - Menu laterale: tocca le tre righe in alto a sinistra, oppure trascina il dito dal bordo sinistro. Contiene Recenti, Lavori extra, Statistiche, Comunicazioni, Cestino; per l'amministratore Invia notifica, Utenti, Impostazioni azienda; e poi Aiuto e "App iPhone". In basso il tuo profilo e "Nuovo preventivo".
 - Notifiche: campanella in alto nella Home.
 
@@ -101,7 +101,7 @@ CLIENTI, CANTIERI
 
 ALTRO
 - Comunicazioni: lettere su carta intestata. Se una lettera ha una formattazione avanzata, il testo si modifica dal sito o dal Mac.
-- Profilo (menu laterale, in basso): nome, password, tema, notifiche su questo iPhone, Esci.
-- App iPhone (menu laterale): blocco con Face ID, ricarica i dati, svuota cache, versione.
+- Impostazioni (barra in basso): profilo, password, tema, Face ID, notifiche su questo iPhone, correzione automatica, Aiuto, Esci; per gli amministratori anche Impostazioni azienda.
+- App iPhone (menu laterale o Impostazioni): blocco con Face ID, ricarica i dati, svuota cache, versione.
 - Aiuto: "Assistente" (questa chat) e "Amministratore" per scrivere un problema o una richiesta.
 `.trim();

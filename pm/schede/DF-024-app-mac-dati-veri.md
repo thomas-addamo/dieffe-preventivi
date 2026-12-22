@@ -33,7 +33,7 @@ Thomas ha chiesto tutto insieme: questa scheda collega **tutte** le pagine (anch
 - `upsertItem` salva anche la sezione: una voce spostata non resta in quella vecchia.
 - `generateQuoteCode` salta i numeri già usati.
 
-**Sono sul ramo `dev`, non online**: finché non si pubblica, con «Dati veri» Sessioni attive e Audit log restano vuoti e l'IA dell'Aiuto usa la guida del sito.
+**Online dalla 4.17.0 (22/12)**: Sessioni attive, Audit log e guida dell'IA per la nuova app Mac hanno il server che serve.
 
 ### Senza connessione (2026-12-22)
 - Una copia cifrata dei dati (elenchi, tutti i preventivi, cantieri) sta sul Mac: chiave nel Portachiavi, si cancella uscendo dall'account; niente si conserva con «Visualizza come».
@@ -79,3 +79,4 @@ Trovati e corretti: una rilettura già in corso poteva coprire una modifica appe
 |---|---|
 | 2026-12-22 | Presa in carico, costruita e provata sulla copia |
 | 2026-12-22 | Senza connessione; «Dieffe» 5.0.0 installata solo sul Mac di Thomas, dati veri in scrittura |
+| 2026-12-22 | Ritocchi chiesti da Thomas: IA sulle voci, avviso IVA nelle note, correzione automatica, prezzo suggerito mentre si scrive, dettagli della firma con «Annulla accettazione», vista come altro utente, scorrimento dei preventivi lunghi (da circa 40 a 8 ms per passo), copyright. iPhone: Impostazioni nella barra in basso (da pubblicare) |

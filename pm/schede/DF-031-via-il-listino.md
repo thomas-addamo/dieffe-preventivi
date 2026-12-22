@@ -36,3 +36,6 @@ Nessuna migrazione: la tabella `price_list_items` resta, vuota e non usata. Il 2
 
 ## 6. Pubblicazione della 4.17.0
 Su `main` sono andati sito, server, iPhone, menu Electron e `pm/`. Il progetto della nuova app Mac (`mac/`) resta solo su `dev`: per gli altri non esce ancora. Nessuna nuova Release di Electron: nel menu dell'app installata «Listino» resta fino al prossimo aggiornamento e porta a Preventivi.
+
+- **Sito e server:** `a8dd876` su `main`, online il 22/12; `/listino` porta a Preventivi.
+- **Voci cancellate il 22/12, dopo la pubblicazione e con l'ok esplicito di Thomas:** 1.172 su 1.172 in `price_list_items` (nessuna tabella dipendeva da loro). Prima e dopo identici: 44 preventivi, 176 sezioni, 657 voci, 38 clienti, stessa somma degli importi. La tabella vuota resta.
