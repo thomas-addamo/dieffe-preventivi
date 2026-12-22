@@ -3,19 +3,19 @@ import SwiftUI
 /// Prototipo dell'app Mac nativa (DF-023): dati finti, nessuna chiamata al server.
 @main
 struct PrototypeApp: App {
-    @State private var model = AppModel()
-
     var body: some Scene {
-        WindowGroup("Dieffe", id: "main") {
-            RootView()
-                .environment(model)
+        // Una finestra per scheda del Mac (decisione di Thomas, PROGETTO §7.4):
+        // senza valore è la finestra normale, con l'id di un preventivo si apre
+        // su quel preventivo, in una scheda accanto.
+        WindowGroup("Dieffe", id: "main", for: String.self) { $quoteID in
+            MainWindow(quoteID: quoteID)
                 .preferredColorScheme(Self.forcedScheme)
                 .frame(minWidth: Theme.windowMin.width, minHeight: Theme.windowMin.height)
         }
         .defaultSize(Theme.windowDefault)
         .windowResizability(.contentMinSize)
         .windowToolbarStyle(.unified)
-        .commands { AppCommands(model: model) }
+        .commands { AppCommands() }
     }
 
     /// Per gli screenshot: -DieffeAppearance dark | light
@@ -28,25 +28,63 @@ struct PrototypeApp: App {
     }
 }
 
+/// Una finestra: il suo stato (selezione) e i dati condivisi.
+struct MainWindow: View {
+    @State private var model: AppModel
+
+    init(quoteID: String?) {
+        _model = State(initialValue: AppModel(openQuote: quoteID))
+    }
+
+    var body: some View {
+        RootView()
+            .environment(model)
+            .focusedSceneValue(\.appModel, model)
+            .background(WindowTabbing())
+    }
+}
+
+/// Le finestre dell'app si uniscono in schede, come Safari e il Finder.
+private struct WindowTabbing: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        DispatchQueue.main.async {
+            view.window?.tabbingIdentifier = "dieffe"
+            view.window?.tabbingMode = .preferred
+        }
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {}
+}
+
+extension FocusedValues {
+    @Entry var appModel: AppModel?
+}
+
 /// Barra dei menu: le stesse voci e scorciatoie dell'app di oggi (electron/menu.ts).
 struct AppCommands: Commands {
-    let model: AppModel
+    @FocusedValue(\.appModel) private var model
+    @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
-            Button("Nuovo preventivo") { model.showNewQuote = true }
+            Button("Nuovo preventivo") { model?.showNewQuote = true }
                 .keyboardShortcut("n")
+            Button("Nuova scheda") { openWindow(id: "main") }
+                .keyboardShortcut("t")
         }
         SidebarCommands()
         InspectorCommands()
         ToolbarCommands()
+        EditorMenu()
         CommandMenu("Vai") {
             ForEach(AppSection.allCases.filter { $0.shortcut != nil }) { section in
-                Button(section.title) { model.select(section) }
+                Button(section.title) { model?.select(section) }
                     .keyboardShortcut(section.shortcut!)
             }
             Divider()
-            Button("Cestino") { model.select(.cestino) }
+            Button("Cestino") { model?.select(.cestino) }
                 .keyboardShortcut(.delete, modifiers: [.command, .shift])
         }
     }

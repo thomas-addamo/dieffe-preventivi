@@ -17,6 +17,7 @@ import SwiftUI
 /// selezione. Il clic destro vale per tutta la selezione.
 struct QuotesScreen: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.openWindow) private var openWindow
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var status: QuoteStatus?
@@ -218,7 +219,8 @@ struct QuotesScreen: View {
         listFocused = true
         let event = NSApp.currentEvent
         if (event?.clickCount ?? 1) >= 2 {
-            model.openQuote(id)
+            // ⌘ + doppio clic: in una scheda nuova, come nel Finder.
+            if event?.modifierFlags.contains(.command) == true { openInNewTab(id) } else { model.openQuote(id) }
             return
         }
         let flags = event?.modifierFlags ?? []
@@ -271,6 +273,11 @@ struct QuotesScreen: View {
         }
     }
 
+    private func openInNewTab(_ id: String) {
+        model.openQuote(id, inNewTab: true)
+        openWindow(id: "main", value: id)
+    }
+
     // MARK: Clic destro
 
     /// Se la riga fa parte della selezione, il menu vale per tutti i selezionati.
@@ -280,6 +287,7 @@ struct QuotesScreen: View {
         let single = targets.count == 1
         if single {
             Button("Apri", systemImage: "arrow.up.forward.square") { model.openQuote(id) }
+            Button("Apri in una nuova scheda", systemImage: "plus.rectangle.on.rectangle") { openInNewTab(id) }
             Divider()
         }
         Menu("Cambia stato", systemImage: "circle.dashed") {

@@ -1,0 +1,373 @@
+import SwiftUI
+
+/// Una sezione: testata con lettera, titolo e totale; nota; tabella delle voci.
+struct EditorSectionCard: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let section: EditorSection
+    let model: QuoteEditorModel
+    let ui: EditorUI
+    let focus: EditorFocus
+    let metrics: EditorMetrics
+
+    private var isReadOnly: Bool { model.isReadOnly }
+    private var collapsed: Bool { ui.collapsedSections.contains(section.id) }
+    /// Blu come sul sito, viola per le opzionali.
+    private var tint: Color { section.isOptional ? .purple : .accentColor }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header
+            if !collapsed {
+                VStack(spacing: 0) {
+                    note
+                    if section.lumpSum { lumpSum }
+                    if !section.items.isEmpty { columnTitles }
+                    ForEach(section.items) { item in
+                        EditorItemRow(item: item, number: number(of: item), sectionID: section.id,
+                                      countsInTotal: !section.lumpSum, model: model, ui: ui, focus: focus, metrics: metrics)
+                            .transition(.opacity.combined(with: .move(edge: .top)))
+                    }
+                    .reorderable(collectionID: section.id)
+                    if section.items.isEmpty { empty }
+                    if !isReadOnly { footer }
+                }
+                .transition(.opacity)
+            }
+        }
+        .background(Theme.cardFill)
+        .clipShape(.rect(cornerRadius: Theme.cardRadius))
+        .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).strokeBorder(Theme.hairline, lineWidth: 0.5))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Sezione \(section.code), \(section.title)")
+    }
+
+    private func number(of item: EditorItem) -> String {
+        "\(section.code).\((section.items.firstIndex { $0.id == item.id } ?? 0) + 1)"
+    }
+
+    private func animate(_ change: () -> Void) {
+        withAnimation(Motion.resolve(Motion.smooth, reduceMotion: reduceMotion), change)
+    }
+
+    // MARK: Testata
+
+    private var header: some View {
+        HStack(spacing: metrics.gap) {
+            HStack(spacing: 2) {
+                if !isReadOnly {
+                    Image(systemName: "line.3.horizontal")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.tertiary)
+                        .frame(width: 14)
+                        .accessibilityHidden(true)
+                }
+                InlineTextField(label: "Codice della sezione", placeholder: "A", text: code, field: .sectionCode(section.id),
+                                focus: focus, isReadOnly: isReadOnly, horizontal: 4)
+                    .font(.system(size: 15, weight: .bold, design: .monospaced))
+                    .foregroundStyle(tint)
+                    .multilineTextAlignment(.center)
+            }
+            .frame(width: metrics.number)
+
+            InlineTextField(label: "Titolo della sezione", placeholder: "Titolo della sezione",
+                            text: model.binding(section: section.id, \.title, default: ""),
+                            field: .sectionTitle(section.id), focus: focus, isReadOnly: isReadOnly)
+                .font(.df(.headline))
+
+            if section.isOptional {
+                TagLabel(text: "Opzionale", color: .purple)
+                Toggle("Includi nel totale", isOn: included)
+                    .toggleStyle(.checkbox)
+                    .font(.df(.footnote))
+                    .fixedSize()
+                    .disabled(isReadOnly)
+                    .labelsVisibility(metrics.tight ? .hidden : .visible)
+                    .help("Includi nel totale")
+            }
+            if section.lumpSum { TagLabel(text: "A corpo", color: .orange) }
+            if collapsed {
+                Text(Format.count(section.items.count, "voce", "voci"))
+                    .font(.df(.footnote))
+                    .foregroundStyle(.secondary)
+                    .fixedSize()
+            }
+
+            Money(section.total)
+                .font(.df(.headline))
+                .foregroundStyle(section.isOptional && !section.isOptionalIncluded ? .secondary : .primary)
+                .fixedSize()
+                .padding(.leading, 4)
+
+            if !isReadOnly { menu }
+
+            Button { toggleCollapsed() } label: {
+                Label(collapsed ? "Apri la sezione" : "Chiudi la sezione", systemImage: "chevron.up")
+                    .rotationEffect(.degrees(collapsed ? 180 : 0))
+            }
+            .buttonStyle(RowIconButtonStyle())
+            .help(collapsed ? "Apri la sezione" : "Chiudi la sezione")
+        }
+        .padding(.leading, metrics.edge)
+        .padding(.trailing, 8)
+        .frame(minHeight: 46)
+        .background(tint.opacity(0.075))
+        .overlay(alignment: .bottom) { if !collapsed { Hairline() } }
+        .contextMenu { if !isReadOnly { menuItems } }
+    }
+
+    /// Massimo tre lettere maiuscole, come sul sito.
+    private var code: Binding<String> {
+        let raw = model.binding(section: section.id, \.code, default: "")
+        return Binding { raw.wrappedValue } set: { raw.wrappedValue = String($0.uppercased().prefix(3)) }
+    }
+
+    private var included: Binding<Bool> {
+        Binding { section.isOptionalIncluded } set: { value in
+            model.updateSection(section.id, "Includi nel totale") { $0.isOptionalIncluded = value }
+        }
+    }
+
+    private func toggleCollapsed() {
+        animate {
+            if collapsed { ui.collapsedSections.remove(section.id) } else { ui.collapsedSections.insert(section.id) }
+        }
+    }
+
+    private var menu: some View {
+        Menu { menuItems } label: { Label("Altre azioni", systemImage: "ellipsis") }
+            .menuStyle(.button)
+            .buttonStyle(RowIconButtonStyle())
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .help("Altre azioni della sezione")
+    }
+
+    @ViewBuilder
+    private var menuItems: some View {
+        Button(section.isOptional ? "Rimuovi opzionale" : "Segna come opzionale", systemImage: "checkmark.square") {
+            animate { model.setOptional(section.id, !section.isOptional) }
+        }
+        Button(section.lumpSum ? "Rimuovi prezzo a corpo" : "Prezzo a corpo sezione", systemImage: "eurosign.circle") {
+            animate {
+                model.updateSection(section.id, "Prezzo a corpo") {
+                    // Si parte dalla somma delle voci, come sul sito.
+                    $0.lumpSumPrice = $0.lumpSum ? 0 : $0.items.reduce(0) { $0 + $1.total }
+                    $0.lumpSum.toggle()
+                }
+            }
+        }
+        Divider()
+        Button("Sposta su", systemImage: "arrow.up") { animate { model.nudgeSection(section.id, by: -1) } }
+            .disabled(!model.canNudgeSection(section.id, by: -1))
+        Button("Sposta giù", systemImage: "arrow.down") { animate { model.nudgeSection(section.id, by: 1) } }
+            .disabled(!model.canNudgeSection(section.id, by: 1))
+        Divider()
+        Button("Elimina sezione", systemImage: "trash", role: .destructive) {
+            if section.items.isEmpty { animate { model.deleteSection(section.id) } } else { ui.sectionToDelete = section.id }
+        }
+    }
+
+    // MARK: Nota e prezzo a corpo
+
+    @ViewBuilder
+    private var note: some View {
+        if !isReadOnly || !section.note.isEmpty {
+            InlineTextField(label: "Nota della sezione", placeholder: "Aggiungi una nota alla sezione",
+                            text: model.binding(section: section.id, \.note, default: ""),
+                            field: .sectionNote(section.id), focus: focus, isReadOnly: isReadOnly,
+                            multiline: true, returnBreaksLine: true)
+                .font(.df(.callout).italic(!section.note.isEmpty))
+                .foregroundStyle(.secondary)
+                .padding(.leading, metrics.textLeading)
+                .padding(.trailing, metrics.edge)
+                .padding(.vertical, 4)
+                .overlay(alignment: .bottom) { Hairline() }
+        }
+    }
+
+    private var lumpSum: some View {
+        HStack(spacing: 12) {
+            Text("Prezzo a corpo (€)")
+                .font(.df(.callout).weight(.medium))
+                .foregroundStyle(.orange)
+                .fixedSize()
+            NumberField(label: "Prezzo a corpo della sezione",
+                        value: model.binding(section: section.id, \.lumpSumPrice, default: 0),
+                        field: .lumpSum(section.id), focus: focus, isReadOnly: isReadOnly)
+                .font(.df(.body))
+                .frame(width: 120)
+            Text("Le voci descrivono i lavori: i loro prezzi non contano nel totale.")
+                .font(.df(.footnote))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .padding(.leading, metrics.textLeading + EditorMetrics.inset)
+        .padding(.trailing, metrics.edge)
+        .padding(.vertical, 8)
+        .background(Color.orange.opacity(0.07))
+        .overlay(alignment: .bottom) { Hairline() }
+    }
+
+    // MARK: Intestazioni delle colonne
+
+    private var columnTitles: some View {
+        HStack(spacing: metrics.gap) {
+            Text("N.")
+                .frame(width: metrics.number, alignment: .leading)
+            Text(metrics.tight ? "" : "Descrizione")
+                .padding(.leading, EditorMetrics.inset)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text("U.M.")
+                .padding(.leading, EditorMetrics.inset)
+                .frame(width: metrics.unit, alignment: .leading)
+            Text("Qtà").columnNumber(metrics.quantity)
+            Text("Prezzo").columnNumber(metrics.price)
+            Text("Sc.%").columnNumber(metrics.discount)
+            Text("Totale").columnNumber(metrics.total)
+            if metrics.oneLine { Color.clear.frame(width: metrics.actions, height: 1) }
+        }
+        .font(.df(.caption).weight(.medium))
+        .foregroundStyle(.secondary)
+        .lineLimit(1)
+        .padding(.horizontal, metrics.edge)
+        .frame(height: 28)
+        .background(.primary.opacity(0.025))
+        .overlay(alignment: .bottom) { Hairline() }
+        .accessibilityHidden(true)
+    }
+
+    // MARK: In fondo
+
+    private var empty: some View {
+        Text(isReadOnly ? "Nessuna voce." : "Nessuna voce: aggiungine una qui sotto o prendila dal listino.")
+            .font(.df(.callout))
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, metrics.textLeading + EditorMetrics.inset)
+            .padding(.vertical, 14)
+    }
+
+    private var footer: some View {
+        HStack(spacing: 4) {
+            FooterButton(title: "Aggiungi voce", symbol: "plus") {
+                animate {
+                    let id = model.addItem(to: section.id)
+                    ui.pendingFocus = .item(id, .description)
+                }
+            }
+            FooterButton(title: "Dal listino", symbol: "list.bullet.rectangle") { ui.priceListSection = section.id }
+                .help("Cerca nel listino (⌘L)")
+                .popover(isPresented: Binding(get: { ui.priceListSection == section.id },
+                                              set: { if !$0 { ui.priceListSection = nil } }), arrowEdge: .bottom) {
+                    PriceListPicker { entry in
+                        animate {
+                            let id = model.addItem(to: section.id, after: nil,
+                                                   EditorItem(id: UUID().uuidString, description: entry.description,
+                                                              unit: entry.unit, quantity: 1, unitPrice: entry.price))
+                            ui.priceListSection = nil
+                            ui.pendingFocus = .item(id, .quantity)
+                        }
+                    }
+                }
+            Spacer(minLength: 0)
+        }
+        // Il testo dei pulsanti parte dalla colonna della descrizione.
+        .padding(.leading, metrics.textLeading)
+        .padding(.trailing, metrics.edge)
+        .padding(.vertical, 6)
+        .overlay(alignment: .top) { Hairline() }
+        .id("footer-\(section.id)")
+    }
+}
+
+private struct FooterButton: View {
+    let title: String
+    let symbol: String
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: symbol).font(.system(size: 12, weight: .medium))
+                Text(title)
+            }
+            .font(.df(.callout))
+            .foregroundStyle(hovering ? .primary : .secondary)
+            .padding(.horizontal, EditorMetrics.inset)
+            .frame(height: 28)
+            .background(.primary.opacity(hovering ? 0.07 : 0), in: .rect(cornerRadius: 7))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+    }
+}
+
+struct Hairline: View {
+    var body: some View { Rectangle().fill(Theme.hairline).frame(height: 0.5) }
+}
+
+private extension View {
+    /// Intestazione di una colonna di numeri: finisce dove finiscono le cifre.
+    func columnNumber(_ width: CGFloat) -> some View {
+        padding(.trailing, EditorMetrics.inset).frame(width: width, alignment: .trailing)
+    }
+}
+
+// MARK: - Listino
+
+/// Ricerca nel listino: si scrive, frecce per scegliere, Invio per aggiungere.
+struct PriceListPicker: View {
+    let pick: (PriceListEntry) -> Void
+    @State private var search = ""
+    @State private var highlighted = 0
+    @FocusState private var focused: Bool
+
+    private var matches: [PriceListEntry] {
+        let words = search.split(separator: " ")
+        return SamplePriceList.entries.filter { entry in
+            words.allSatisfy { (entry.description + " " + entry.category).localizedStandardContains($0) }
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            PopoverSearchField(prompt: "Cerca nel listino", text: $search, isFocused: $focused)
+                .onKeyPress(.downArrow) { highlighted = min(highlighted + 1, max(matches.count - 1, 0)); return .handled }
+                .onKeyPress(.upArrow) { highlighted = max(highlighted - 1, 0); return .handled }
+                .onSubmit { if matches.indices.contains(highlighted) { pick(matches[highlighted]) } }
+            Divider()
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(spacing: 1) {
+                        ForEach(Array(matches.enumerated()), id: \.element.id) { index, entry in
+                            PopoverRow(isHighlighted: index == highlighted) { pick(entry) } onHover: { highlighted = index } label: {
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(entry.description)
+                                    Text(entry.category).font(.df(.caption)).opacity(0.7)
+                                }
+                                Spacer(minLength: 12)
+                                Text("\(Format.currency(entry.price)) / \(entry.unit)").monospacedDigit().fixedSize()
+                            }
+                            .frame(height: 44)
+                            .id(index)
+                        }
+                    }
+                    .padding(6)
+                }
+                .onChange(of: highlighted) { proxy.scrollTo(highlighted) }
+            }
+            .frame(height: 300)
+            .overlay {
+                if matches.isEmpty {
+                    Text("Nessuna voce per «\(search)»").font(.df(.callout)).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .frame(width: 500)
+        .onAppear { focused = true }
+        .onChange(of: search) { highlighted = 0 }
+    }
+}

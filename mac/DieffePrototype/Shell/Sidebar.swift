@@ -156,6 +156,7 @@ private struct SectionRow: View {
 /// dell'icona (un solo tocco di colore, non un'icona colorata per riga).
 private struct RecentQuoteRow: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.openWindow) private var openWindow
     let quote: QuoteSummary
     let isSelected: Bool
 
@@ -175,6 +176,9 @@ private struct RecentQuoteRow: View {
         .accessibilityLabel("\(quote.title), \(quote.status.label)")
         .contextMenu {
             Button("Apri", systemImage: "doc.text") { model.selection = .quote(quote.id) }
+            Button("Apri in una nuova scheda", systemImage: "plus.rectangle.on.rectangle") {
+                openWindow(id: "main", value: quote.id)
+            }
             Button("Copia codice", systemImage: "doc.on.doc") {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(quote.code, forType: .string)

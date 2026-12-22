@@ -239,7 +239,7 @@ Stessa anima dell'iPhone (`ios/Dieffe/Native/Home/`), impaginata da Mac. **Una s
 - **Sezioni**: maniglia per trascinare, lettera, titolo, freccia per chiudere; opzionali e «prezzo a corpo»; tabella **N. · Descrizione · U.M. · Qtà · Prezzo · Sc.% · Totale**; per ogni voce: foto, salva nel listino, duplica, elimina, suggerimento IA del prezzo; «Aggiungi voce», «Aggiungi sezione»; poi la **firma del cliente**.
 - **Riepilogo** fisso a destra (288 px): totale per sezione, sezioni opzionali con la spunta, subtotale, sconto generale (nessuno / % / importo), imponibile, IVA, **TOTALE**, condizioni di pagamento.
 - **Assistente IA** come pulsante che galleggia in basso; **Sopralluogo** come pannello che si apre di lato.
-- Difetti visti: nella vista bloccata i numeri della voce vanno su una seconda riga e non sono in colonna con le intestazioni; l'IVA si sceglie in due posti (riquadro e riepilogo); il pulsante dell'IA copre l'ultima riga del riepilogo.
+- Difetti visti: sotto i 1024 px di larghezza della riga i numeri della voce vanno su una seconda riga (**dipende dalla larghezza, non dal blocco**: correzione del 2026-12-22); l'IVA si sceglie in due posti (riquadro e riepilogo); il pulsante dell'IA copre l'ultima riga del riepilogo.
 
 #### Proposta per il Mac (disegno mostrato a Thomas il 2026-12-21, in attesa del suo ok)
 - **Stessa disposizione**: intestazione e sezioni al centro, riepilogo a destra, stessa tabella delle voci con le stesse colonne.

@@ -67,18 +67,23 @@ struct QuoteSummary: Identifiable, Hashable, Sendable {
 }
 
 enum Format {
+    /// Cifre all'italiana. Con «it_IT» il Mac scrive «9320,00 €» senza il punto
+    /// sotto i diecimila, mentre l'app di oggi scrive «9.320,00 €»: il
+    /// tedesco ha lo stesso identico formato, con il punto sempre.
+    static let numbers = Locale(identifier: "de_DE")
+
     static func currency(_ value: Double) -> String {
-        value.formatted(.currency(code: "EUR").locale(Locale(identifier: "it_IT")))
+        value.formatted(.currency(code: "EUR").locale(numbers))
     }
 
     /// Euro senza centesimi, per le cifre grandi: «49.610 €».
     static func currencyWhole(_ value: Double) -> String {
-        value.formatted(.currency(code: "EUR").precision(.fractionLength(0)).locale(Locale(identifier: "it_IT")))
+        value.formatted(.currency(code: "EUR").precision(.fractionLength(0)).locale(numbers))
     }
 
     /// Cifre brevi per le schede: «18,5 mila €», «1,2 mln €».
     static func compactCurrency(_ value: Double) -> String {
-        let it = Locale(identifier: "it_IT")
+        let it = numbers
         if value >= 1_000_000 {
             return (value / 1_000_000).formatted(.number.precision(.fractionLength(0...1)).locale(it)) + " mln €"
         }

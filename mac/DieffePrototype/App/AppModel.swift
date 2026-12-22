@@ -94,12 +94,60 @@ enum SidebarItem: Hashable {
     }
 }
 
-/// Stato dell'app prototipo.
+/// I dati del prototipo, uno per tutta l'app: ogni finestra o scheda del Mac li
+/// vede uguali (cambi un preventivo in una scheda, l'altra si aggiorna).
+@Observable
+@MainActor
+final class DataStore {
+    static let shared = DataStore()
+
+    var quotes: [QuoteSummary] = SampleData.quotes
+    var recentIDs: [String] = SampleData.recentIDs
+    var trashCount = SampleData.trashCount
+    /// Gli editor aperti almeno una volta. Uno per preventivo e per tutta l'app:
+    /// lo stesso preventivo in due schede è sempre lo stesso contenuto.
+    @ObservationIgnored private var editors: [String: QuoteEditorModel] = [:]
+
+    func editor(for id: String) -> QuoteEditorModel? {
+        if let editor = editors[id] { return editor }
+        guard let summary = quotes.first(where: { $0.id == id }) else { return nil }
+        let editor = QuoteEditorModel(SampleQuotes.detail(for: summary), store: self)
+        editors[id] = editor
+        return editor
+    }
+
+    func adopt(_ quote: EditorQuote) { editors[quote.id] = QuoteEditorModel(quote, store: self) }
+
+    /// Solo se l'editor esiste già: le azioni dell'elenco non ne creano.
+    func openedEditor(for id: String) -> QuoteEditorModel? { editors[id] }
+    func forgetEditors(_ ids: Set<String>) { ids.forEach { editors[$0] = nil } }
+
+    /// Le modifiche dell'editor arrivano nell'elenco, nei recenti e nella Home.
+    func updateSummary(from detail: EditorQuote) {
+        guard let index = quotes.firstIndex(where: { $0.id == detail.id }) else { return }
+        var summary = quotes[index]
+        summary.title = detail.title
+        summary.status = detail.status
+        summary.clientName = detail.clientName
+        summary.total = detail.totals.taxable
+        summary.publicLinkActive = detail.publicLinkActive
+        guard summary != quotes[index] else { return }
+        summary.updatedAt = .now
+        quotes[index] = summary
+    }
+}
+
+/// Stato di una finestra (o scheda) dell'app: cosa è selezionato, cosa è aperto.
+/// I dati stanno in `DataStore`, condiviso.
 @Observable
 @MainActor
 final class AppModel {
+    let store: DataStore
     var selection: SidebarItem? = .section(.home)
-    var quotes: [QuoteSummary] = SampleData.quotes
+    var quotes: [QuoteSummary] {
+        get { store.quotes }
+        set { store.quotes = newValue }
+    }
     var searchText = ""
     var showNewQuote = false
     var showNotifications = false
@@ -107,15 +155,29 @@ final class AppModel {
     var userName = "Thomas Addamo"
     var userRole = "Amministratore"
 
-    init() {
-        // Per gli screenshot: -DieffeSection preventivi
+    init(store: DataStore = .shared, openQuote quoteID: String? = nil) {
+        self.store = store
+        if let quoteID {
+            selection = .quote(quoteID)
+            return
+        }
+        // Per gli screenshot: -DieffeSection preventivi · -DieffeQuote q1
         if let raw = UserDefaults.standard.string(forKey: "DieffeSection"), let section = AppSection(rawValue: raw) {
             selection = .section(section)
         }
+        if let id = UserDefaults.standard.string(forKey: "DieffeQuote"), store.quotes.contains(where: { $0.id == id }) {
+            selection = .quote(id)
+        }
     }
 
-    var recentIDs: [String] = SampleData.recentIDs
-    var trashCount = SampleData.trashCount
+    var recentIDs: [String] {
+        get { store.recentIDs }
+        set { store.recentIDs = newValue }
+    }
+    var trashCount: Int {
+        get { store.trashCount }
+        set { store.trashCount = newValue }
+    }
 
     // MARK: Azioni sui preventivi (nel prototipo cambiano solo i dati finti)
 
@@ -123,6 +185,7 @@ final class AppModel {
         for index in quotes.indices where ids.contains(quotes[index].id) {
             quotes[index].status = status
             quotes[index].updatedAt = .now
+            store.openedEditor(for: quotes[index].id)?.statusChangedOutside(status)
         }
     }
 
@@ -135,14 +198,33 @@ final class AppModel {
                                 title: original.title + " (copia)", status: .draft, createdAt: .now, updatedAt: .now,
                                 clientName: original.clientName, authorName: userName.components(separatedBy: " ").first ?? "",
                                 total: original.total)
+        if let content = store.editor(for: id)?.quote { store.adopt(content.copied(as: copy)) }
         quotes.insert(copy, at: 0)
         return copy.id
+    }
+
+    /// Nuovo lavoro extra del preventivo: bozza vuota, stesso cliente.
+    @discardableResult
+    func createExtra(of id: String) -> String? {
+        guard let parent = quote(id) else { return nil }
+        let number = quotes.filter { $0.parentID == id }.count + 1
+        let extra = QuoteSummary(id: "q\(UUID().uuidString.prefix(6))", code: "\(parent.code)-E\(number)",
+                                 title: "Extra: \(parent.title)", status: .draft, createdAt: .now, updatedAt: .now,
+                                 clientName: parent.clientName, authorName: userName.components(separatedBy: " ").first ?? "",
+                                 isExtra: true, parentID: id, total: 0)
+        quotes.insert(extra, at: 0)
+        return extra.id
+    }
+
+    func extras(of id: String) -> [QuoteSummary] {
+        quotes.filter { $0.parentID == id }.sorted { $0.code < $1.code }
     }
 
     /// Nel cestino vanno anche i lavori extra del preventivo, come sul sito.
     func moveToTrash(_ ids: Set<String>) {
         let all = ids.union(quotes.filter { $0.parentID.map(ids.contains) == true }.map(\.id))
         quotes.removeAll { all.contains($0.id) }
+        store.forgetEditors(all)
         recentIDs.removeAll { all.contains($0) }
         trashCount += all.count
         if case .quote(let id) = selection, all.contains(id) { select(.preventivi) }
@@ -157,11 +239,11 @@ final class AppModel {
     func select(_ section: AppSection) { selection = .section(section) }
 
     /// Apre un preventivo: va in cima ai recenti (massimo 5), come sull'iPhone.
-    func openQuote(_ id: String) {
+    func openQuote(_ id: String, inNewTab: Bool = false) {
         recentIDs.removeAll { $0 == id }
         recentIDs.insert(id, at: 0)
         if recentIDs.count > 5 { recentIDs.removeLast(recentIDs.count - 5) }
-        selection = .quote(id)
+        if !inNewTab { selection = .quote(id) }
     }
 
     func removeFromRecents(_ id: String) {

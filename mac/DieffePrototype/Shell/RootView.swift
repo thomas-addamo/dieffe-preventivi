@@ -12,12 +12,20 @@ struct RootView: View {
             Sidebar()
         } detail: {
             NavigationStack {
-                SectionScreen(item: model.selection ?? .section(.home))
-                    .id(model.selection) // ogni sezione rientra con la sua animazione
+                Group {
+                    if case .quote(let id) = model.selection, let editor = model.store.editor(for: id) {
+                        // L'editor ha la sua barra (indietro, stato, azioni, pannello).
+                        QuoteEditorScreen(model: editor)
+                    } else {
+                        SectionScreen(item: model.selection ?? .section(.home))
+                    }
+                }
+                .id(model.selection) // ogni sezione rientra con la sua animazione
             }
         }
         .navigationSplitViewStyle(.balanced)
         .searchable(text: $model.searchText, placement: .toolbar, prompt: "Cerca preventivi, clienti, cantieri")
+        .sheet(isPresented: $model.showNewQuote) { NewQuotePlaceholder() }
     }
 }
 
@@ -29,14 +37,10 @@ struct SectionScreen: View {
     private var section: AppSection { item.section }
 
     private var title: String {
-        if case .quote(let id) = item, let quote = model.quote(id) { return quote.title }
         return section.title
     }
 
     private var subtitle: String {
-        if case .quote(let id) = item, let quote = model.quote(id) {
-            return [quote.code, quote.clientName].compactMap { $0 }.joined(separator: " · ")
-        }
         return model.subtitle(for: section)
     }
 
@@ -49,9 +53,6 @@ struct SectionScreen: View {
             .navigationTitle(title)
             .navigationSubtitle(subtitle)
             .toolbar { PageToolbar() }
-            .sheet(isPresented: $model.showNewQuote) {
-                NewQuotePlaceholder()
-            }
     }
 
     @ViewBuilder

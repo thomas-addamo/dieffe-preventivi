@@ -8,7 +8,7 @@ enum SampleData {
 
     static let quotes: [QuoteSummary] = [
         .init(id: "q1", code: "P-2026-118", title: "Ristrutturazione bagno padronale", status: .draft,
-              createdAt: day(0), updatedAt: day(0), clientName: "Famiglia Bianchi", authorName: "Thomas", total: 18_450),
+              createdAt: day(0), updatedAt: day(0), clientName: "Famiglia Bianchi", authorName: "Thomas", total: 7_636.5),
         .init(id: "q2", code: "P-2026-117", title: "Rifacimento facciata condominio via Roma 12", status: .sent,
               createdAt: day(2), updatedAt: day(9), clientName: "Condominio Le Querce", authorName: "Thomas", total: 64_200,
               publicLinkActive: true),
