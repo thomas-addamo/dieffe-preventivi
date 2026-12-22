@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Stato** | 🧪 Da pubblicare (provato sulla copia, 2026-12-22) |
+| **Stato** | 🚀 Online dal 2026-12-22 (4.18.0 + `mac-v5.0.0`) |
 | **Tipo** | ✨⚙️ |
 | **Priorità** | P0 (data fissa: **24 dicembre 2026, ore 12:00**) |
 | **Taglia · Rischio** | L · alto (tocca l'app installata sui computer) |
@@ -35,10 +35,10 @@ Nessun impatto: nessuna tabella e nessuna query nuova. `/api/public/launch` risp
 - [x] aggiornamento: impronta sbagliata e firma rotta rifiutate, versione buona installata alla chiusura e con «Riavvia»
 - [x] passaggio: senza accesso la vecchia resta, con l'accesso va nel Cestino; rinvio; vecchia riscaricata
 - [ ] prima autorizzazione («Apri comunque») su un altro Mac: qui non si può provare
-- [ ] il download vero da GitHub: solo dopo la pubblicazione
+- [x] il download vero da GitHub: impronta e firma giuste
 
 ## 7. Cosa manca, in ordine
-1. «Sì, pubblica» → sito 4.18.0 su `main`, build Electron `v4.18.0`, `mac/Tools/rilascio.sh pubblica` (`mac-v5.0.0`, mai `v5.0.0`, mai «latest»). Da qui il 24 alle 12:00 parte tutto da solo.
+1. ✅ Fatto il 2026-12-22: sito 4.18.0 su `main`, build Electron `v4.18.0`, `mac/Tools/rilascio.sh pubblica` (`mac-v5.0.0`, mai `v5.0.0`, mai «latest»). Da qui il 24 alle 12:00 parte tutto da solo.
 2. Controllare che l'app Electron di Thomas si aggiorni alla 4.18.0 **prima** del 24.
 3. Il 24: versione 5.0.0 per sito e iPhone (con `important: true`), con un altro «Sì, pubblica».
 

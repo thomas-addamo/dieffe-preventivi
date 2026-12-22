@@ -1,18 +1,18 @@
 # Backlog — Dieffe Preventivi
 
 > Indice unico delle modifiche. **Ogni sessione lo legge per intero.** Come funziona: `pm/README.md` · Regole: `pm/REGOLE.md`.
-> Una riga per scheda. Aggiornato al **2026-12-22** · online: **4.17.1**.
+> Una riga per scheda. Aggiornato al **2026-12-22** · online: **4.18.0**.
 
 ## 🔧 In corso
 | ID | Titolo | Tipo | Pr. | Taglia | Stato | Sessione / branch |
 |---|---|---|---|---|---|---|
 | DF-023 | App Mac nativa in Swift (macOS 27): progetto + **prototipo vero** | 🔬🎨 | P1 | L | 🔧 dal 2026-12-21 | `claude/df-023-prototipo` (da `dev`) |
-| DF-024 | App Mac Swift · accesso e **dati veri** in tutte le pagine | ⚙️ | P1 | XL | 🔧 installata sul Mac di Thomas, dati veri | stesso ramo |
+| DF-024 | App Mac Swift · accesso e **dati veri** in tutte le pagine | ⚙️ | P1 | XL | 🔧 tolta dal Mac di Thomas (2026-12-22): la riceve al lancio come tutti | stesso ramo |
 
 ## 🧪 Da pubblicare · 🚀 Online da verificare
 | ID | Titolo | Stato | Cosa manca |
 |---|---|---|---|
-| DF-032 | **Dieffe 5**: annuncio, countdown, passaggio da Electron (24/12 ore 12:00) | 🧪 4.18.0 | «Sì, pubblica»; poi 5.0.0 il 24 |
+| DF-032 | **Dieffe 5**: annuncio, countdown, passaggio da Electron (24/12 ore 12:00) | 🚀 4.18.0 | il 24: passaggio alle 12:00 e versione 5.0.0 per sito e iPhone |
 | DF-031 | Via il Listino, al suo posto i preventivi passati | 🚀 4.17.0 | da vedere: editor del sito dopo l'accesso, iPhone veri |
 | DF-022 | App Mac più nativa (a tutta finestra, tasto destro, conferme) | 🚀 4.16.0 | da verificare nell'app Mac aggiornata (vedi `RILASCI.md`) |
 | D1 | Sopralluogo con IA vocale (iPhone) | 🚀 4.10–4.13 | prova su iPhone vero (vedi `RILASCI.md`) |

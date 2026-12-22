@@ -60,3 +60,4 @@
 - 2026-12-22 — La nuova app Mac («Dieffe») è installata **solo sul Mac di Thomas**, collegata al server vero, **in scrittura** e senza versioni di prova. Supera la regola della sola lettura, che resta per le build di prova. Per gli altri non esce ancora.
 - 2026-12-22 — **Dieffe 5 esce il 24/12/2026 alle 12:00** (DF-032). Alla stessa ora l'app Electron passa alla nuova e va nel Cestino, ma solo dopo che la nuova si è aperta e si è entrati. Supera «Electron si ritira tempo dopo». Su Windows e sui Mac senza macOS 27 Electron resta.
 - 2026-12-22 — **Niente Apple Developer Program**: la nuova app si autorizza la prima volta, poi si aggiorna da sola come faceva Electron. Firma ad hoc, mai il certificato di sviluppo nei file pubblici (contiene un'email).
+- 2026-12-22 — Thomas ha fatto **togliere Dieffe 5 dal suo Mac**: la riceve il 24 dalla vecchia app, come tutti. Non reinstallarla prima.
