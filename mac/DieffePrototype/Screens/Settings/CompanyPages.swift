@@ -196,6 +196,7 @@ struct NumberingPage: View {
         }
         .sheet(isPresented: $isResetting) {
             ResetCounterSheet {
+                guard store.allowsWriting() else { return }
                 store.resetCounter()
                 say("Contatore azzerato: il prossimo è \(store.quoteCode(store.nextQuoteNumber))")
             }

@@ -88,6 +88,16 @@ struct SettingsWindow: View {
     }
 
     var body: some View {
+        if Account.shared.state == .ready {
+            window.id(Account.shared.visit)
+        } else {
+            ContentUnavailableView("Prima accedi", systemImage: "lock", description: Text("Le Impostazioni si aprono dopo l'accesso."))
+                .frame(minWidth: 740, minHeight: 500)
+                .background(NoTabs())
+        }
+    }
+
+    private var window: some View {
         NavigationSplitView {
             List(selection: Binding<SettingsSection?> { section } set: { if let new = $0 { state.section = new } }) {
                 ForEach(SettingsSection.Group.allCases.filter { isAdmin || $0 != .company }) { group in
@@ -116,6 +126,7 @@ struct SettingsWindow: View {
         .frame(minWidth: 740, minHeight: 500)
         .buttonBorderShape(.capsule)
         .environment(\.compactText, true)
+        .appNotice()
         .background(NoTabs())
     }
 
@@ -156,9 +167,9 @@ struct SettingsWindow: View {
     }
 
     private func save() {
-        guard var draft = state.draft, draft.isValid else { return }
+        guard var draft = state.draft, draft.isValid, store.allowsWriting() else { return }
         draft.name = draft.name.trimmingCharacters(in: .whitespaces)
-        store.company = draft
+        store.saveCompany(draft)
         state.draft = nil
         toast = "Impostazioni salvate"
     }

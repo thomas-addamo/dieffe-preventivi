@@ -1,7 +1,7 @@
 import SwiftUI
 
-// Amministrazione: utenti, sessioni, registro e notifiche. Dati inventati,
-// regole del server (`/api/users`, `/api/admin/*`).
+// Amministrazione: utenti, sessioni, registro e notifiche, con le regole del
+// server (`/api/users`, `/api/admin/*`).
 
 enum UserRole: String, CaseIterable, Identifiable {
     case admin, editor, viewer
@@ -61,11 +61,11 @@ struct UserRecord: Identifiable, Hashable {
 
 /// Da dove si entra. Nell'app vera si ricava dallo «user agent».
 enum Device: String {
-    case mac = "App per Mac", iphone = "App per iPhone", safari = "Safari", chrome = "Chrome", edge = "Edge"
+    case mac = "App per Mac", windows = "App per Windows", iphone = "App per iPhone", safari = "Safari", chrome = "Chrome", edge = "Edge", other = "Browser"
 
     var symbol: String {
         switch self {
-        case .mac: "laptopcomputer"
+        case .mac, .windows: "laptopcomputer"
         case .iphone: "iphone"
         default: "globe"
         }
@@ -123,6 +123,7 @@ struct AuditRecord: Identifiable, Hashable {
         "quote.locked": .init(label: "Preventivo bloccato", symbol: "lock", color: .orange),
         "quote.unlocked": .init(label: "Preventivo sbloccato", symbol: "lock.open", color: .orange),
         "quote.unlock_requested": .init(label: "Sblocco richiesto", symbol: "lock.rotation", color: .orange),
+        "quote.unlock_rejected": .init(label: "Sblocco rifiutato", symbol: "lock.slash", color: .red),
         "quote.duplicated": .init(label: "Preventivo duplicato", symbol: "plus.square.on.square", color: .blue),
         "quote.emailed": .init(label: "Preventivo inviato per email", symbol: "paperplane", color: .blue),
         "quote.extra_created": .init(label: "Lavoro extra creato", symbol: "doc.badge.plus", color: .orange),
@@ -269,10 +270,10 @@ enum PasswordRules {
 // MARK: - Azioni
 
 extension DataStore {
-    static let myUserID = "u1"
-    static let mySessionID = "s1"
+    static var myUserID: String { shared.myUserID }
+    static var mySessionID: String { shared.mySessionID }
 
-    var me: UserRecord { user(Self.myUserID) ?? SampleAdmin.users[0] }
+    var me: UserRecord { user(myUserID) ?? UserRecord(id: myUserID, name: "", email: "", role: .viewer) }
     var activeUsers: [UserRecord] { users.filter { !$0.isDisabled }.sorted { $0.name.localizedCompare($1.name) == .orderedAscending } }
 
     func user(_ id: String?) -> UserRecord? { users.first { $0.id == id } }
@@ -284,38 +285,75 @@ extension DataStore {
 
     func isEmailTaken(_ email: String) -> Bool { users.contains { $0.email.lowercased() == email.lowercased() } }
 
+    func createUser(_ user: UserRecord, password: String) async throws -> UserRecord {
+        guard allowsWriting() else { throw CancellationError() }
+        var user = user
+        if isLive {
+            let id = try await Server.shared.send("POST", "/api/users", ["name": user.name, "email": user.email, "password": password, "role": user.role.rawValue],
+                                                  as: Wire.ID.self).id
+            user = UserRecord(id: id, name: user.name, email: user.email, role: user.role)
+        }
+        users.insert(user, at: 0)
+        return user
+    }
+
     /// Aggiorna un utente. Disattivarlo o cambiargli la password lo fa uscire da tutti i dispositivi.
-    func update(_ user: UserRecord, resetsPassword: Bool = false) {
-        guard let index = users.firstIndex(where: { $0.id == user.id }) else { return }
+    func update(_ user: UserRecord, password: String? = nil) {
+        guard allowsWriting(), let index = users.firstIndex(where: { $0.id == user.id }) else { return }
+        let old = users[index]
         users[index] = user
-        if user.isDisabled || resetsPassword { sessions.removeAll { $0.userID == user.id && $0.id != Self.mySessionID } }
-        if resetsPassword {
-            audit.insert(AuditRecord(id: UUID().uuidString, date: .now, action: "user.password_reset", userID: Self.myUserID,
-                                     subject: user.name, entityID: user.id,
+        if user.isDisabled || password != nil { sessions.removeAll { $0.userID == user.id && $0.id != mySessionID } }
+        if password != nil, !isLive {
+            audit.insert(AuditRecord(id: newID(), date: .now, action: "user.password_reset", userID: myUserID, subject: user.name, entityID: user.id,
                                      changes: [.init(name: "Da un amministratore", value: "Sì"), .init(name: "Da cambiare all'accesso", value: "Sì")]), at: 0)
         }
+        var json: JSON = [:]
+        if user.name != old.name { json["name"] = user.name }
+        if user.role != old.role { json["role"] = user.role.rawValue }
+        if user.isDisabled != old.isDisabled { json["disabled"] = user.isDisabled }
+        if let password { json["password"] = password }
+        guard !json.isEmpty else { return }
+        send { try await Server.shared.send("PATCH", "/api/users/\(user.id)", json) }
     }
 
     func deleteUser(_ id: String) {
+        guard allowsWriting() else { return }
         users.removeAll { $0.id == id }
         sessions.removeAll { $0.userID == id }
+        send { try await Server.shared.send("DELETE", "/api/users/\(id)") }
     }
 
-    /// «Visualizza come»: una sessione di 4 ore al posto dell'utente.
-    func startViewing(as user: UserRecord) {
+    func endSession(_ id: String) {
+        guard allowsWriting() else { return }
+        sessions.removeAll { $0.id == id }
+        send { try await Server.shared.send("DELETE", "/api/admin/sessions/\(id)") }
+    }
+
+    func accesses(of user: UserRecord) async throws -> [AccessEntry] {
+        guard isLive else { return SampleAdmin.accesses(of: user) }
+        return try await Server.shared.get("/api/admin/users/\(user.id)/access-log", as: [Wire.Access].self).map(\.entry)
+    }
+
+    /// «Visualizza come» nella dimostrazione: una sessione di 4 ore al posto dell'utente.
+    fileprivate func startViewing(as user: UserRecord) {
         viewedUserID = user.id
         sessions.insert(SessionRecord(id: "come", userID: user.id, device: .mac, ip: SampleAdmin.officeIP, createdAt: .now,
                                       expiresAt: .now.addingTimeInterval(4 * 3600), isImpersonated: true), at: 0)
     }
 
-    func stopViewing() {
+    fileprivate func stopViewing() {
         viewedUserID = nil
         sessions.removeAll { $0.id == "come" }
     }
 }
 
 extension AppModel {
+    /// Con il server è un accesso vero al suo posto: l'app riparte con i suoi dati.
     func startViewing(as user: UserRecord) {
+        guard !store.isLive else {
+            guard store.allowsWriting() else { return }
+            return Account.shared.switchUser(to: user)
+        }
         store.startViewing(as: user)
         searchText = ""
         select(.home)
@@ -323,11 +361,21 @@ extension AppModel {
 
     /// Parte la notifica: arriva nella campanella di ognuno e, se è anche per me, compare subito.
     func sendNotice() {
+        guard store.allowsWriting() else { return }
         let sent = notice
         notice = NoticeDraft()
-        for user in store.activeUsers where sent.userID == nil || sent.userID == user.id {
-            store.notifications.insert(NotificationRecord(userID: user.id, kind: sent.kind, title: sent.cleanTitle, body: sent.cleanBody,
-                                                          link: sent.cleanLink), at: 0)
+        if store.isLive {
+            store.send { [store] in
+                try await Server.shared.send("POST", "/api/admin/notifications",
+                                             ["type": sent.kind.rawValue, "title": sent.cleanTitle, "body": sent.cleanBody.trimmed, "link": sent.cleanLink.trimmed,
+                                              "target": sent.userID ?? "all"])
+                Task { await store.loadNotifications() }
+            }
+        } else {
+            for user in store.activeUsers where sent.userID == nil || sent.userID == user.id {
+                store.notifications.insert(NotificationRecord(userID: user.id, kind: sent.kind, title: sent.cleanTitle, body: sent.cleanBody,
+                                                              link: sent.cleanLink), at: 0)
+            }
         }
         if sent.userID == nil || sent.userID == currentUser.id { incomingNotice = sent }
     }
@@ -347,6 +395,7 @@ extension AppModel {
     }
 
     func stopViewing() {
+        guard !store.isLive else { return Account.shared.switchUser(to: nil) }
         store.stopViewing()
         select(.utenti)
     }

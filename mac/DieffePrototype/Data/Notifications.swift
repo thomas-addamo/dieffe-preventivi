@@ -2,7 +2,7 @@ import AppKit
 
 /// Una notifica nella campanella: gli stessi campi della tabella `notifications`.
 struct NotificationRecord: Identifiable, Hashable {
-    let id = UUID()
+    var id = UUID().uuidString
     let userID: String
     let kind: NoticeKind
     let title: String
@@ -16,7 +16,7 @@ struct NotificationRecord: Identifiable, Hashable {
 extension DataStore {
     /// Le ultime 30, come oggi.
     var myNotifications: [NotificationRecord] {
-        let user = viewedUserID ?? Self.myUserID
+        let user = viewedUserID ?? myUserID
         return Array(notifications.lazy.filter { $0.userID == user }.prefix(30))
     }
 
@@ -25,16 +25,27 @@ extension DataStore {
     func markRead(_ id: NotificationRecord.ID) {
         guard let index = notifications.firstIndex(where: { $0.id == id }), !notifications[index].isRead else { return }
         notifications[index].isRead = true
+        sendNotification("PATCH", "/\(id)")
     }
 
     func markAllRead() {
-        let user = viewedUserID ?? Self.myUserID
+        let user = viewedUserID ?? myUserID
         var all = notifications
         for index in all.indices where all[index].userID == user { all[index].isRead = true }
         notifications = all
+        sendNotification("PATCH", "")
     }
 
-    func deleteNotification(_ id: NotificationRecord.ID) { notifications.removeAll { $0.id == id } }
+    /// Con i dati veri in sola lettura cambia solo qui: a bassa voce, senza avvisi.
+    private func sendNotification(_ method: String, _ path: String) {
+        guard isLive, !Server.shared.source.isReadOnly else { return }
+        send { try await Server.shared.send(method, "/api/notifications" + path) }
+    }
+
+    func deleteNotification(_ id: NotificationRecord.ID) {
+        notifications.removeAll { $0.id == id }
+        sendNotification("DELETE", "/\(id)")
+    }
 
     /// Il numero rosso sull'icona nel Dock.
     func showBadgeInDock() {

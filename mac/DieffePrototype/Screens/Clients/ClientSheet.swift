@@ -33,9 +33,13 @@ struct ClientSheet: View {
         Group {
             if start == .new {
                 ClientForm(editing: nil, cancel: { dismiss() }) { draft in
-                    let id = model.store.createClient(draft)
-                    dismiss()
-                    model.createdClient = id
+                    Task {
+                        await Account.reporting {
+                            let id = try await model.store.createClient(draft)
+                            dismiss()
+                            model.createdClient = id
+                        }
+                    }
                 }
             } else if case .edit(let id) = start, let client = entry?.client {
                 // Dal clic destro: finito, si torna all'elenco.
@@ -243,7 +247,7 @@ private struct ClientCard: View {
                 // Un foglio per volta: il nuovo entra quando questo è uscito.
                 Task {
                     try? await Task.sleep(for: .milliseconds(350))
-                    model.quoteSheet = .new(client: client.name)
+                    model.quoteSheet = .new(client: client.id)
                 }
             }
             .buttonStyle(.glass)

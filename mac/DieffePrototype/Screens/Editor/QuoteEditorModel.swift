@@ -47,7 +47,7 @@ struct ChatMessage: Identifiable, Equatable {
 @Observable
 @MainActor
 final class QuoteEditorModel {
-    enum SaveState { case saved, saving }
+    enum SaveState: Equatable { case saved, saving, failed(String) }
 
     /// Tutto il preventivo. Chi lo legge si ridisegna a ogni lettera: solo la
     /// pagina e il riepilogo; gli altri leggono `head`, `isReadOnly`, `hasSections`.
@@ -75,12 +75,18 @@ final class QuoteEditorModel {
     private(set) var redoName: String?
     @ObservationIgnored private var typingTask: Task<Void, Never>?
     @ObservationIgnored private var saveTask: Task<Void, Never>?
+    /// Con i dati del server: cosa c'è già di salvato e come mandare il resto.
+    @ObservationIgnored private let sync: QuoteSync?
+    @ObservationIgnored private var saving: Task<Void, Error>?
+    /// Stato, blocco, link…: finché partono, il salvataggio aspetta.
+    @ObservationIgnored private var directRequests = 0
 
-    init(_ quote: EditorQuote, store: DataStore) {
+    init(_ quote: EditorQuote, store: DataStore, sync: QuoteSync? = nil) {
         self.quote = quote
         self.store = store
+        self.sync = sync
         head = Self.head(quote)
-        isReadOnly = quote.lock != nil
+        isReadOnly = quote.lock != nil || store.isReadOnly
         hasSections = !quote.sections.isEmpty
         isLong = Self.isLong(quote)
     }
@@ -97,7 +103,7 @@ final class QuoteEditorModel {
     private func quoteChanged() {
         let head = Self.head(quote)
         if head != self.head { self.head = head }
-        let isReadOnly = quote.lock != nil
+        let isReadOnly = quote.lock != nil || store.isReadOnly
         if isReadOnly != self.isReadOnly { self.isReadOnly = isReadOnly }
         if hasSections == quote.sections.isEmpty { hasSections.toggle() }
         if isLong != Self.isLong(quote) { isLong.toggle() }
@@ -109,11 +115,19 @@ final class QuoteEditorModel {
 
     // MARK: Modifiche
 
+    /// Si cambia una copia e poi la si mette al suo posto: così chi cambia può
+    /// anche guardare il preventivo, senza che l'app si chiuda.
+    private func apply(_ change: (inout EditorQuote) -> Void) {
+        var new = quote
+        change(&new)
+        quote = new
+    }
+
     /// Un'azione intera: un passo di Annulla.
     func perform(_ name: String, _ change: (inout EditorQuote) -> Void) {
         commitEditing()
         let before = quote
-        change(&quote)
+        apply(change)
         guard quote != before else { return }
         registerUndo(name, before: before)
         scheduleSave()
@@ -123,7 +137,7 @@ final class QuoteEditorModel {
     /// a ogni pausa di un secondo e quando si esce dal campo.
     func type(_ change: (inout EditorQuote) -> Void) {
         let before = quote
-        change(&quote)
+        apply(change)
         guard quote != before else { return }
         if editing == nil { editing = (nil, before) }
         if !redoSteps.isEmpty { redoSteps.removeAll() }
@@ -161,8 +175,8 @@ final class QuoteEditorModel {
 
     private func historyChanged() {
         let isTyping = editing.map { $0.before != quote } ?? false
-        let undo = isTyping ? (editing?.field?.undoName ?? "Modifica") : undoSteps.last?.name
-        let redo = isTyping ? nil : redoSteps.last?.name
+        let undo = isReadOnly ? nil : isTyping ? (editing?.field?.undoName ?? "Modifica") : undoSteps.last?.name
+        let redo = isReadOnly || isTyping ? nil : redoSteps.last?.name
         if undo != undoName { undoName = undo }
         if redo != redoName { redoName = redo }
     }
@@ -174,9 +188,9 @@ final class QuoteEditorModel {
                       to: ReferenceWritableKeyPath<QuoteEditorModel, [UndoStep]>) {
         let field = editing?.field
         commitEditing()
-        guard let last = self[keyPath: from].popLast() else { return }
+        guard !isReadOnly, let last = self[keyPath: from].popLast() else { return }
         self[keyPath: to].append(UndoStep(name: last.name, quote: quote))
-        quote = last.quote
+        quote = quote.withContent(of: last.quote)
         // Il cursore resta nel campo: si riparte da qui.
         if let field { editing = (field, quote) }
         scheduleSave()
@@ -199,15 +213,21 @@ final class QuoteEditorModel {
         chat.append(ChatMessage(text: question, isUser: true))
         isAssistantThinking = true
         Task {
-            try? await Task.sleep(for: .seconds(1.4))
+            let answer: String
+            if sync == nil {
+                try? await Task.sleep(for: .seconds(1.4))
+                answer = AssistantSamples.answer(to: question)
+            } else {
+                do { answer = try await Assistant.ask(chat) } catch { answer = error.localizedDescription }
+            }
             withAnimation(Motion.smooth) {
                 isAssistantThinking = false
-                chat.append(ChatMessage(text: AssistantSamples.answer(to: question), isUser: false))
+                chat.append(ChatMessage(text: answer, isUser: false))
             }
         }
     }
 
-    // MARK: Salvataggio (finto: nel prototipo aggiorna l'elenco)
+    // MARK: Salvataggio
 
     private func scheduleSave() {
         if saveState != .saving { saveState = .saving }
@@ -222,16 +242,106 @@ final class QuoteEditorModel {
     func saveNow() {
         saveTask?.cancel()
         store.updateSummary(from: quote)
+        if sync == nil { saveState = .saved } else { push() }
+    }
+
+    var hasUnsavedChanges: Bool { sync.map { !$0.isSaved(quote) } ?? false }
+
+    /// Un salvataggio alla volta: quello che si scrive intanto parte subito dopo.
+    private func push(evenIfBusy: Bool = false) {
+        guard let sync, saving == nil, evenIfBusy || directRequests == 0 else { return }
+        guard !sync.isSaved(quote) else { return saveState = .saved }
+        saveState = .saving
+        saving = Task {
+            do {
+                try await sync.save(quote)
+                saving = nil
+                push(evenIfBusy: evenIfBusy)
+            } catch {
+                saving = nil
+                saveState = .failed(error.localizedDescription)
+                if case ServerError.offline = error { retryLater() }
+                throw error
+            }
+        }
+    }
+
+    /// Senza connessione si riprova da soli.
+    private func retryLater() {
+        saveTask?.cancel()
+        saveTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(10))
+            guard !Task.isCancelled else { return }
+            self?.push()
+        }
+    }
+
+    /// Aspetta che sia tutto sul server; se non ci riesce lo dice con un errore.
+    func flush() async throws {
+        guard sync != nil else { return }
+        commitEditing()
+        saveTask?.cancel()
+        while saving != nil || hasUnsavedChanges {
+            push(evenIfBusy: true)
+            try await saving?.value
+        }
         saveState = .saved
     }
 
-    // MARK: Stato e blocco
+    /// Rilegge il preventivo dal server, se qui non c'è niente in sospeso.
+    func refresh(discardingChanges: Bool = false) async {
+        guard let sync else { return }
+        let before = quote
+        func isQuiet() -> Bool { saving == nil && directRequests == 0 && quote == before && (discardingChanges || !hasUnsavedChanges) }
+        guard isQuiet(), let detail = try? await Server.shared.get("/api/quotes/\(before.id)", as: Wire.Detail.self), isQuiet() else { return }
+        var new = detail.quote
+        new.survey = quote.survey
+        new.surveyImages = quote.surveyImages
+        // Se intanto l'ha cambiato qualcun altro, i passi di Annulla non valgono più.
+        if discardingChanges || !sync.isSaved(new) {
+            editing = editing.map { ($0.field, new) }
+            undoSteps.removeAll()
+            redoSteps.removeAll()
+        }
+        sync.replace(with: detail)
+        if new != quote { withAnimation(Motion.smooth) { quote = new } }
+        saveState = .saved
+        store.updateSummary(from: quote)
+    }
+
+    // MARK: Azioni che partono subito (non si annullano con ⌘Z)
+
+    /// Prima si salva quello che manca, poi parte la richiesta.
+    private func direct(_ change: (inout EditorQuote) -> Void, _ request: @escaping @MainActor (String) async throws -> Void) {
+        guard store.allowsWriting() else { return }
+        commitEditing()
+        apply(change)
+        store.updateSummary(from: quote)
+        guard sync != nil else { return }
+        directRequests += 1
+        store.send { [self] in
+            defer {
+                directRequests -= 1
+                push()
+            }
+            try await flush()
+            try await request("/api/quotes/\(quote.id)")
+        }
+    }
 
     /// Come sul sito: cambiare stato rimette il blocco automatico.
     func setStatus(_ status: QuoteStatus) {
-        perform("Stato") {
+        guard status != quote.status else { return }
+        direct {
             $0.status = status
             $0.lockOverride = false
+        } _: { [store] path in
+            try await Server.shared.send("PATCH", path + "/status", ["status": status.rawValue])
+            // Il cantiere nasce o si archivia da solo.
+            Task {
+                await self.refresh()
+                await store.reloadSites()
+            }
         }
     }
 
@@ -242,22 +352,147 @@ final class QuoteEditorModel {
     }
 
     /// Il cliente ha cambiato nome, o è stato eliminato, dalla pagina Clienti.
-    func clientChangedOutside(_ name: String?) {
-        guard quote.clientName != name else { return }
-        quote.clientName = name
+    func clientChangedOutside(_ client: ClientRecord?) {
+        guard quote.clientName != client?.name || quote.clientID != client?.id else { return }
+        quote.clientID = client?.id
+        quote.clientName = client?.name
+        sync?.clientChanged(client)
     }
 
+    /// Come sul server: un «inviato» lo sblocca chiunque, il resto solo un amministratore.
+    var canUnlock: Bool { !store.isReadOnly && (quote.lock == .sent || isAdmin) }
+    private var isAdmin: Bool { (store.user(store.viewedUserID) ?? store.me).role == .admin }
+    /// Un blocco a mano è dell'amministratore; rimettere quello automatico lo può fare chiunque.
+    var canLock: Bool { !store.isReadOnly && (canRelock || isAdmin) }
+
     func unlock() {
-        perform("Sblocca") {
-            $0.isLocked = false
-            $0.lockOverride = true
-        }
+        guard canUnlock else { return }
+        direct {
+            // Un blocco a mano può coprire quello automatico, che allora resta.
+            if $0.isLocked { $0.isLocked = false } else { $0.lockOverride = true }
+            $0.unlockRequestedAt = nil
+        } _: { path in try await Server.shared.send("PATCH", path + "/unlock") }
     }
 
     func lock() {
-        perform("Blocca") {
-            if $0.lockOverride, $0.status == .sent || $0.status == .rejected { $0.lockOverride = false } else { $0.isLocked = true }
+        direct {
+            if self.canRelock { $0.lockOverride = false } else { $0.isLocked = true }
+        } _: { path in try await Server.shared.send("PATCH", path + "/lock") }
+    }
+
+    /// Chi non può sbloccare lo chiede agli amministratori.
+    func requestUnlock() {
+        direct { $0.unlockRequestedAt = .now } _: { path in try await Server.shared.send("POST", path + "/unlock-request") }
+    }
+
+    func refuseUnlock() {
+        direct { $0.unlockRequestedAt = nil } _: { path in try await Server.shared.send("DELETE", path + "/unlock-request") }
+    }
+
+    // MARK: Link per il cliente
+
+    struct PublicLink: Decodable, Sendable { let url: String, pin: String, expiresAt: String }
+
+    /// Un link nuovo: il PIN si vede solo adesso.
+    func createLink(days: Int) async throws -> PublicLink {
+        guard store.allowsWriting() else { throw CancellationError() }
+        var link = PublicLink(url: "https://esempio.it/p/prova", pin: "482913", expiresAt: "")
+        if sync != nil {
+            try await flush()
+            link = try await Server.shared.send("POST", "/api/quotes/\(quote.id)/public-link", ["days": days], as: PublicLink.self)
         }
+        quote.publicLinkActive = true
+        quote.publicLinkExpiry = ServerDate.parse(link.expiresAt) ?? Date.now.addingTimeInterval(Double(days) * 86_400)
+        store.updateSummary(from: quote)
+        return link
+    }
+
+    func revokeLink() {
+        direct {
+            $0.publicLinkActive = false
+            $0.publicLinkExpiry = nil
+        } _: { path in try await Server.shared.send("DELETE", path + "/public-link") }
+    }
+
+    /// L'indirizzo del link attivo, da copiare.
+    func linkAddress() async throws -> String {
+        struct Reply: Decodable, Sendable { struct Link: Decodable, Sendable { let url: String? }; let link: Link }
+        guard sync != nil else { return "https://esempio.it/p/prova" }
+        let reply = try await Server.shared.get("/api/quotes/\(quote.id)/email", as: Reply.self)
+        guard let url = reply.link.url else { throw ServerError.message("Il link non è più attivo.", status: 0) }
+        return url
+    }
+
+    // MARK: Sopralluogo e foto
+
+    func loadSurvey() async {
+        guard sync != nil, directRequests == 0,
+              let survey = try? await Server.shared.get("/api/quotes/\(quote.id)/survey-board", as: Wire.Survey.self), directRequests == 0 else { return }
+        withAnimation(Motion.smooth) {
+            quote.logistics = survey.logistics
+            quote.survey = survey.surveyNotes
+            quote.surveyImages = survey.images
+        }
+    }
+
+    func setLogistics(_ level: Int?) {
+        direct { $0.logistics = level } _: { path in try await Server.shared.send("PATCH", path + "/survey-board", ["logistics": level]) }
+    }
+
+    func addSurveyNote(_ text: String, author: String) {
+        direct { $0.survey.insert(SurveyNote(id: newID(), text: text, author: author, date: .now), at: 0) } _: { path in
+            try await Server.shared.send("POST", path + "/survey-board/notes", ["body": text])
+            Task { await self.loadSurvey() }
+        }
+    }
+
+    func deleteSurveyNote(_ id: String) {
+        direct { $0.survey.removeAll { $0.id == id } } _: { path in try await Server.shared.send("DELETE", path + "/survey-board/notes/\(id)") }
+    }
+
+    /// Le foto compaiono quando sono arrivate. `item` nullo = foto del sopralluogo.
+    func addPhotos(_ files: [URL], to item: String?) async {
+        guard store.allowsWriting() else { return }
+        await Account.reporting {
+            for file in files {
+                var image = ItemImage(url: file)
+                if sync != nil {
+                    let photo = try await PhotoFile.jpeg(file, maxBytes: 4_000_000)
+                    let name = file.deletingPathExtension().lastPathComponent + ".jpg", type = "image/jpeg"
+                    let reply: Data
+                    if let item {
+                        try await flush()
+                        reply = try await Server.shared.upload("/api/upload", photo, name: name, type: type, fields: ["quoteId": quote.id, "itemId": item])
+                    } else {
+                        reply = try await Server.shared.upload("/api/quotes/\(quote.id)/photos", photo, name: name, type: type)
+                    }
+                    let new = try JSONDecoder().decode(UploadedPhoto.self, from: reply)
+                    image = ItemImage(id: new.id, url: new.url.flatMap(URL.init) ?? new.cloudinaryUrl.flatMap(URL.init))
+                }
+                withAnimation(Motion.smooth) {
+                    if let item { Self.withItem(item, in: &quote) { $0.images.append(image) } } else { quote.surveyImages.append(image) }
+                }
+            }
+        }
+    }
+
+    private struct UploadedPhoto: Decodable { let id: String, url: String?, cloudinaryUrl: String? }
+
+    func deletePhoto(_ id: String, from item: String?) {
+        direct {
+            if let item { Self.withItem(item, in: &$0) { $0.images.removeAll { $0.id == id } } } else { $0.surveyImages.removeAll { $0.id == id } }
+        } _: { path in
+            try await Server.shared.send("DELETE", path + (item.map { "/items/\($0)/images/\(id)" } ?? "/photos/\(id)"))
+        }
+    }
+
+    // MARK: Documenti
+
+    /// PDF, Excel, CSV o JSON: li prepara il server, identici a quelli di sempre.
+    func export(_ format: String) async throws -> URL {
+        guard sync != nil else { throw ServerError.message("Nella dimostrazione i documenti non si creano: servono i dati del server.", status: 0) }
+        if !store.isReadOnly { try await flush() }
+        return try await Server.shared.download("/api/export/\(format)/\(quote.id)")
     }
 
     // MARK: Listino
@@ -270,8 +505,9 @@ final class QuoteEditorModel {
     func togglePriceList(_ item: EditorItem) -> Bool {
         if let saved = store.savedPrices[item.id] {
             // Se era già nel listino (o ormai è usata altrove) si toglie solo il segnalibro.
+            // Dal listino elimina solo l'amministratore.
             store.savedPrices[item.id] = nil
-            if saved == "voce-\(item.id)", !store.savedPrices.values.contains(saved) { store.deletePrices([saved]) }
+            if store.learnedPrices.contains(saved), isAdmin, !store.savedPrices.values.contains(saved) { store.deletePrices([saved]) }
             return false
         }
         let text = RichText.plain(item.description).trimmingCharacters(in: .whitespacesAndNewlines)
@@ -279,11 +515,12 @@ final class QuoteEditorModel {
             store.savedPrices[item.id] = twin.id
             return true
         }
-        let price = PriceItem(id: "voce-\(item.id)", description: text, unit: item.unit, price: item.unitPrice,
+        let price = PriceItem(id: newID(), description: text, unit: item.unit, price: item.unitPrice,
                               category: PriceCategory.canonical(nil, description: text), source: .learned,
                               lastUsedAt: .now, usageCount: 1)
-        store.savePrice(price)
+        guard store.savePrice(price) else { return false }
         store.savedPrices[item.id] = price.id
+        store.learnedPrices.insert(price.id)
         return true
     }
 
@@ -443,5 +680,30 @@ final class QuoteEditorModel {
                 return
             }
         }
+    }
+}
+
+private extension EditorQuote {
+    /// Annulla riporta indietro solo quello che si scrive nell'editor: stato, blocco,
+    /// link, firma, sopralluogo e foto restano quelli di adesso.
+    func withContent(of old: EditorQuote) -> EditorQuote {
+        var new = self
+        new.title = old.title
+        new.clientID = old.clientID
+        new.clientName = old.clientName
+        new.siteAddress = old.siteAddress
+        new.validUntil = old.validUntil
+        new.vatRate = old.vatRate
+        new.discountType = old.discountType
+        new.discountValue = old.discountValue
+        new.notes = old.notes
+        new.paymentTerms = old.paymentTerms
+        let images = Dictionary(uniqueKeysWithValues: sections.flatMap(\.items).map { ($0.id, $0.images) })
+        new.sections = old.sections
+        for s in new.sections.indices {
+            // Una voce eliminata si è portata via le sue foto.
+            for i in new.sections[s].items.indices { new.sections[s].items[i].images = images[new.sections[s].items[i].id] ?? [] }
+        }
+        return new
     }
 }

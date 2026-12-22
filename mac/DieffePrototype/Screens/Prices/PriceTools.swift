@@ -83,8 +83,9 @@ struct PriceTidyStrip: View {
 
     private var retention: Binding<Int> {
         Binding { model.store.priceRetention } set: { months in
+            guard model.store.allowsWriting() else { return }
             withAnimation(Motion.resolve(Motion.smooth, reduceMotion: reduceMotion)) {
-                model.store.priceRetention = months
+                model.store.setPriceRetention(months)
                 model.priceMessage = "Le voci non usate si eliminano dopo \(months) mesi"
             }
         }
@@ -224,15 +225,22 @@ struct PriceAskBar: View {
 }
 
 extension AppModel {
-    /// Nel prototipo la risposta è finta (sul server: `/api/ai/search`).
     func ask(_ question: String) {
         guard !isAskingPrices else { return }
         priceQuestion = question
         isAskingPrices = true
         Task {
-            try? await Task.sleep(for: .milliseconds(900))
+            var answer: PriceSearch?
+            if store.isLive {
+                await Account.reporting {
+                    answer = PriceSearch(question, try await Assistant.search(question), prices: store.prices, quotes: store.quotes)
+                }
+            } else {
+                try? await Task.sleep(for: .milliseconds(900))
+                answer = PriceSearch(question, prices: store.prices) { self.quote($0)?.createdAt }
+            }
             withAnimation(Motion.smooth) {
-                priceSearch = PriceSearch(question, prices: store.prices) { self.quote($0)?.createdAt }
+                if let answer { priceSearch = answer }
                 isAskingPrices = false
             }
         }

@@ -43,6 +43,7 @@ struct LetterRecipient: Identifiable, Hashable {
     var name = ""
     var address = ""
     var email = ""
+    var clientID: String?
 
     init(_ kind: RecipientKind, name: String = "", address: String = "", email: String = "") {
         self.kind = kind
@@ -242,29 +243,49 @@ final class LetterDesk {
         message = "Copia pronta: modifica e salva"
     }
 
+    /// `nil` se non c'è niente da salvare o non si è riusciti (lo dice un avviso).
     @discardableResult
-    func save() -> LetterRecord? {
+    func save() async -> LetterRecord? {
         guard draft.canSave else { return current }
         if current != nil, !isDirty { return current }
-        let year = Calendar.current.component(.year, from: .now)
-        let last = store.letters.filter { $0.code.hasPrefix("COM-\(year)-") }.compactMap { Int($0.code.suffix(3)) }.max() ?? 0
-        var record = current ?? LetterRecord(id: UUID().uuidString, code: "COM-\(year)-" + String(format: "%03d", last + 1), createdAt: .now, draft: draft)
-        record.draft = draft
+        guard store.allowsWriting() else { return nil }
+        let content = draft, editing = current, count = opened
+        let record: LetterRecord
+        if store.isLive {
+            do {
+                let row = try await Server.shared.object(editing == nil ? "POST" : "PATCH", "/api/communications" + (editing.map { "/\($0.id)" } ?? ""), content.json)
+                guard let new = LetterRecord(row) else { throw ServerError.message("La comunicazione non è stata salvata.", status: 200) }
+                record = LetterRecord(id: new.id, code: new.code, createdAt: new.createdAt, draft: content)
+            } catch {
+                Account.shared.notice = error.localizedDescription
+                return nil
+            }
+        } else {
+            let year = Calendar.current.component(.year, from: .now)
+            let last = store.letters.filter { $0.code.hasPrefix("COM-\(year)-") }.compactMap { Int($0.code.suffix(3)) }.max() ?? 0
+            record = LetterRecord(id: editing?.id ?? newID(), code: editing?.code ?? "COM-\(year)-" + String(format: "%03d", last + 1),
+                                  createdAt: editing?.createdAt ?? .now, draft: content)
+        }
         store.letters.removeAll { $0.id == record.id }
         store.letters.insert(record, at: 0)
-        current = record
-        saved = draft
+        // Se intanto si è aperta un'altra lettera, quella resta sul tavolo.
+        if count == opened {
+            current = record
+            saved = content
+        }
         return record
     }
 
     func delete(_ record: LetterRecord) {
+        guard store.allowsWriting() else { return }
         store.letters.removeAll { $0.id == record.id }
+        store.send { try await Server.shared.send("DELETE", "/api/communications/\(record.id)") }
         if current?.id == record.id { reset() }
         message = "Comunicazione eliminata"
     }
 }
 
-/// L'azienda, inventata: nell'app vera arriva dalle impostazioni.
+/// L'azienda della dimostrazione.
 enum SampleCompany {
     static let name = "Dieffe Ristrutturazioni"
     static let address = "Via degli Esempi 1, 10100 Torino"

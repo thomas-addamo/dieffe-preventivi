@@ -1,6 +1,6 @@
 import Foundation
 
-/// Dati finti del prototipo: nomi e cifre inventati, nessun dato reale.
+/// Dati finti della dimostrazione: nomi e cifre inventati, nessun dato reale.
 enum SampleData {
     private static func day(_ offset: Int) -> Date {
         Calendar.current.date(byAdding: .day, value: -offset, to: .now) ?? .now

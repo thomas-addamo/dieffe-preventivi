@@ -35,6 +35,8 @@ struct SiteScreen: View {
     @State private var asksToComplete = false
     @State private var asksToDelete = false
     @State private var toast: String?
+    /// I dettagli non sono arrivati.
+    @State private var failed = false
     /// La linguetta nuova entra dal lato di quella premuta.
     @State private var goesForward = true
     /// L'ultima versione vista: mentre la pagina esce dopo «Concludi» non resta vuota.
@@ -44,6 +46,7 @@ struct SiteScreen: View {
         if let entry = model.store.siteEntry(id) ?? lastSeen {
             page(entry)
                 .onAppear { lastSeen = entry }
+                .task(id: id) { await load() }
         }
     }
 
@@ -58,11 +61,12 @@ struct SiteScreen: View {
                           needsAttention: { $0 == .payments && entry.metrics.toInvoice > 0 }, select: show)
                     .padding(.bottom, 18)
                 ZStack(alignment: .top) {
-                    content(entry)
+                    if entry.record.remote?.isLoaded == false { waiting } else { content(entry)
                         .id(model.siteTab)
                         .transition(reduceMotion ? .opacity : .asymmetric(
                             insertion: .opacity.combined(with: .offset(x: goesForward ? 28 : -28)),
                             removal: .opacity.animation(.easeOut(duration: 0.1))))
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .topLeading)
             }
@@ -97,13 +101,32 @@ struct SiteScreen: View {
         .alert("Eliminare definitivamente il cantiere «\(entry.record.name)»?", isPresented: $asksToDelete) {
             Button("Elimina", role: .destructive) {
                 model.select(.cantieri)
-                model.store.sites.removeAll { $0.id == id }
+                model.store.deleteSite(id)
                 model.sitesMessage = "Cantiere eliminato"
             }
             Button("Annulla", role: .cancel) {}
         } message: {
             Text("Fasi, SAL, calendario, diario e foto non si potranno recuperare. I preventivi restano.")
         }
+    }
+
+    /// Nell'elenco ci sono solo i numeri: fasi, SAL e il resto arrivano adesso.
+    private func load() async {
+        failed = false
+        failed = await !model.store.loadSite(id)
+    }
+
+    private var waiting: some View {
+        VStack(spacing: 14) {
+            if failed {
+                Text("Non riesco a caricare questo cantiere.").font(.df(.callout)).foregroundStyle(.secondary)
+                Button("Riprova") { Task { await load() } }.buttonStyle(.glass)
+            } else {
+                ProgressView()
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 220)
+        .transition(.opacity)
     }
 
     private func show(_ tab: SiteTab) {
@@ -114,7 +137,7 @@ struct SiteScreen: View {
 
     @ViewBuilder
     private func content(_ entry: SiteEntry) -> some View {
-        let canEdit = entry.archive == nil
+        let canEdit = entry.archive == nil && !model.store.isReadOnly
         switch model.siteTab {
         case .progress:
             SiteColumns(width: width, side: 0.32) {
@@ -201,7 +224,7 @@ struct SiteScreen: View {
                 .buttonStyle(.glass)
                 .disabled(entry.record.address == nil)
                 .help("Indicazioni stradali in Mappe")
-            if entry.archive == nil {
+            if entry.archive == nil, !model.store.isReadOnly {
                 Button("Tempi e costi", systemImage: "slider.horizontal.3") { showsSettings = true }
                     .buttonStyle(.glass)
                     .help("Nome, date, costo al giorno, penale e margine")
@@ -292,9 +315,8 @@ struct SiteScreen: View {
 
     /// Sta sul preventivo principale: la stessa del pannello Sopralluogo.
     private func logistics(_ entry: SiteEntry) -> some View {
-        let editor = model.store.editor(for: entry.record.quoteID)
-        let level = SiteLogistics.all.first { $0.id == editor?.head.logistics }
-        let canEdit = entry.archive == nil && editor != nil
+        let level = SiteLogistics.all.first { $0.id == model.store.logistics(of: entry.record) }
+        let canEdit = entry.archive == nil && !model.store.isReadOnly
         return HStack(spacing: 10) {
             Image(systemName: "truck.box").foregroundStyle(.secondary).accessibilityHidden(true)
             Text("Logistica").foregroundStyle(.secondary)
@@ -315,7 +337,7 @@ struct SiteScreen: View {
                             ForEach(SiteLogistics.all) { item in
                                 LogisticsRow(level: item, isOn: item.id == level?.id) {
                                     // Un secondo clic sulla scelta attuale la toglie, come oggi.
-                                    editor?.perform("Logistica di cantiere") { $0.logistics = $0.logistics == item.id ? nil : item.id }
+                                    model.store.setLogistics(item.id == level?.id ? nil : item.id, of: entry.record)
                                 }
                             }
                         }

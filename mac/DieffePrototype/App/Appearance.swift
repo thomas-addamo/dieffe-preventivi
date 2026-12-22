@@ -83,7 +83,42 @@ struct AppearanceMenu: View {
     }
 }
 
-/// Prima che compaia la finestra, così non lampeggia nell'altro aspetto.
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    func applicationWillFinishLaunching(_ notification: Notification) { AppearanceSettings.shared.apply() }
+    /// Prima che compaia la finestra, così non lampeggia nell'altro aspetto.
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        AppearanceSettings.shared.apply()
+        Account.shared.start()
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        AppLock.shared.start()
+        // Bloccata già all'apertura, appena i dati sono pronti.
+        Task {
+            while Account.shared.state == .loading { try? await Task.sleep(for: .milliseconds(50)) }
+            AppLock.shared.lock()
+        }
+    }
+
+    /// Si torna sull'app: intanto qualcuno può aver cambiato qualcosa dal sito o dall'iPhone.
+    func applicationDidBecomeActive(_ notification: Notification) {
+        if AppLock.shared.isLocked { return AppLock.shared.unlock() }
+        guard Account.shared.state == .ready else { return }
+        Task { await DataStore.shared.refresh() }
+    }
+
+    /// Prima di chiudere si salva quello che manca.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard DataStore.shared.hasUnsavedWork else { return .terminateNow }
+        Task {
+            await DataStore.shared.finishWriting()
+            guard DataStore.shared.hasUnsavedWork else { return sender.reply(toApplicationShouldTerminate: true) }
+            let alert = NSAlert()
+            alert.messageText = "Ci sono modifiche non salvate"
+            alert.informativeText = "Il server non risponde. Se chiudi adesso le ultime modifiche vanno perse."
+            alert.addButton(withTitle: "Resta")
+            alert.addButton(withTitle: "Chiudi comunque").hasDestructiveAction = true
+            sender.reply(toApplicationShouldTerminate: alert.runModal() == .alertSecondButtonReturn)
+        }
+        return .terminateLater
+    }
 }

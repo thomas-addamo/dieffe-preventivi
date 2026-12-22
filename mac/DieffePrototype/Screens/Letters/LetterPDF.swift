@@ -5,13 +5,14 @@ import SwiftUI
 struct CompanyStamp: View {
     private static let ink = Color(hex: 0x1E3A8A)
     var scale: CGFloat = 1
+    private var company: CompanySettings { DataStore.shared.company }
 
     var body: some View {
         VStack(spacing: 1 * scale) {
-            Text(SampleCompany.name.uppercased()).font(.custom("Helvetica-Bold", fixedSize: 10.5 * scale)).kerning(0.6 * scale)
-            Text(SampleCompany.address).font(.custom("Helvetica", fixedSize: 7 * scale)).padding(.top, 1 * scale)
-            Text("P.IVA \(SampleCompany.vat)").font(.custom("Helvetica-Bold", fixedSize: 7 * scale))
-            Text("Tel. \(SampleCompany.phone) · \(SampleCompany.email)").font(.custom("Helvetica", fixedSize: 7 * scale))
+            Text(company.name.uppercased()).font(.custom("Helvetica-Bold", fixedSize: 10.5 * scale)).kerning(0.6 * scale)
+            Text(company.address).font(.custom("Helvetica", fixedSize: 7 * scale)).padding(.top, 1 * scale)
+            Text("P.IVA \(company.vatNumber)").font(.custom("Helvetica-Bold", fixedSize: 7 * scale))
+            Text("Tel. \(company.phone) · \(company.email)").font(.custom("Helvetica", fixedSize: 7 * scale))
         }
         .lineLimit(1)
         .fixedSize()
@@ -23,11 +24,11 @@ struct CompanyStamp: View {
         .overlay(RoundedRectangle(cornerRadius: 6 * scale).strokeBorder(Self.ink, lineWidth: 1.6 * scale))
         .opacity(0.92)
         .accessibilityElement()
-        .accessibilityLabel("Timbro di \(SampleCompany.name)")
+        .accessibilityLabel("Timbro di \(company.name)")
     }
 }
 
-/// La pagina di prova del prototipo. Quella vera la fa il server, identica a oggi.
+/// La pagina di prova della dimostrazione. Quella vera la fa il server, identica a oggi.
 @MainActor
 enum LetterPDF {
     private static let page = CGSize(width: 595, height: 842)
@@ -112,6 +113,8 @@ enum LetterPDF {
         }
     }
 
+    private static var company: CompanySettings { DataStore.shared.company }
+
     /// Scrive un testo e torna dove finisce.
     @discardableResult
     private static func write(_ text: String, _ size: CGFloat, bold: Bool = false, _ color: NSColor, x: CGFloat, y: CGFloat, width: CGFloat,
@@ -130,8 +133,8 @@ enum LetterPDF {
     @discardableResult
     private static func drawHead(_ draft: LetterDraft, code: String, measuring: Bool) -> CGFloat {
         let width = page.width - margin * 2
-        var y = write(SampleCompany.name, 15, bold: true, blue, x: margin, y: margin, width: 330, measuring: measuring) + 2
-        for info in [SampleCompany.address, "P.IVA \(SampleCompany.vat)", SampleCompany.email, SampleCompany.phone] {
+        var y = write(company.name, 15, bold: true, blue, x: margin, y: margin, width: 330, measuring: measuring) + 2
+        for info in [company.address, "P.IVA \(company.vatNumber)", company.email, company.phone] {
             y = write(info, 8, gray, x: margin, y: y, width: 330, line: 1.4, measuring: measuring)
         }
         let right = write(code, 11, bold: true, blue, x: margin, y: margin, width: width, align: .right, measuring: measuring)
@@ -165,7 +168,7 @@ enum LetterPDF {
         let y = page.height - 22 - 9, width = page.width - margin * 2
         LetterText.color(0xE4E4E7).setFill()
         NSRect(x: margin, y: y - 5, width: width, height: 0.5).fill()
-        write("\(SampleCompany.name) — P.IVA \(SampleCompany.vat)", 7, gray, x: margin, y: y, width: width, measuring: false)
+        write("\(company.name) — P.IVA \(company.vatNumber)", 7, gray, x: margin, y: y, width: width, measuring: false)
         write("Pagina \(number) di \(pages)", 7, gray, x: margin, y: y, width: width, align: .right, measuring: false)
     }
 }

@@ -13,6 +13,7 @@ struct UserForm: View {
     @State private var showsPassword = false
     @State private var hasCopied = false
     @State private var tried = false
+    @State private var work = SheetWork()
     @FocusState private var passwordFocused: Bool
 
     init(original: UserRecord?, done: @escaping (UserRecord) -> Void) {
@@ -36,7 +37,7 @@ struct UserForm: View {
 
     var body: some View {
         SheetFrame(title: original == nil ? "Nuovo utente" : "Modifica utente", subtitle: original?.email,
-                   action: original == nil ? "Crea" : "Salva", submit: save) {
+                   work: work, action: original == nil ? "Crea" : "Salva", submit: save) {
             SheetField(title: "Nome", text: $name, prompt: "Mario Rossi", error: tried ? nameError : nil, takesFocus: original == nil)
             if original == nil {
                 SheetField(title: "Email", text: $email, prompt: "nome@esempio.it", error: tried ? emailError : nil)
@@ -148,11 +149,18 @@ struct UserForm: View {
         var user = original ?? UserRecord(id: UUID().uuidString, name: "", email: cleanEmail, role: role)
         user.name = cleanName
         user.role = role
-        withAnimation(Motion.smooth) {
-            if original == nil { model.store.users.insert(user, at: 0) } else { model.store.update(user, resetsPassword: !password.isEmpty) }
+        guard original == nil else {
+            guard model.store.allowsWriting() else { return dismiss() }
+            withAnimation(Motion.smooth) { model.store.update(user, password: password.isEmpty ? nil : password) }
+            dismiss()
+            return done(user)
         }
-        dismiss()
-        done(user)
+        let new = user
+        work.run {
+            let created = try await model.store.createUser(new, password: password)
+            dismiss()
+            done(created)
+        }
     }
 }
 
@@ -160,12 +168,8 @@ struct UserForm: View {
 struct AccessLogSheet: View {
     @Environment(\.dismiss) private var dismiss
     let user: UserRecord
-    private let entries: [AccessEntry]
-
-    init(user: UserRecord) {
-        self.user = user
-        entries = SampleAdmin.accesses(of: user)
-    }
+    @State private var entries: [AccessEntry] = []
+    @State private var isLoading = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -174,7 +178,9 @@ struct AccessLogSheet: View {
                 Text(user.name + (user.lastLogin.map { " · ultima connessione \(Format.daysAgo($0))" } ?? ""))
                     .font(.df(.callout)).foregroundStyle(.secondary)
             }
-            if entries.isEmpty {
+            if isLoading {
+                ProgressView().frame(maxWidth: .infinity, minHeight: 180)
+            } else if entries.isEmpty {
                 ContentUnavailableView("Nessun accesso registrato", systemImage: "clock").frame(height: 180)
             } else {
                 ScrollView {
@@ -215,6 +221,10 @@ struct AccessLogSheet: View {
             .controlSize(.large)
         }
         .padding(24)
+        .task {
+            await Account.reporting { entries = try await DataStore.shared.accesses(of: user) }
+            withAnimation(Motion.smooth) { isLoading = false }
+        }
         .frame(width: 560)
         .buttonBorderShape(.capsule)
         .onExitCommand { dismiss() }

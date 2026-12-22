@@ -36,6 +36,12 @@ struct AccountPage: View {
                     Text("Password")
                     Text(isViewing ? "Stai guardando l'app come \(user.name): la password non si tocca." : "Verrai scollegato dagli altri dispositivi.").font(.df(.caption2))
                 }
+                if AppLock.isAvailable {
+                    Toggle(isOn: Binding { AppLock.shared.isEnabled } set: { AppLock.shared.isEnabled = $0 }) {
+                        Text("Blocca con Touch ID")
+                        Text("All'apertura e dopo 5 minuti senza usare l'app. Vale anche la password del Mac.").font(.df(.caption2))
+                    }
+                }
             }
         }
         .sheet(isPresented: $isChangingPassword) { PasswordSheet { say("Password aggiornata. Le altre sessioni sono state disconnesse.") } }
@@ -50,6 +56,7 @@ private struct PasswordSheet: View {
     @State private var new = ""
     @State private var confirm = ""
     @State private var tried = false
+    @State private var work = SheetWork()
 
     private var currentError: String? { current.isEmpty ? "Inserisci la password attuale" : nil }
     private var newError: String? { PasswordRules.error(new) ?? (new == current ? "La nuova password deve essere diversa da quella attuale" : nil) }
@@ -58,7 +65,7 @@ private struct PasswordSheet: View {
     var body: some View {
         SheetFrame(title: "Cambia password",
                    subtitle: "Per sicurezza, conferma la password attuale. Al salvataggio verrai disconnesso dagli altri dispositivi.",
-                   action: "Aggiorna password", submit: save) {
+                   work: work, action: "Aggiorna password", submit: save) {
             SecretField(title: "Password attuale", text: $current, error: tried ? currentError : nil, takesFocus: true)
             SecretField(title: "Nuova password", text: $new, prompt: "Minimo 8 caratteri", error: tried ? newError : nil)
             if !new.isEmpty { PasswordStrength(password: new).transition(.opacity) }
@@ -71,9 +78,11 @@ private struct PasswordSheet: View {
     private func save() {
         tried = true
         guard currentError == nil, newError == nil, confirmError == nil else { return }
-        DataStore.shared.changeMyPassword()
-        dismiss()
-        done()
+        work.run {
+            try await DataStore.shared.changeMyPassword(from: current, to: new)
+            dismiss()
+            done()
+        }
     }
 }
 
@@ -124,7 +133,8 @@ struct PasswordStrength: View {
 
 extension DataStore {
     /// Le altre mie sessioni si chiudono, come sul server.
-    func changeMyPassword() {
+    func changeMyPassword(from current: String, to new: String) async throws {
+        if isLive { try await Server.shared.send("POST", "/api/auth/change-password", ["currentPassword": current, "newPassword": new]) }
         sessions.removeAll { $0.userID == Self.myUserID && $0.id != Self.mySessionID }
         audit.insert(AuditRecord(id: UUID().uuidString, date: .now, action: "user.password_changed", userID: Self.myUserID,
                                  subject: me.name, entityID: me.id, changes: []), at: 0)

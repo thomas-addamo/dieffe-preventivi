@@ -34,7 +34,8 @@ struct LettersScreen: View {
                     letter
                 }
                 .frame(maxWidth: 860)
-                LetterDocumentPanel(desk: desk, preview: { preview = desk.save() }, export: { if let record = desk.save() { LetterExport.save(record, desk) } })
+                LetterDocumentPanel(desk: desk, preview: { Task { preview = await desk.save() } },
+                                    export: { Task { if let record = await desk.save() { await LetterExport.save(record, desk) } } })
                     .frame(width: 300)
                     // Resta ferma mentre la lettera scorre; se la finestra è bassa si ferma quando se ne vede il fondo.
                     .visualEffect { content, box in
@@ -219,6 +220,7 @@ private struct RecipientCard: View {
                 .fixedSize()
                 if recipient.kind == .cliente, !model.store.clients.isEmpty {
                     ClientChoice(name: recipient.name) { client in
+                        recipient.clientID = client.id
                         recipient.name = client.name
                         recipient.address = client.address ?? ""
                         recipient.email = client.email ?? ""
@@ -366,22 +368,26 @@ private struct LetterDocumentPanel: View {
     }
 
     private func save() {
-        withAnimation(Motion.smooth) {
-            if let record = desk.save() { desk.message = "Comunicazione \(record.code) salvata" }
+        Task {
+            guard let record = await desk.save() else { return }
+            withAnimation(Motion.smooth) { desk.message = "Comunicazione \(record.code) salvata" }
         }
     }
 }
 
 @MainActor
 enum LetterExport {
-    static func save(_ record: LetterRecord, _ desk: LetterDesk) {
-        let panel = NSSavePanel()
-        panel.nameFieldStringValue = "\(record.code).pdf"
-        panel.allowedContentTypes = [.pdf]
-        panel.message = "Nel prototipo esce una pagina di prova. Nell'app vera sarà il PDF di oggi, identico."
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        let saved = (try? LetterPDF.data(record.draft, code: record.code).write(to: url)) != nil
-        withAnimation(Motion.smooth) { desk.message = saved ? "PDF esportato" : "Non riesco a salvare il file qui" }
+    /// Il PDF su carta intestata lo prepara il server, identico a quello di sempre.
+    static func file(_ record: LetterRecord) async throws -> URL {
+        guard DataStore.shared.isLive else { return try PDFPreviewSheet.write(LetterPDF.data(record.draft, code: record.code), record.code) }
+        return try await Server.shared.download("/api/communications/\(record.id)/pdf")
+    }
+
+    static func save(_ record: LetterRecord, _ desk: LetterDesk) async {
+        await Account.reporting {
+            guard FileSaver.save(try await file(record)) else { return }
+            withAnimation(Motion.smooth) { desk.message = "PDF esportato" }
+        }
     }
 }
 
@@ -484,8 +490,10 @@ private struct DiscardAlert: ViewModifier {
                       presenting: desk.pending) { action in
             if desk.draft.canSave {
                 Button("Salva e continua") {
-                    desk.save()
-                    withAnimation(Motion.smooth) { action(desk) }
+                    Task {
+                        guard await desk.save() != nil else { return }
+                        withAnimation(Motion.smooth) { action(desk) }
+                    }
                 }
             }
             Button("Continua senza salvare", role: .destructive) { withAnimation(Motion.smooth) { action(desk) } }

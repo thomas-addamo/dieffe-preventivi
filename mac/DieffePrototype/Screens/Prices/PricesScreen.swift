@@ -299,28 +299,26 @@ struct PricesScreen: View {
         guard !isTidying else { return }
         withAnimation(smooth) { isTidying = true }
         Task {
-            // Il tempo che ci mette il server a rileggere il catalogo.
-            try? await Task.sleep(for: .seconds(1.6))
-            withAnimation(smooth) {
-                let report = model.store.tidyPrices()
-                isTidying = false
-                model.priceMessage = "Listino riordinato: \(report.summary)"
-                if report.hasDetails { model.priceSheet = .report }
+            await Account.reporting {
+                let report = try await model.store.tidyPrices()
+                withAnimation(smooth) {
+                    model.priceMessage = "Listino riordinato: \(report.summary)"
+                    if report.hasDetails { model.priceSheet = .report }
+                }
             }
+            withAnimation(smooth) { isTidying = false }
         }
     }
 
     private func export() {
-        let panel = NSSavePanel()
-        panel.nameFieldStringValue = "listino-prezzi.csv"
-        panel.allowedContentTypes = [.commaSeparatedText]
-        panel.message = "Nel prototipo il listino esce in CSV. Nell'app vera sarà il file Excel di oggi, identico."
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        do {
-            try Data(PriceFile.csv(model.store.prices).utf8).write(to: url)
-            withAnimation(smooth) { model.priceMessage = "Listino esportato" }
-        } catch {
-            withAnimation(smooth) { model.priceMessage = "Non riesco a salvare il file qui" }
+        Task {
+            await Account.reporting {
+                var file = URL.temporaryDirectory.appending(path: "listino-prezzi.csv")
+                if model.store.isLive { file = try await Server.shared.download("/api/price-list/export") } else {
+                    try Data(PriceFile.csv(model.store.prices).utf8).write(to: file)
+                }
+                if FileSaver.save(file) { withAnimation(smooth) { model.priceMessage = "Listino esportato" } }
+            }
         }
     }
 

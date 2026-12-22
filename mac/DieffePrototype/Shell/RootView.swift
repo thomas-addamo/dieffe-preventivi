@@ -16,6 +16,8 @@ struct RootView: View {
                     if case .quote(let id) = model.selection, let editor = model.store.editor(for: id) {
                         // L'editor ha la sua barra (indietro, stato, azioni, pannello).
                         QuoteEditorScreen(model: editor)
+                    } else if case .quote(let id) = model.selection, model.store.isLive {
+                        QuoteLoader(id: id)
                     } else if case .site(let id) = model.selection, model.store.siteEntry(id) != nil {
                         SiteScreen(id: id)
                     } else {
@@ -113,9 +115,7 @@ struct SectionScreen: View {
         } else if item == .section(.notifica) {
             NotifyScreen()
         } else {
-            // Le altre schermate arrivano nei passi successivi del prototipo.
-            ComingSoonView(title: title, symbol: item == .section(section) ? section.symbol : "doc.text")
-                .pageEntrance()
+            ContentUnavailableView("Non c'è più", systemImage: "doc.text", description: Text("Quello che cerchi è stato eliminato."))
         }
     }
 }
@@ -144,28 +144,5 @@ struct PageToolbar: ToolbarContent {
             AppearanceMenu()
         }
         .visibilityPriority(.high)
-    }
-}
-
-/// Segnaposto di una sezione non ancora disegnata nel prototipo.
-private struct ComingSoonView: View {
-    let title: String
-    let symbol: String
-
-    var body: some View {
-        ContentUnavailableView {
-            Label {
-                Text(title)
-                    .font(.dfSerif(size: 26))
-                    .multilineTextAlignment(.center)
-            } icon: {
-                Image(systemName: symbol)
-                    .symbolRenderingMode(.hierarchical)
-                    .foregroundStyle(Color.accentColor)
-            }
-        } description: {
-            Text("Questa schermata arriva nei prossimi passi del prototipo.")
-                .font(.df(.body))
-        }
     }
 }

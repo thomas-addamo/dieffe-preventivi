@@ -25,16 +25,22 @@ export async function generateQuoteCode(): Promise<string> {
   // Incremento atomico: due richieste simultanee non possono ottenere lo
   // stesso numero (il vecchio select+update aveva una race condition che
   // generava codici duplicati e violava l'indice univoco).
-  const [row] = await db
-    .insert(quoteYearCounters)
-    .values({ year, counter: 1 })
-    .onConflictDoUpdate({
-      target: quoteYearCounters.year,
-      set: { counter: sql`${quoteYearCounters.counter} + 1` },
-    })
-    .returning({ counter: quoteYearCounters.counter });
+  // Un codice già usato si salta: dopo «Azzera il contatore» i numeri di
+  // quest'anno esistono già e violerebbero l'indice univoco.
+  for (;;) {
+    const [row] = await db
+      .insert(quoteYearCounters)
+      .values({ year, counter: 1 })
+      .onConflictDoUpdate({
+        target: quoteYearCounters.year,
+        set: { counter: sql`${quoteYearCounters.counter} + 1` },
+      })
+      .returning({ counter: quoteYearCounters.counter });
 
-  return `${prefix}-${year}-${String(row.counter).padStart(3, "0")}`;
+    const code = `${prefix}-${year}-${String(row.counter).padStart(3, "0")}`;
+    const [taken] = await db.select({ id: quotes.id }).from(quotes).where(eq(quotes.code, code)).limit(1);
+    if (!taken) return code;
+  }
 }
 
 // ─── Guardia modifiche ────────────────────────────────────────────────────────
@@ -287,6 +293,8 @@ export async function upsertItem(
     await db
       .update(quoteItems)
       .set({
+        // La voce può essere stata spostata in un'altra sezione dello stesso preventivo.
+        sectionId,
         description: data.description,
         unitOfMeasure: data.unitOfMeasure,
         quantity: data.quantity,

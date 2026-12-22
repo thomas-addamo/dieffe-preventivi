@@ -4,20 +4,20 @@ import SwiftUI
 struct NewQuoteSheet: View {
     @Environment(AppModel.self) private var model
     @State private var title = ""
-    @State private var client: String?
-    @State private var address: String
+    @State private var client: ClientPick?
+    @State private var address = ""
     @State private var tried = false
+    @State private var work = SheetWork()
+    /// L'id del cliente, partendo dalla sua scheda.
+    let clientID: String?
 
-    init(client: String?) {
-        _client = State(initialValue: client)
-        _address = State(initialValue: "")
-    }
+    init(client: String?) { clientID = client }
 
     private var cleanTitle: String { title.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
         SheetFrame(title: "Nuovo preventivo", subtitle: "Bastano titolo e cliente: il resto si compila nell'editor.",
-                   action: "Crea preventivo", submit: create) {
+                   work: work, action: "Crea preventivo", submit: create) {
             SheetField(title: "Titolo", text: $title, prompt: "Es. Ristrutturazione appartamento",
                        error: tried && cleanTitle.isEmpty ? "Scrivi un titolo" : nil, takesFocus: true)
             ClientField(client: $client, address: $address)
@@ -28,38 +28,44 @@ struct NewQuoteSheet: View {
                 .help("Hai già il preventivo in un documento? L'IA ne ricava sezioni, voci e cliente")
         }
         .frame(width: 500)
-        .onAppear { if let client, address.isEmpty { address = model.store.address(of: client) } }
+        .onAppear {
+            guard client == nil, let record = model.store.client(clientID) else { return }
+            client = ClientPick(id: record.id, name: record.name)
+            address = record.address ?? ""
+        }
     }
 
     private func create() {
         tried = true
         guard !cleanTitle.isEmpty else { return }
-        let id = model.createQuote(NewQuote(title: cleanTitle, clientName: client, address: address.trimmingCharacters(in: .whitespacesAndNewlines)))
-        model.openCreated(id, message: "\(model.quote(id)?.code ?? "Preventivo") creato", startsWriting: true)
+        work.run {
+            let id = try await model.createQuote(NewQuote(title: cleanTitle, client: client, address: address.trimmed ?? ""))
+            model.openCreated(id, message: "\(model.quote(id)?.code ?? "Preventivo") creato", startsWriting: true)
+        }
     }
 }
 
 extension DataStore {
-    func address(of client: String) -> String { clients.first { $0.name == client }?.address ?? "" }
+    func address(of client: ClientPick) -> String { self.client(client.id)?.address ?? "" }
 }
 
 /// Il cliente in un foglio: si cerca, o se ne crea uno scrivendo il nome. Scegliendolo
 /// il suo indirizzo passa al cantiere, se non se n'è già scritto un altro.
 struct ClientField: View {
     @Environment(AppModel.self) private var model
-    @Binding var client: String?
+    @Binding var client: ClientPick?
     @Binding var address: String
     var error: String?
     var canClear = true
     @State private var isOpen = false
 
-    private var isNew: Bool { client.map { name in !model.store.clients.contains { $0.name == name } } ?? false }
+    private var isNew: Bool { client != nil && client?.id == nil }
 
     var body: some View {
         FieldGroup(title: "Cliente", hint: isNew ? "Cliente nuovo: si crea insieme al preventivo" : nil, error: error) {
             Button { isOpen = true } label: {
                 HStack(spacing: 8) {
-                    Text(client ?? "Scegli o crea un cliente")
+                    Text(client?.name ?? "Scegli o crea un cliente")
                         .foregroundStyle(client == nil ? .secondary : .primary)
                         .lineLimit(1)
                     Spacer(minLength: 0)
@@ -72,7 +78,7 @@ struct ClientField: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Cliente: \(client ?? "nessuno")")
+            .accessibilityLabel("Cliente: \(client?.name ?? "nessuno")")
             .roundPopover(isPresented: $isOpen) {
                 ClientList(current: client, canClear: canClear) { picked in
                     let previous = client.map(model.store.address) ?? ""
@@ -87,7 +93,7 @@ struct ClientField: View {
 
 struct AddressField: View {
     @Environment(AppModel.self) private var model
-    let client: String?
+    let client: ClientPick?
     @Binding var address: String
 
     var body: some View {
@@ -105,15 +111,16 @@ struct DuplicateQuoteSheet: View {
     let id: String
     @State private var isOther = false
     @State private var title = ""
-    @State private var client: String?
+    @State private var client: ClientPick?
     @State private var address = ""
     @State private var tried = false
+    @State private var work = SheetWork()
 
     var body: some View {
         let quote = model.quote(id)
         SheetFrame(title: "Duplica preventivo",
                    subtitle: "Sezioni e voci di \(quote?.code ?? "") passano in un nuovo preventivo in bozza, con un nuovo codice.",
-                   action: "Duplica", submit: duplicate) {
+                   work: work, action: "Duplica", submit: duplicate) {
             HStack(spacing: 10) {
                 choice("Stesso cliente", quote?.clientName ?? "Nessun cliente", "person", isOn: !isOther) { isOther = false }
                 choice("Un altro cliente", "Scegli o creane uno", "person.2", isOn: isOther) { isOther = true }
@@ -158,8 +165,10 @@ struct DuplicateQuoteSheet: View {
         tried = true
         guard !isOther || client != nil else { return }
         let clean = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        let other = isOther ? client.map { (name: $0, address: address.trimmingCharacters(in: .whitespacesAndNewlines)) } : nil
-        guard let copy = model.duplicate(id, title: clean.isEmpty ? nil : clean, client: other) else { return }
-        model.openCreated(copy, message: "Creato \(model.quote(copy)?.code ?? "")")
+        let other = isOther ? client.map { (pick: $0, address: address.trimmed ?? "") } : nil
+        work.run {
+            let copy = try await model.duplicate(id, title: clean.isEmpty ? nil : clean, client: other)
+            model.openCreated(copy, message: "Creato \(model.quote(copy)?.code ?? "")")
+        }
     }
 }

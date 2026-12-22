@@ -475,9 +475,10 @@ private struct SidebarBottom: View {
                     Text(model.userName)
                         .font(.df(.body).weight(.medium))
                         .lineLimit(1)
-                    Text(model.userRole)
+                    // Finché si prova: si deve sempre sapere quali dati si hanno davanti.
+                    Text(Account.shared.source.label)
                         .font(.df(size: 12, relativeTo: .caption))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Account.shared.source == .real ? AnyShapeStyle(.green) : AnyShapeStyle(Theme.extraInk))
                         .lineLimit(1)
                 }
                 Spacer(minLength: 4)
@@ -505,9 +506,10 @@ private struct SidebarBottom: View {
         .help("Account, impostazioni e aspetto")
         .accessibilityLabel("\(model.userName), \(model.userRole). Menu dell'account")
         .alert("Uscire dall'account?", isPresented: $isLeaving) {
-            Button("Chiudi", role: .cancel) {}
+            Button("Esci") { Account.shared.logout() }
+            Button("Annulla", role: .cancel) {}
         } message: {
-            Text("Nel prototipo non c'è ancora l'accesso: arriva insieme ai dati veri del server.")
+            Text("Per rientrare serviranno email e password. I tuoi dati restano sul server.")
         }
     }
 

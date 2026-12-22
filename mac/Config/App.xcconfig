@@ -1,0 +1,6 @@
+// Senza altro: firma locale, basta per provare sul proprio Mac.
+DIEFFE_TEAM_ID =
+DIEFFE_SIGN_IDENTITY = -
+
+// Il proprio certificato di sviluppo (Signing.example.xcconfig → Signing.xcconfig).
+#include? "Signing.xcconfig"

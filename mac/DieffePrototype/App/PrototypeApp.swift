@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Prototipo dell'app Mac nativa (DF-023): dati finti, nessuna chiamata al server.
+/// L'app Mac nativa (DF-023, DF-024): parla con lo stesso server del sito e dell'iPhone.
 @main
 struct PrototypeApp: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
@@ -27,8 +27,25 @@ struct PrototypeApp: App {
     }
 }
 
-/// Una finestra: il suo stato (selezione) e i dati condivisi.
+/// L'accesso, e poi l'app: a ogni entrata le finestre ripartono da capo.
 struct MainWindow: View {
+    let open: String?
+    private let account = Account.shared
+
+    var body: some View {
+        ZStack {
+            if account.state == .ready {
+                ReadyWindow(open: open).id(account.visit).transition(.opacity)
+            } else {
+                LoginScreen().transition(.opacity)
+            }
+        }
+        .appNotice()
+    }
+}
+
+/// Una finestra: il suo stato (selezione) e i dati condivisi.
+private struct ReadyWindow: View {
     @State private var model: AppModel
 
     init(open id: String?) {
@@ -129,6 +146,9 @@ struct AppCommands: Commands {
         }
         SidebarCommands()
         CommandGroup(before: .sidebar) {
+            Button("Aggiorna i dati") { Task { await DataStore.shared.refresh(force: true) } }
+                .keyboardShortcut("r")
+                .disabled(model == nil || !Account.shared.isLive)
             AppearancePicker()
             Divider()
         }

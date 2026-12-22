@@ -199,7 +199,7 @@ Con **Riduci movimento** (`accessibilityReduceMotion`) ogni movimento diventa un
 
 Per ognuna: cosa c'è, impaginazione, e di che API del server ha bisogno (le stesse dell'iPhone, `ios/Dieffe/Data/`).
 
-### 7.1 Accesso e blocco
+### 7.1 Accesso e blocco (fatti il 2026-12-22, vedi DF-024)
 - Finestra senza barra laterale, sfondo con il colore Dieffe molto sfumato in movimento lento (`MeshGradient` animato, 20 s per giro); al centro una **scheda di vetro** con logo, email, password (riempimento automatico dal Portachiavi / Password), «Accedi».
 - Errore: la scheda fa il «no» (scuote orizzontalmente) e il campo si colora.
 - **Touch ID** all'apertura e dopo 5 minuti di inattività (impostabile), come Face ID sull'iPhone (`AppLock.swift`); contenuto sfocato quando l'app è bloccata.
@@ -415,8 +415,10 @@ Impianto di oggi (sito ed Electron): si scrive nella pagina, le lettere salvate 
   ```
 - **Codice condiviso con l'iPhone:** i ~2.300 righe di `ios/Dieffe/Data/` (modelli e chiamate) non dipendono da UIKit: diventano il pacchetto **DieffeKit**, usato da entrambe le app. Così una correzione vale per tutti e due. L'iPhone va ricompilato e provato in quella tappa (rischio medio, ma una volta sola).
 - **Design system Mac** in `mac/Dieffe/Design/`: `Motion.swift` (molle), `Theme.swift` (colori, spazi, raggi), `DieffeFont` (dall'iPhone), componenti (`QuoteCard`, `StatusBadge`, `KPIView`, `GlassActionBar`, `Toast`, `EmptyState`, `OrbView`).
-- **Server:** nessuna modifica prevista. Stesse API `/api/app/*`, `/api/quotes`, `/api/clients`, `/api/price-list`, `/api/sites` ecc. La nuova app si presenta con lo User-Agent `DieffeMac/x.y` (per le statistiche delle sessioni).
+- **Server:** solo piccole aggiunte compatibili (DF-024 §3). Stesse API `/api/app/*`, `/api/quotes`, `/api/clients`, `/api/price-list`, `/api/sites` ecc. La nuova app si presenta con lo User-Agent `DieffeMac/x.y` (per le statistiche delle sessioni).
 - **Versione:** la stessa di `src/lib/version.ts` (script come quello dell'iPhone). Uscita prevista: **5.0.0**, `important: true`.
+- **Dati veri (2026-12-22):** `mac/DieffePrototype/Data/Server/`; DieffeKit rimandato (DF-024 §2).
+- **Aggiornamenti:** Sparkle, canale separato da Electron (DF-024 §5).
 - **Senza rete:** schermata nativa «Sei offline» come sull'iPhone; le modifiche dell'editor restano in coda e ripartono.
 - **Firma e distribuzione:** da decidere in DF-030. Per installarla su più Mac senza avvisi di Gatekeeper serve l'**Apple Developer Program** (99 €/anno, firma «Developer ID» + notarizzazione). Il flusso dell'app Electron è già pronto a notarizzare se ci sono le credenziali: da controllare. Senza, l'app si apre col tasto destro › Apri la prima volta.
 

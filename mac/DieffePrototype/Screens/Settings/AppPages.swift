@@ -39,10 +39,6 @@ struct NewsPage: View {
     }
 }
 
-enum AppInfo {
-    static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
-}
-
 struct AboutPage: View {
     @State private var showsLicence = false
 

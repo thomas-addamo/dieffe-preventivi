@@ -148,7 +148,7 @@ struct EditorHeader: View {
     @Environment(AppModel.self) private var app
     /// La scheda si apre sopra il preventivo: chiudendola si è ancora qui.
     private func openClient() {
-        if let id = app.store.clients.first(where: { $0.name == quote.clientName })?.id { app.showClient(id) }
+        if let id = quote.clientID { app.showClient(id) }
     }
 
     // MARK: Note
@@ -297,6 +297,7 @@ private struct TileLink: View {
 /// Lo stato si cambia anche quando il preventivo è bloccato, come oggi.
 struct StatusMenu<LabelContent: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(AppModel.self) private var app
     let model: QuoteEditorModel
     @ViewBuilder let label: LabelContent
 
@@ -317,6 +318,7 @@ struct StatusMenu<LabelContent: View>: View {
         .menuStyle(.button)
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
+        .disabled(app.store.isReadOnly)
         .accessibilityLabel("Stato: \(model.head.status.label)")
     }
 }
@@ -339,10 +341,19 @@ private struct ClientPicker: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Cliente: \(name ?? "nessuno")")
             .roundPopover(isPresented: $isOpen) {
-                ClientList(current: name) { picked in
-                    if let picked { app.store.ensureClient(picked) }
-                    model.perform("Cliente") { $0.clientName = picked }
+                ClientList(current: name.map { ClientPick(id: model.head.clientID, name: $0) }) { picked in
                     isOpen = false
+                    Task {
+                        await Account.reporting {
+                            var id: String?
+                            if let picked { id = try await app.store.ensureClient(picked) }
+                            let client = app.store.client(id)
+                            model.perform("Cliente") {
+                                $0.clientID = client?.id
+                                $0.clientName = client?.name
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -353,21 +364,23 @@ private struct ClientPicker: View {
 /// La usano l'editor, il nuovo preventivo e la copia; `nil` = nessun cliente.
 struct ClientList: View {
     @Environment(AppModel.self) private var app
-    let current: String?
+    let current: ClientPick?
     var canClear = true
-    let pick: (String?) -> Void
+    let pick: (ClientPick?) -> Void
     @State private var search = ""
     @State private var highlighted = 0
     @FocusState private var searchFocused: Bool
 
-    private enum Row: Hashable { case none, client(String), create(String) }
+    private enum Row: Hashable { case none, client(ClientPick), create(String) }
 
     private var needle: String { search.trimmingCharacters(in: .whitespaces) }
 
     private var rows: [Row] {
-        let names = Set(app.store.clients.map(\.name) + [current].compactMap { $0 }).sorted { $0.localizedCompare($1) == .orderedAscending }
-        let matches = needle.isEmpty ? names : names.filter { $0.localizedStandardContains(needle) }
-        let isNew = !needle.isEmpty && !names.contains { $0.localizedCaseInsensitiveCompare(needle) == .orderedSame }
+        var all = app.store.clients.map { ClientPick(id: $0.id, name: $0.name) }
+        if let current, !all.contains(current) { all.append(current) }
+        all.sort { $0.name.localizedCompare($1.name) == .orderedAscending }
+        let matches = needle.isEmpty ? all : all.filter { $0.name.localizedStandardContains(needle) }
+        let isNew = !needle.isEmpty && !all.contains { $0.name.localizedCaseInsensitiveCompare(needle) == .orderedSame }
         return (canClear && current != nil && needle.isEmpty ? [.none] : []) + matches.map(Row.client) + (isNew ? [.create(needle)] : [])
     }
 
@@ -408,10 +421,10 @@ struct ClientList: View {
         case .none:
             Label("Nessun cliente", systemImage: "person.slash")
             Spacer(minLength: 0)
-        case .client(let name):
-            Text(name)
+        case .client(let client):
+            Text(client.name)
             Spacer(minLength: 8)
-            if name == current { Image(systemName: "checkmark").fontWeight(.semibold) }
+            if client == current { Image(systemName: "checkmark").fontWeight(.semibold) }
         case .create(let name):
             Label("Crea «\(name)»", systemImage: "plus")
             Spacer(minLength: 0)
@@ -421,7 +434,8 @@ struct ClientList: View {
     private func choose(_ row: Row) {
         switch row {
         case .none: pick(nil)
-        case .client(let name), .create(let name): pick(name)
+        case .client(let client): pick(client)
+        case .create(let name): pick(ClientPick(name: name))
         }
     }
 }

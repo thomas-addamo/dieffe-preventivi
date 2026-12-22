@@ -1,0 +1,5 @@
+// Copia questo file in Signing.xcconfig (non va nel repository) e scrivi il tuo Team ID.
+// Con una firma sempre uguale il Mac non richiede a ogni nuova build il permesso di
+// leggere dal Portachiavi. Per distribuire l'app serve altro: vedi DF-030.
+DIEFFE_TEAM_ID =
+DIEFFE_SIGN_IDENTITY = Apple Development

@@ -14,26 +14,39 @@ struct CompanySettings: Equatable {
         }
     }
 
-    var name = SampleCompany.name
-    var vatNumber = SampleCompany.vat
-    var phone = SampleCompany.phone
-    var email = SampleCompany.email
-    var website = "esempio.it"
-    var address = SampleCompany.address
+    var name = ""
+    var vatNumber = ""
+    var phone = ""
+    var email = ""
+    var website = ""
+    var address = ""
     var logo: Data?
+    var logoURL: URL?
 
     var vatRate = 10.0
     var template = Template.classic
     var primaryColor = "#1E40AF"
     var accentColor = "#059669"
-    var paymentTerms = QuoteOptions.paymentTerms[0]
-    var notes = "Possibilità di portare in detrazione la spesa al 50% in 10 anni."
+    var paymentTerms = ""
+    var notes = ""
 
-    var senderEmail = "preventivi@esempio.it"
+    var senderEmail = ""
     var prefix = "P"
     var notifiesOnAccept = true
     var notifiesOnReject = false
     var isAIEnabled = true
+
+    /// L'azienda della dimostrazione.
+    static let sample = CompanySettings(name: SampleCompany.name, vatNumber: SampleCompany.vat, phone: SampleCompany.phone, email: SampleCompany.email,
+                                        website: "esempio.it", address: SampleCompany.address, paymentTerms: QuoteOptions.paymentTerms[0],
+                                        notes: "Possibilità di portare in detrazione la spesa al 50% in 10 anni.", senderEmail: "preventivi@esempio.it")
+
+    var json: JSON {
+        ["companyName": name.trimmed ?? name, "address": address.trimmed, "vatNumber": vatNumber.trimmed, "email": email.trimmed, "phone": phone.trimmed,
+         "website": website.trimmed, "defaultVatRate": vatRate, "pdfTemplate": template.rawValue, "primaryColor": primaryColor, "accentColor": accentColor,
+         "emailFromAddress": senderEmail.trimmed, "quotePrefix": prefix, "notifyTeamOnAccept": notifiesOnAccept, "notifyTeamOnReject": notifiesOnReject,
+         "defaultPaymentTerms": paymentTerms.trimmed, "defaultQuoteNotes": notes.trimmed, "aiEnabled": isAIEnabled]
+    }
 
     private static func isEmail(_ text: String) -> Bool { text.wholeMatch(of: /[^\s@]+@[^\s@]+\.[^\s@.]{2,}/) != nil }
 
@@ -81,6 +94,7 @@ final class WritingPrefs {
 
 /// Il foglio aperto sopra la finestra: uno solo, così si passa dall'uno all'altro.
 enum QuoteSheet: Identifiable, Hashable {
+    /// Con l'id del cliente, se si parte dalla sua scheda.
     case new(client: String? = nil)
     case importFile
     case duplicate(String)
@@ -90,11 +104,14 @@ enum QuoteSheet: Identifiable, Hashable {
 /// Quello che serve per creare un preventivo; ciò che manca arriva dalle impostazioni.
 struct NewQuote {
     var title: String
-    var clientName: String?
+    var client: ClientPick?
     var address = ""
     var vatRate: Double?
     var notes: String?
     var paymentTerms: String?
+    var validUntil: String?
+    /// Dati del cliente letti da un documento.
+    var clientDetails = ClientDraft()
     var sections: [EditorSection] = []
 }
 
@@ -120,27 +137,68 @@ extension DataStore {
         return quoteCode(number)
     }
 
-    func resetCounter() { counters[Self.year] = 0 }
+    func resetCounter() {
+        guard allowsWriting() else { return }
+        counters[Self.year] = 0
+        send { try await Server.shared.send("POST", "/api/settings/reset-counter") }
+    }
 
-    /// Il cliente con questo nome; se non c'è ancora si crea.
-    func ensureClient(_ name: String, address: String = "") {
-        guard !clients.contains(where: { $0.name == name }) else { return }
-        var draft = ClientDraft()
-        draft.name = name
-        draft.address = address
-        createClient(draft)
+    func saveCompany(_ new: CompanySettings) {
+        guard allowsWriting() else { return }
+        let old = company
+        company = new
+        guard new != old else { return }
+        send { [self] in
+            let server = Server.shared
+            try await server.send("PUT", "/api/settings", new.json)
+            guard new.logo != old.logo else { return }
+            if let logo = new.logo {
+                guard let type = LogoType(logo) else { throw ServerError.message("Il logo deve essere PNG, JPG, WEBP o SVG.", status: 0) }
+                _ = try await server.upload("/api/settings/logo", logo, name: "logo.\(type.rawValue)", type: type.mime)
+            } else {
+                try await server.send("DELETE", "/api/settings/logo")
+            }
+            if let settings = try await server.get("/api/settings", as: Wire.Settings?.self) { company.logoURL = settings.company.logoURL }
+        }
+    }
+}
+
+/// Il formato di un'immagine, dai suoi primi byte.
+private enum LogoType: String {
+    case png, jpg, webp, svg
+
+    init?(_ data: Data) {
+        let head = [UInt8](data.prefix(12))
+        if head.starts(with: [0x89, 0x50, 0x4E, 0x47]) { self = .png
+        } else if head.starts(with: [0xFF, 0xD8]) { self = .jpg
+        } else if head.starts(with: Array("RIFF".utf8)), head.suffix(4) == Array("WEBP".utf8)[...] { self = .webp
+        } else if String(data: data.prefix(512), encoding: .utf8)?.contains("<svg") == true || data.prefix(5) == Data("<?xml".utf8) { self = .svg
+        } else { return nil }
+    }
+
+    var mime: String {
+        switch self {
+        case .png: "image/png"
+        case .jpg: "image/jpeg"
+        case .webp: "image/webp"
+        case .svg: "image/svg+xml"
+        }
     }
 }
 
 extension AppModel {
-    /// Come `createQuote` sul server: bozza con il codice successivo e i valori predefiniti dell'azienda.
-    @discardableResult
-    func createQuote(_ new: NewQuote) -> String {
+    /// Come `createQuote` sul server: bozza con il codice successivo e i valori predefiniti
+    /// dell'azienda. Torna l'id del preventivo nuovo.
+    func createQuote(_ new: NewQuote) async throws -> String {
+        guard store.allowsWriting() else { throw CancellationError() }
+        if store.isLive { return try await createOnServer(new) }
         let company = store.company
-        if let name = new.clientName { store.ensureClient(name) }
-        let summary = QuoteSummary(id: "q\(UUID().uuidString.prefix(6))", code: store.takeQuoteCode(), title: new.title, status: .draft,
-                                   createdAt: .now, updatedAt: .now, clientName: new.clientName, authorName: currentUser.firstName, total: 0)
-        let quote = EditorQuote(id: summary.id, code: summary.code, title: summary.title, status: .draft, clientName: new.clientName,
+        var clientID: String?
+        if let client = new.client { clientID = try await store.ensureClient(client, address: new.clientDetails.address) }
+        let clientName = store.client(clientID)?.name
+        let summary = QuoteSummary(id: newID(), code: store.takeQuoteCode(), title: new.title, status: .draft, createdAt: .now, updatedAt: .now,
+                                   clientID: clientID, clientName: clientName, authorName: currentUser.firstName, total: 0)
+        let quote = EditorQuote(id: summary.id, code: summary.code, title: summary.title, status: .draft, clientID: clientID, clientName: clientName,
                                 siteAddress: new.address, validUntil: nil, vatRate: new.vatRate ?? company.vatRate, discountType: nil, discountValue: 0,
                                 notes: new.notes ?? company.notes, paymentTerms: new.paymentTerms ?? company.paymentTerms,
                                 isLocked: false, isExtra: false, parentID: nil, authorName: summary.authorName, createdAt: summary.createdAt,
@@ -149,6 +207,41 @@ extension AppModel {
         quotes.insert(summary, at: 0)
         store.updateSummary(from: quote)
         return summary.id
+    }
+
+    private func createOnServer(_ new: NewQuote) async throws -> String {
+        let server = Server.shared
+        var json: JSON = ["title": new.title, "projectAddress": new.address.trimmed]
+        if let vat = new.vatRate { json["vatRate"] = vat }
+        if let notes = new.notes { json["notes"] = notes }
+        if let terms = new.paymentTerms { json["paymentTerms"] = terms }
+        if let day = new.validUntil { json["validUntil"] = day }
+        let id: String
+        if new.sections.isEmpty {
+            if let client = new.client { json["clientId"] = try await store.ensureClient(client, address: new.clientDetails.address) }
+            id = try await server.send("POST", "/api/quotes", json, as: Wire.ID.self).id
+        } else {
+            // Da un documento: il server crea insieme preventivo, sezioni, voci e cliente.
+            json["clientMode"] = new.client == nil ? "none" : new.client?.id == nil ? "new" : "existing"
+            if let client = new.client {
+                if let id = client.id { json["clientId"] = id } else {
+                    var details = new.clientDetails
+                    details.name = client.name
+                    var fields = details.json
+                    fields["notes"] = nil
+                    json["client"] = fields.mapValues { $0 ?? NSNull() } as [String: Any]
+                }
+            }
+            json["sections"] = new.sections.map { section in
+                ["title": section.title, "description": section.detail ?? NSNull(), "lumpSumPrice": section.lumpSum ? section.lumpSumPrice : NSNull(),
+                 "items": section.items.map { ["description": $0.description, "unitOfMeasure": $0.unit, "quantity": $0.quantity, "unitPrice": $0.unitPrice,
+                                               "discount": $0.discount] as [String: Any] }] as [String: Any]
+            }
+            id = try await server.send("POST", "/api/quotes/import", json, as: Wire.ID.self).id
+        }
+        try await store.reloadQuotes()
+        if new.client != nil, new.client?.id == nil { Task { await store.refresh(force: true) } }
+        return id
     }
 
     /// Chiude il foglio e apre l'editor sul preventivo appena creato.

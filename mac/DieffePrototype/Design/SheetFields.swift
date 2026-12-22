@@ -104,11 +104,41 @@ struct SheetDate: View {
     }
 }
 
+/// Un'azione di un foglio che aspetta il server: rotella, e l'errore se non riesce.
+@Observable
+@MainActor
+final class SheetWork {
+    private(set) var isBusy = false
+    private(set) var problem: String?
+
+    func run(_ work: @escaping @MainActor () async throws -> Void) {
+        guard !isBusy else { return }
+        withAnimation(Motion.smooth) {
+            isBusy = true
+            problem = nil
+        }
+        Task {
+            var problem: String?
+            do { try await work() } catch is CancellationError {
+                // Non si può scrivere: il motivo si legge qui, non dietro il foglio.
+                problem = Account.shared.notice
+                Account.shared.notice = nil
+            } catch { problem = error.localizedDescription }
+            withAnimation(Motion.smooth) {
+                self.problem = problem
+                isBusy = false
+            }
+        }
+    }
+}
+
 /// Titolo del foglio, contenuto, e in fondo Annulla e l'azione.
 struct SheetFrame<Content: View, Extra: View>: View {
     @Environment(\.dismiss) private var dismiss
     let title: String
     var subtitle: String?
+    /// Per le azioni che aspettano il server.
+    var work: SheetWork?
     let action: String
     let submit: () -> Void
     @ViewBuilder var content: Content
@@ -126,15 +156,24 @@ struct SheetFrame<Content: View, Extra: View>: View {
                 }
             }
             content
+            if let problem = work?.problem {
+                Label(problem, systemImage: "exclamationmark.circle.fill")
+                    .font(.df(.callout))
+                    .foregroundStyle(.red)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .transition(.opacity)
+            }
             HStack(spacing: 10) {
                 extra
                 Spacer()
+                if work?.isBusy == true { ProgressView().controlSize(.small).transition(.opacity) }
                 Button("Annulla", role: .cancel) { dismiss() }
                     .buttonStyle(.glass)
                     .keyboardShortcut(.cancelAction)
                 Button(action, action: submit)
                     .buttonStyle(.glassProminent)
                     .keyboardShortcut(.defaultAction)
+                    .disabled(work?.isBusy == true)
             }
             .controlSize(.large)
             .padding(.top, 4)

@@ -170,7 +170,7 @@ struct EditorItemRow: View, Equatable {
                 Picker("Unità di misura", selection: Binding(get: { item.unit }, set: { unit in
                     model.updateItem(item.id, "Unità di misura") { $0.unit = unit }
                 })) {
-                    ForEach(QuoteOptions.units, id: \.self) { Text($0).tag($0) }
+                    ForEach(QuoteOptions.units(with: item.unit), id: \.self) { Text($0).tag($0) }
                 }
                 .pickerStyle(.inline)
                 .labelsHidden()
@@ -208,8 +208,8 @@ struct EditorItemRow: View, Equatable {
                         }
                 }
             }
-            if !isReadOnly || item.photos > 0 {
-                tool(always: item.photos > 0) { photos }
+            if !isReadOnly || item.images.count > 0 {
+                tool(always: item.images.count > 0) { photos }
             }
             if !isReadOnly {
                 tool(always: isInPriceList) {
@@ -246,8 +246,8 @@ struct EditorItemRow: View, Equatable {
         Button { showPhotos = true } label: { Label("Foto della voce", systemImage: "photo") }
             .buttonStyle(RowIconButtonStyle())
             .overlay(alignment: .topTrailing) {
-                if item.photos > 0 {
-                    Text("\(item.photos)")
+                if item.images.count > 0 {
+                    Text("\(item.images.count)")
                         .font(.system(size: 9.5, weight: .bold))
                         .foregroundStyle(.white)
                         .frame(minWidth: 14, minHeight: 14)
@@ -256,12 +256,12 @@ struct EditorItemRow: View, Equatable {
                         .allowsHitTesting(false)
                 }
             }
-            .help(item.photos > 0 ? Format.count(item.photos, "foto", "foto") : "Aggiungi foto")
+            .help(item.images.count > 0 ? Format.count(item.images.count, "foto", "foto") : "Aggiungi foto")
             .roundPopover(isPresented: $showPhotos) {
-                PhotoGrid(count: item.photos, columns: 3, isReadOnly: isReadOnly) {
-                    model.updateItem(item.id, "Aggiungi foto") { $0.photos += 1 }
-                } remove: {
-                    model.updateItem(item.id, "Elimina foto") { $0.photos -= 1 }
+                PhotoGrid(images: item.images, columns: 3, isReadOnly: isReadOnly) { files in
+                    await model.addPhotos(files, to: item.id)
+                } remove: { photo in
+                    withAnimation(Motion.smooth) { model.deletePhoto(photo.id, from: item.id) }
                 }
                 .padding(14)
                 .frame(width: 290)
@@ -294,7 +294,9 @@ struct EditorItemRow: View, Equatable {
     /// Il segnalibro si accende e si spegne: la voce del preventivo non cambia.
     private func togglePriceList() {
         animate {
-            let saved = model.togglePriceList(item)
+            let was = isInPriceList, saved = model.togglePriceList(item)
+            // Non si può scrivere: il motivo lo dice già l'avviso.
+            guard saved != was else { return }
             ui.toast = saved ? "Voce \(number) salvata nel listino" : "Voce \(number) tolta dal listino"
         }
     }
@@ -492,15 +494,22 @@ private struct ItemRowLayout: Layout {
 
 // MARK: - Assistente della voce
 
-/// Testo migliorato e prezzo consigliato, accanto alla voce (finto nel
-/// prototipo: sul server `ai/improve-description` e `ai/suggest-price`).
+/// Testo migliorato e prezzo consigliato, accanto alla voce.
 private struct ItemAssistant: View {
     let item: EditorItem
     let model: QuoteEditorModel
     let close: () -> Void
     @State private var ready = false
+    /// La proposta del server; nella dimostrazione se ne prepara una qui.
+    @State private var suggestion: Assistant.Suggestion?
+    @State private var problem: String?
 
-    private var improved: String {
+    private var improved: String { suggestion?.improvedDescription ?? sample }
+    private var price: (value: Double, unit: String, reason: String)? {
+        if let suggestion { return suggestion.unitPrice > 0 ? (suggestion.unitPrice, suggestion.unitOfMeasure, suggestion.reasoning) : nil }
+        return match.map { ($0.price, $0.unit, "Dal tuo listino: «\($0.description)».") }
+    }
+    private var sample: String {
         let text = RichText.plain(item.description).trimmingCharacters(in: .whitespacesAndNewlines)
         let sentence = text.prefix(1).uppercased() + text.dropFirst()
         let suffix = "materiali di consumo, pulizia e smaltimento compresi"
@@ -519,9 +528,11 @@ private struct ItemAssistant: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 AssistantOrb(size: 18)
-                Text(ready ? "Proposta dell'assistente" : "Sto leggendo la voce…").font(.df(.headline))
+                Text(problem != nil ? "Non riesco a rispondere" : ready ? "Proposta dell'assistente" : "Sto leggendo la voce…").font(.df(.headline))
             }
-            if ready {
+            if let problem {
+                Text(problem).font(.df(.callout)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            } else if ready {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(improved).font(.df(.callout)).fixedSize(horizontal: false, vertical: true)
                     Button("Usa il testo") {
@@ -530,14 +541,14 @@ private struct ItemAssistant: View {
                     }
                     .buttonStyle(.glass)
                 }
-                if let match {
+                if let price {
                     Divider()
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("\(Format.currency(match.price)) / \(match.unit)").font(.df(.headline)).monospacedDigit()
-                        Text("Dal tuo listino: «\(match.description)».")
+                        Text("\(Format.currency(price.value)) / \(price.unit)").font(.df(.headline)).monospacedDigit()
+                        Text(price.reason)
                             .font(.df(.footnote)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         Button("Usa il prezzo") {
-                            model.updateItem(item.id, "Prezzo dell'assistente") { $0.unitPrice = match.price; $0.unit = match.unit }
+                            model.updateItem(item.id, "Prezzo dell'assistente") { $0.unitPrice = price.value; $0.unit = price.unit }
                             close()
                         }
                         .buttonStyle(.glass)
@@ -550,68 +561,18 @@ private struct ItemAssistant: View {
         .padding(16)
         .frame(width: 330, alignment: .leading)
         .task {
+            if DataStore.shared.isLive {
+                do {
+                    let reply = try await Assistant.suggestion(for: RichText.plain(item.description))
+                    withAnimation(Motion.smooth) {
+                        suggestion = reply
+                        ready = true
+                    }
+                } catch { withAnimation(Motion.smooth) { problem = error.localizedDescription } }
+                return
+            }
             try? await Task.sleep(for: .milliseconds(900))
             withAnimation(Motion.smooth) { ready = true }
         }
-    }
-}
-
-// MARK: - Foto
-
-/// Griglia di foto finte, usata dalle voci e dal sopralluogo.
-struct PhotoGrid: View {
-    let count: Int
-    let columns: Int
-    let isReadOnly: Bool
-    let add: () -> Void
-    let remove: () -> Void
-
-    private static let tones: [UInt32] = [0x8FA3B8, 0xB59E86, 0x93A88F, 0xA596B3, 0xB0A07A, 0x7F9FA8]
-
-    var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: columns), spacing: 8) {
-            ForEach(0..<count, id: \.self) { index in
-                PhotoPlaceholder(tone: Color(hex: Self.tones[index % Self.tones.count]), isReadOnly: isReadOnly, remove: remove)
-            }
-            if !isReadOnly {
-                Button(action: add) {
-                    RoundedRectangle(cornerRadius: Theme.photoRadius)
-                        .strokeBorder(.secondary.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                        .overlay { Image(systemName: "plus").font(.system(size: 16)).foregroundStyle(.secondary) }
-                        .aspectRatio(1, contentMode: .fit)
-                        .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Aggiungi foto")
-            }
-        }
-        .animation(Motion.smooth, value: count)
-    }
-}
-
-private struct PhotoPlaceholder: View {
-    let tone: Color
-    let isReadOnly: Bool
-    let remove: () -> Void
-    @State private var hovering = false
-
-    var body: some View {
-        RoundedRectangle(cornerRadius: Theme.photoRadius)
-            .fill(tone.gradient)
-            .overlay { Image(systemName: "photo").font(.system(size: 18)).foregroundStyle(.white.opacity(0.85)) }
-            .aspectRatio(1, contentMode: .fit)
-            .overlay(alignment: .topTrailing) {
-                if hovering, !isReadOnly {
-                    Button("Elimina foto", systemImage: "xmark.circle.fill", action: remove)
-                        .labelStyle(.iconOnly)
-                        .buttonStyle(.plain)
-                        .font(.system(size: 16))
-                        .symbolRenderingMode(.palette)
-                        .foregroundStyle(.white, .black.opacity(0.55))
-                        .padding(5)
-                }
-            }
-            .onHover { hovering = $0 }
-            .accessibilityLabel("Foto")
     }
 }

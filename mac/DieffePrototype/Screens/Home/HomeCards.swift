@@ -389,8 +389,9 @@ struct FollowUpList: View {
 /// direttamente sulla pagina accanto al riquadro del mese, come un breve
 /// articolo: sfera, titolo, testo, «Aggiorna».
 struct BriefingPanel: View {
-    let text: String
+    let briefing: Briefing?
     @State private var refreshes = 0
+    @State private var isLoading = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -404,21 +405,29 @@ struct BriefingPanel: View {
                     .font(.df(.caption))
                     .foregroundStyle(.tertiary)
             }
-            Text(text)
+            Text(briefing?.message ?? "Oggi l'assistente non ha ancora scritto il suo riassunto.")
                 .font(.df(size: 16, relativeTo: .body))
                 .lineSpacing(4)
-                .foregroundStyle(.primary.opacity(0.85))
-                .fixedSize(horizontal: false, vertical: true)
+                .foregroundStyle(.primary.opacity(briefing == nil ? 0.5 : 0.85))
+                .lineLimit(6)
                 .textSelection(.enabled)
+                .opacity(isLoading ? 0.45 : 1)
+                .animation(Motion.smooth, value: isLoading)
             Spacer(minLength: 0)
             Button {
                 refreshes += 1
+                isLoading = true
+                Task {
+                    await DataStore.shared.loadBriefing()
+                    isLoading = false
+                }
             } label: {
                 Label("Aggiorna", systemImage: "arrow.clockwise")
                     .symbolEffect(.rotate, value: refreshes)
             }
             .buttonStyle(.borderless)
             .font(.df(.callout).weight(.medium))
+            .disabled(isLoading)
             .help("Chiedi all'assistente un nuovo riassunto")
         }
         .padding(.vertical, 4)

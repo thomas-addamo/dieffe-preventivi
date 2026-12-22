@@ -1,6 +1,6 @@
 import Foundation
 
-/// Listino finto del prototipo: voci e prezzi inventati.
+/// Listino finto della dimostrazione: voci e prezzi inventati.
 enum SamplePrices {
     static let all: [PriceItem] = DataStore.catalogued(raw.enumerated().map { index, line in
         PriceItem(id: "l\(index + 1)", description: line.text, unit: line.unit, price: line.price,
@@ -118,6 +118,18 @@ struct PriceSearch {
         ("q16", "Massetto in sabbia e cemento, spessore 6 cm", "mq", 24, 850),
         ("q11", "Massetto sabbia e cemento per nuovi pavimenti", "mq", 27, 86),
     ].enumerated().map { PastPrice(id: $0, quoteID: $1.0, description: $1.1, unit: $1.2, price: $1.3, quantity: $1.4) }
+
+    /// La risposta del server. Le voci e i preventivi si riconoscono dal testo e dal codice.
+    init(_ question: String, _ found: Assistant.Found, prices all: [PriceItem], quotes: [QuoteSummary]) {
+        self.question = question
+        summary = found.summary
+        prices = found.listinoItems.compactMap { hit in all.first { $0.description == hit.description && $0.unit == (hit.unitOfMeasure ?? $0.unit) } }
+        past = found.quoteItems.enumerated().compactMap { (index, item) -> PastPrice? in
+            guard let quote = quotes.first(where: { $0.id == item.quoteId || $0.code == item.quoteCode }) else { return nil }
+            return PastPrice(id: index, quoteID: quote.id, description: item.description, unit: item.unitOfMeasure ?? "",
+                             price: item.unitPrice?.double ?? 0, quantity: item.quantity?.double ?? 0)
+        }
+    }
 
     init(_ question: String, prices all: [PriceItem], quoteDate: (String) -> Date?) {
         self.question = question

@@ -46,7 +46,7 @@ private struct PriceForm: View {
 
     init(original: PriceItem?, category: String?) {
         self.original = original
-        let item = original ?? PriceItem(id: UUID().uuidString, description: "", unit: "mq", price: 0,
+        let item = original ?? PriceItem(id: newID(), description: "", unit: "mq", price: 0,
                                          category: category ?? PriceCategory.fallback)
         _draft = State(initialValue: item)
         _price = State(initialValue: original.map { SheetNumber.text($0.price) } ?? "")
@@ -103,6 +103,7 @@ private struct PriceForm: View {
         .modifier(DeletePriceAlert(request: $deleteRequest) { id in
             dismiss()
             withAnimation(Motion.smooth) {
+                guard model.store.allowsWriting() else { return }
                 model.store.deletePrices([id])
                 model.priceMessage = "Voce eliminata"
             }
@@ -111,7 +112,7 @@ private struct PriceForm: View {
 
     /// Un'unità scritta in un file importato può non essere tra quelle di sempre.
     private var units: [String] {
-        QuoteOptions.units + (QuoteOptions.units.contains(draft.unit) ? [] : [draft.unit])
+        QuoteOptions.units(with: draft.unit)
     }
 
     @ViewBuilder
@@ -176,7 +177,7 @@ private struct PriceForm: View {
         draft.subcategory = clean(subcategory)
         draft.notes = clean(notes)
         withAnimation(Motion.smooth) {
-            model.store.savePrice(draft)
+            guard model.store.savePrice(draft) else { return }
             model.savedPrice = draft.id
             model.priceMessage = original == nil ? "Voce aggiunta al catalogo" : "Voce aggiornata"
         }
@@ -192,6 +193,10 @@ private struct PriceImport: View {
     @State private var file: String?
     @State private var items: [PriceItem] = []
     @State private var duplicates = 0
+    /// Quante ne importerà il server: l'anteprima può averne solo le prime.
+    @State private var total = 0
+    @State private var url: URL?
+    @State private var work = SheetWork()
     @State private var error: String?
     @State private var isPicking = false
     @State private var isTargeted = false
@@ -209,20 +214,21 @@ private struct PriceImport: View {
                     .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            if let error {
+            if let error = error ?? work.problem {
                 Label(error, systemImage: "exclamationmark.circle.fill")
                     .font(.df(.callout)).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
             }
             if !items.isEmpty { preview }
             HStack(spacing: 10) {
                 Spacer()
+                if work.isBusy { ProgressView().controlSize(.small) }
                 Button("Annulla", role: .cancel) { dismiss() }
                     .buttonStyle(.glass)
                     .keyboardShortcut(.cancelAction)
-                Button(items.isEmpty ? "Importa" : "Importa \(Format.count(items.count, "voce", "voci"))", action: add)
+                Button(items.isEmpty ? "Importa" : "Importa \(Format.count(total, "voce", "voci"))", action: add)
                     .buttonStyle(.glassProminent)
                     .keyboardShortcut(.defaultAction)
-                    .disabled(items.isEmpty)
+                    .disabled(items.isEmpty || work.isBusy)
             }
             .controlSize(.large)
         }
@@ -247,7 +253,7 @@ private struct PriceImport: View {
 
     private var preview: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label(items.count == 1 ? "Trovata 1 voce" : "Trovate \(items.count) voci", systemImage: "checkmark.circle.fill")
+            Label(total == 1 ? "Trovata 1 voce" : "Trovate \(total) voci", systemImage: "checkmark.circle.fill")
                 .font(.df(.callout).weight(.semibold)).foregroundStyle(.green)
             VStack(spacing: 0) {
                 ForEach(items.prefix(5)) { item in
@@ -266,8 +272,8 @@ private struct PriceImport: View {
                 }
             }
             .background(.primary.opacity(0.04), in: .rect(cornerRadius: 12))
-            if items.count > 5 {
-                Text(items.count == 6 ? "… e un'altra" : "… e altre \(items.count - 5)").font(.df(.footnote)).foregroundStyle(.secondary).padding(.leading, 12)
+            if total > 5 {
+                Text(total == 6 ? "… e un'altra" : "… e altre \(total - 5)").font(.df(.footnote)).foregroundStyle(.secondary).padding(.leading, 12)
             }
             if duplicates > 0 {
                 Text(duplicates == 1 ? "1 sembra già nel listino: il prossimo riordino unirà il doppione."
@@ -279,21 +285,48 @@ private struct PriceImport: View {
 
     private func read(_ url: URL) {
         file = url.lastPathComponent
-        do {
-            items = try PriceFile.read(url)
-            error = nil
-            let known = model.store.prices.map { ($0.unit, PriceText($0.description)) }
-            duplicates = items.count { item in
-                let text = PriceText(item.description)
-                return known.contains { $0.0 == item.unit && $0.1.similarity(to: text) >= PriceText.same }
+        self.url = url
+        error = nil
+        if model.store.isLive {
+            items = []
+            // Lo legge il server, con le stesse regole di sempre: qui si vede cosa ha trovato.
+            work.run {
+                let found = try await model.store.importPrices(url, confirms: false)
+                show(found.items, total: found.count)
             }
+            return
+        }
+        do {
+            let found = try PriceFile.read(url)
+            show(found, total: found.count)
         } catch {
             items = []
             self.error = error.localizedDescription
         }
     }
 
+    private func show(_ found: [PriceItem], total: Int) {
+        items = found
+        self.total = total
+        let known = model.store.prices.map { ($0.unit, PriceText($0.description)) }
+        duplicates = items.count { item in
+            let text = PriceText(item.description)
+            return known.contains { $0.0 == item.unit && $0.1.similarity(to: text) >= PriceText.same }
+        }
+    }
+
     private func add() {
+        guard model.store.isLive, let url else { return addHere() }
+        work.run {
+            let done = try await model.store.importPrices(url, confirms: true)
+            withAnimation(Motion.smooth) {
+                model.priceMessage = done.count == 1 ? "1 voce importata e catalogata" : "\(done.count) voci importate e catalogate"
+            }
+            dismiss()
+        }
+    }
+
+    private func addHere() {
         withAnimation(Motion.smooth) {
             model.store.setPrices(model.store.prices + items)
             model.priceMessage = items.count == 1 ? "1 voce importata e catalogata" : "\(items.count) voci importate e catalogate"

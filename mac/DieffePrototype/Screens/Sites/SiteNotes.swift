@@ -217,7 +217,7 @@ struct SiteAdvicePanel: View {
         .animation(Motion.smooth, value: isThinking)
         .task(id: refreshes) {
             guard refreshes > 0 else { return }
-            try? await Task.sleep(for: .seconds(1.4))
+            await Account.reporting { try await DataStore.shared.renewAdvice(of: entry.id) }
             isThinking = false
         }
     }

@@ -166,7 +166,8 @@ struct SiteMilestone: Identifiable, Hashable, Sendable {
 
 struct SiteEvent: Identifiable, Hashable, Sendable {
     enum Kind: String, CaseIterable, Identifiable, Sendable {
-        case publicSpace, work, delivery, survey, deadline, other
+        // I nomi sul server.
+        case publicSpace = "suolo_pubblico", work = "intervento", delivery = "consegna", survey = "sopralluogo", deadline = "scadenza", other = "altro"
         var id: String { rawValue }
 
         var label: String {
@@ -286,6 +287,20 @@ struct SiteRecord: Identifiable, Hashable, Sendable {
     var weather: [SiteWeather] = []
     var photos: [SitePhoto] = []
     var documents: [SiteDocument] = []
+    /// Quello che sa solo il server; `nil` nella dimostrazione.
+    var remote: Remote?
+
+    struct Remote: Hashable, Sendable {
+        /// Nell'elenco arrivano solo i numeri: fasi, SAL e il resto si caricano aprendo il cantiere.
+        var isLoaded: Bool
+        var isPending: Bool
+        var isWithdrawn: Bool
+        var archivedOn: Int?
+        var quotes: [QuoteSummary]
+        /// I numeri del server; `nil` dopo una modifica, finché non risponde: intanto si calcolano qui.
+        var metrics: SiteMetrics?
+        var logistics: Int?
+    }
 
     /// Avanzamento pesato sull'importo delle fasi (a numero di fasi se senza importi).
     var progress: Double {
@@ -330,7 +345,7 @@ struct SiteRecord: Identifiable, Hashable, Sendable {
 
 // MARK: - Calcoli
 
-struct SiteMetrics: Hashable {
+struct SiteMetrics: Hashable, Sendable {
     var contractNet = 0.0
     var contractGross = 0.0
     var progress = 0.0
@@ -373,10 +388,15 @@ struct SiteEntry: Identifiable, Hashable {
         self.quotes = quotes
         self.client = client
         let status = quotes.first?.status
-        archive = record.completedOn.map(Archive.completed)
-            ?? (status == .accepted || status == .sent ? nil : .withdrawn)
-        isPending = archive == nil && status == .sent
-        metrics = Self.compute(record, quotes, isPending: isPending, today: today)
+        if let remote = record.remote {
+            archive = record.completedOn.map(Archive.completed) ?? (remote.isWithdrawn ? .withdrawn : nil)
+            isPending = archive == nil && remote.isPending
+        } else {
+            archive = record.completedOn.map(Archive.completed)
+                ?? (status == .accepted || status == .sent ? nil : .withdrawn)
+            isPending = archive == nil && status == .sent
+        }
+        metrics = record.remote?.metrics ?? Self.compute(record, quotes, isPending: isPending, today: today)
     }
 
     /// Imponibile di un SAL: percentuale del suo preventivo o importo fisso.
@@ -460,7 +480,7 @@ struct SiteEntry: Identifiable, Hashable {
         return a.record.name.localizedStandardCompare(b.record.name) == .orderedAscending
     }
 
-    private var archivedOn: Int { record.completedOn ?? quotes.first.map { Day.of($0.updatedAt) } ?? 0 }
+    private var archivedOn: Int { record.completedOn ?? record.remote?.archivedOn ?? quotes.first.map { Day.of($0.updatedAt) } ?? 0 }
     static func byArchiveDate(_ a: SiteEntry, _ b: SiteEntry) -> Bool { a.archivedOn > b.archivedOn }
 }
 
@@ -468,6 +488,9 @@ struct SiteEntry: Identifiable, Hashable {
 
 extension DataStore {
     nonisolated static func siteID(for quoteID: String) -> String { "site-\(quoteID)" }
+
+    /// Il cantiere di un preventivo, se c'è.
+    func siteID(of quoteID: String) -> String? { sites.first { $0.quoteID == quoteID }?.id }
 
     var siteEntries: [SiteEntry] {
         let today = Day.today
@@ -479,20 +502,30 @@ extension DataStore {
     }
 
     private func entry(_ site: SiteRecord, today: Int) -> SiteEntry {
+        if let remote = site.remote {
+            // Quello che si sa dall'elenco è più completo; un preventivo nel cestino c'è solo qui.
+            let own = remote.quotes.map { chip in quotes.first { $0.id == chip.id } ?? chip }
+            let owner = own.first
+            return SiteEntry(site, quotes: own, client: clients.first { $0.id == owner?.clientID } ?? clients.first { $0.name == owner?.clientName }, today: today)
+        }
         let main = quotes.first { $0.id == site.quoteID }
         let extras = quotes.filter { $0.parentID == site.quoteID && ($0.status == .accepted || $0.status == .sent) }
             .sorted { $0.code < $1.code }
         return SiteEntry(site, quotes: (main.map { [$0] } ?? []) + extras,
-                         client: clients.first { $0.name == main?.clientName }, today: today)
+                         client: clients.first { $0.id == main?.clientID }, today: today)
     }
 
     /// Ogni modifica passa da qui: poi date delle fasi e SAL si riallineano da soli.
     func updateSite(_ id: String, _ change: (inout SiteRecord) -> Void) {
         guard let index = sites.firstIndex(where: { $0.id == id }) else { return }
-        var site = sites[index]
+        let old = sites[index]
+        var site = old
         change(&site)
+        guard site != old, allowsWriting() else { return }
+        if isLive { syncSite(from: old, to: site) }
         site.settle()
-        if site != sites[index] { sites[index] = site }
+        site.remote?.metrics = nil
+        sites[index] = site
     }
 
     /// I cantieri nascono da soli quando un preventivo è inviato o accettato;
@@ -502,7 +535,7 @@ extension DataStore {
             if !sites.contains(where: { $0.quoteID == quote.id }) {
                 // L'indirizzo è quello scritto nel preventivo; se manca, quello del cliente.
                 let address = openedEditor(for: quote.id)?.quote.siteAddress.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                sites.append(SampleSites.new(for: quote, address: address.isEmpty ? clients.first { $0.name == quote.clientName }?.address : address))
+                sites.append(SampleSites.new(for: quote, address: address.isEmpty ? clients.first { $0.id == quote.clientID }?.address : address))
             }
             if quote.status == .accepted, let index = sites.firstIndex(where: { $0.quoteID == quote.id }), !sites[index].isPrepared {
                 SampleSites.prepare(&sites[index], total: quote.total)

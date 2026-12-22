@@ -1,7 +1,7 @@
 import SwiftUI
 
-// Modelli del prototipo: stessa forma di ios/Dieffe/Data/Models.swift, ma con
-// dati finti scritti nel codice (il prototipo non chiama il server).
+// Modelli dell'app: stessa forma di ios/Dieffe/Data/Models.swift. Li riempie il
+// server (`Data/Server`) o, nella dimostrazione, i dati inventati.
 
 enum QuoteStatus: String, CaseIterable, Identifiable, Hashable, Sendable {
     case draft, sent, accepted, rejected, archived
@@ -57,6 +57,7 @@ struct QuoteSummary: Identifiable, Hashable, Sendable {
     let createdAt: Date
     /// Ultima modifica: «accettato nel mese» usa questa data, come il sito.
     var updatedAt: Date
+    var clientID: String?
     var clientName: String?
     let authorName: String
     var isExtra: Bool = false

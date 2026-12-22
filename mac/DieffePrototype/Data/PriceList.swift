@@ -1,8 +1,7 @@
 import Foundation
 
 // Il listino come catalogo: categoria › sottocategoria › voce, nell'ordine di
-// un computo metrico. Stesse regole di src/lib/price-list (il prototipo non
-// chiama il server).
+// un computo metrico. Stesse regole di src/lib/price-list.
 
 struct PriceItem: Identifiable, Hashable, Sendable {
     enum Source: String, Sendable { case manual, learned, imported }
@@ -25,6 +24,11 @@ struct PriceItem: Identifiable, Hashable, Sendable {
     var usageCount = 0
 
     var isUnused: Bool { lastUsedAt == nil }
+
+    var json: JSON {
+        ["description": description, "unitOfMeasure": unit, "unitPrice": price, "category": category, "subcategory": subcategory, "notes": notes,
+         "pinned": isPinned, "isActive": isActive]
+    }
 
     /// «12 preventivi · 3 giorni fa», «Mai usata».
     var usage: String {
@@ -178,11 +182,15 @@ struct TidyReport: Hashable, Sendable {
     var deleted: [String] = []
     var categorized = 0
     var total = 0
+    /// Il server manda solo qualche esempio: qui i conti veri.
+    var deletedCount: Int?
+    var mergedCount: Int?
 
     var summary: String {
-        let count = merged.reduce(0) { $0 + $1.removed.count }
+        let count = mergedCount ?? merged.reduce(0) { $0 + $1.removed.count }
+        let gone = deletedCount ?? deleted.count
         let parts = [
-            deleted.isEmpty ? nil : Format.count(deleted.count, "eliminata", "eliminate"),
+            gone == 0 ? nil : Format.count(gone, "eliminata", "eliminate"),
             count == 0 ? nil : Format.count(count, "unita", "unite"),
             categorized == 0 ? nil : Format.count(categorized, "catalogata", "catalogate"),
         ].compactMap(\.self)
@@ -229,18 +237,77 @@ extension DataStore {
     var activePrices: [PriceItem] { prices.filter(\.isActive) }
 
     func updatePrice(_ id: String, _ change: (inout PriceItem) -> Void) {
-        guard let index = prices.firstIndex(where: { $0.id == id }) else { return }
+        guard allowsWriting(), let index = prices.firstIndex(where: { $0.id == id }) else { return }
+        let old = prices[index]
         change(&prices[index])
+        let new = prices[index]
+        guard new != old else { return }
+        send { [self] in try await Server.shared.send("PUT", "/api/price-list/\(serverID(id))", new.json) }
     }
 
     /// Nuova o modificata: torna al suo posto nel catalogo, con il codice giusto.
-    func savePrice(_ item: PriceItem) {
+    /// Torna `false` se non si può scrivere.
+    @discardableResult
+    func savePrice(_ item: PriceItem) -> Bool {
+        guard allowsWriting() else { return false }
+        let isNew = price(item.id) == nil
         setPrices(prices.filter { $0.id != item.id } + [item])
+        send { [self] in
+            if isNew {
+                serverIDs[item.id] = try await Server.shared.send("POST", "/api/price-list", item.json, as: Wire.ID.self).id
+            } else {
+                try await Server.shared.send("PUT", "/api/price-list/\(serverID(item.id))", item.json)
+            }
+            pricesChanged()
+        }
+        return true
     }
 
     func deletePrices(_ ids: Set<String>) {
+        guard allowsWriting() else { return }
         setPrices(prices.filter { !ids.contains($0.id) })
         savedPrices = savedPrices.filter { !ids.contains($0.value) }
+        send { [self] in
+            for id in ids { try await Server.shared.send("DELETE", "/api/price-list/\(serverID(id))") }
+            pricesChanged()
+        }
+    }
+
+    /// I codici li ridà il server: a cose fatte si rilegge il catalogo. Le voci appena
+    /// create prendono il loro id vero, e i segnalibri le seguono.
+    private func pricesChanged() {
+        Task {
+            guard pendingWrites == 0 else { return }
+            savedPrices = savedPrices.mapValues(serverID)
+            learnedPrices = Set(learnedPrices.map(serverID))
+            try? await reloadPrices()
+        }
+    }
+
+    func setPriceRetention(_ months: Int) {
+        guard allowsWriting() else { return }
+        priceRetention = months
+        send { try await Server.shared.send("PATCH", "/api/price-list/maintenance", ["retentionMonths": months]) }
+    }
+
+    /// Un file Excel o CSV letto dal server. Con `confirms` le voci entrano nel listino.
+    func importPrices(_ file: URL, confirms: Bool) async throws -> (items: [PriceItem], count: Int) {
+        struct Reply: Decodable, Sendable {
+            struct Row: Decodable, Sendable { let description: String, unitOfMeasure: String?, unitPrice: Wire.Value?, category: String? }
+            let preview: [Row]?, count: Int?, imported: Int?
+        }
+        guard allowsWriting() else { throw CancellationError() }
+        let access = file.startAccessingSecurityScopedResource()
+        defer { if access { file.stopAccessingSecurityScopedResource() } }
+        let data = try await Server.shared.upload("/api/price-list/import", Data(contentsOf: file), name: file.lastPathComponent,
+                                                  type: "application/octet-stream", fields: confirms ? ["confirm": "true"] : [:])
+        let reply = try JSONDecoder().decode(Reply.self, from: data)
+        if confirms { try await reloadPrices() }
+        let items = (reply.preview ?? []).map { row in
+            PriceItem(id: newID(), description: row.description, unit: row.unitOfMeasure ?? "n°", price: row.unitPrice?.double ?? 0,
+                             category: PriceCategory.canonical(row.category, description: row.description))
+        }
+        return (items, reply.imported ?? reply.count ?? items.count)
     }
 
     func subcategories(of category: String) -> [String] {
@@ -272,7 +339,21 @@ extension DataStore {
 
     /// Come di notte: elimina quelle ferme da troppo, unisce i doppioni. Le
     /// voci fissate non si toccano mai.
-    func tidyPrices() -> TidyReport {
+    func tidyPrices() async throws -> TidyReport {
+        guard allowsWriting() else { throw CancellationError() }
+        guard isLive else {
+            // Il tempo che ci mette il server a rileggere il catalogo.
+            try await Task.sleep(for: .seconds(1.6))
+            return tidyHere()
+        }
+        await lastWrite?.value
+        let reply = try await Server.shared.send("POST", "/api/price-list/maintenance", as: Wire.Tidying.Report.self)
+        try await reloadPrices()
+        priceReport = reply.report
+        return reply.report
+    }
+
+    private func tidyHere() -> TidyReport {
         let old = limit(priceRetention)
         let expired = prices.filter { !$0.isPinned && ($0.lastUsedAt ?? $0.createdAt) < old }
         var report = TidyReport(date: .now, deleted: expired.map(\.description))
@@ -302,7 +383,7 @@ extension DataStore {
 
 // MARK: - Importa ed esporta
 
-/// Il file da importare. Nel prototipo solo CSV: l'Excel lo leggerà il server,
+/// Il file da importare. Nella dimostrazione solo CSV: l'Excel lo legge il server,
 /// come oggi (`/api/price-list/import`).
 enum PriceFile {
     struct Failure: LocalizedError {
@@ -312,7 +393,7 @@ enum PriceFile {
 
     static func read(_ url: URL) throws -> [PriceItem] {
         guard url.pathExtension.lowercased() == "csv" else {
-            throw Failure("Nel prototipo si può provare solo con un file CSV. L'Excel si leggerà quando l'app sarà collegata al server.")
+            throw Failure("Nella dimostrazione si può provare solo con un file CSV: l'Excel si legge con i tuoi dati.")
         }
         let access = url.startAccessingSecurityScopedResource()
         defer { if access { url.stopAccessingSecurityScopedResource() } }

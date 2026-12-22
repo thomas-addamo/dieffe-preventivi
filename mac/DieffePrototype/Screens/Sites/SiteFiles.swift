@@ -3,7 +3,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 // Foto e documenti: si aggiungono con il pulsante o trascinandoli dal Finder.
-// Nel prototipo restano sul Mac, in una cartella temporanea.
+// Si vedono subito; poi partono per il server.
 
 @MainActor
 private enum Dropped {
@@ -138,43 +138,6 @@ struct SitePhotos: View {
     }
 }
 
-/// L'immagine, rimpicciolita quanto basta e letta fuori dal filo principale:
-/// con tante foto lo scorrimento resta fluido. Quelle finte sono un colore.
-private struct PhotoImage: View {
-    let photo: SitePhoto
-    let pixels: Int
-    var fills = true
-    @State private var image: CGImage?
-    private static let tones: [UInt32] = [0x8FA3B8, 0xB59E86, 0x93A88F, 0xA596B3, 0xB0A07A, 0x7F9FA8]
-
-    var body: some View {
-        Group {
-            if photo.file == nil {
-                let tone = Self.tones[abs(photo.caption?.unicodeScalars.reduce(0) { $0 + Int($1.value) } ?? 1) % Self.tones.count]
-                Rectangle().fill(Color(hex: tone).gradient)
-                    .overlay { Image(systemName: "photo").font(.system(size: fills ? 26 : 54)).foregroundStyle(.white.opacity(0.8)) }
-            } else if let image {
-                Image(decorative: image, scale: 1).resizable().aspectRatio(contentMode: fills ? .fill : .fit)
-            } else {
-                Rectangle().fill(.primary.opacity(0.06))
-            }
-        }
-        .task(id: photo.id) {
-            guard let file = photo.file else { return }
-            image = await Self.load(file, pixels)
-        }
-    }
-
-    @concurrent
-    private static func load(_ url: URL, _ pixels: Int) async -> CGImage? {
-        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
-        return CGImageSourceCreateThumbnailAtIndex(source, 0, [
-            kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceThumbnailMaxPixelSize: pixels,
-        ] as CFDictionary)
-    }
-}
-
 private struct PhotoTile: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let photo: SitePhoto
@@ -186,7 +149,7 @@ private struct PhotoTile: View {
         Button(action: open) {
             Color.clear
                 .aspectRatio(1, contentMode: .fit)
-                .overlay { PhotoImage(photo: photo, pixels: 520).scaleEffect(hovering && !reduceMotion ? 1.03 : 1) }
+                .overlay { PhotoPicture(url: photo.file, pixels: 520, tone: photo.caption ?? photo.id).scaleEffect(hovering && !reduceMotion ? 1.03 : 1) }
                 .overlay(alignment: .bottomLeading) {
                     VStack(alignment: .leading, spacing: 1) {
                         if let text = photo.caption ?? phase { Text(text).fontWeight(.semibold).lineLimit(1) }
@@ -239,7 +202,7 @@ private struct PhotoViewer: View {
             VStack(spacing: 14) {
                 ZStack {
                     Color.black
-                    PhotoImage(photo: photo, pixels: 2000, fills: false)
+                    PhotoPicture(url: photo.file, pixels: 2000, tone: photo.caption ?? photo.id, fills: false)
                         .id(photo.id)
                         .transition(.opacity)
                 }
@@ -367,6 +330,8 @@ struct SiteDocuments: View {
     @State private var isImporting = false
     @State private var isTargeted = false
     @State private var preview: URL?
+    /// Il documento che si sta scaricando per l'anteprima.
+    @State private var opening: String?
     @State private var renaming: SiteDocument?
     @State private var newName = ""
     @State private var deleteRequest: SiteDocument?
@@ -390,7 +355,7 @@ struct SiteDocuments: View {
                 VStack(spacing: 0) {
                     ForEach(documents) { document in
                         if document.id != documents.first?.id { Divider().padding(.leading, 56).padding(.trailing, 10) }
-                        DocumentRow(document: document, canEdit: canEdit, open: { open(document) }, rename: {
+                        DocumentRow(document: document, canEdit: canEdit, isOpening: opening == document.id, open: { open(document) }, rename: {
                             newName = (document.name as NSString).deletingPathExtension
                             renaming = document
                         }, delete: { deleteRequest = document })
@@ -426,7 +391,16 @@ struct SiteDocuments: View {
         withAnimation(Motion.resolve(Motion.smooth, reduceMotion: reduceMotion)) { model.store.updateSite(entry.id, edit) }
     }
 
-    private func open(_ document: SiteDocument) { preview = document.file ?? SampleSites.placeholderPDF(document) }
+    private func open(_ document: SiteDocument) {
+        if let file = document.file { return preview = file }
+        guard model.store.isLive else { return preview = SampleSites.placeholderPDF(document) }
+        guard opening == nil else { return }
+        opening = document.id
+        Task {
+            await Account.reporting { preview = try await DocumentUpload.open(document, site: entry.id) }
+            opening = nil
+        }
+    }
 
     private func rename(_ document: SiteDocument) {
         let clean = newName.trimmingCharacters(in: .whitespaces)
@@ -459,6 +433,7 @@ struct SiteDocuments: View {
 private struct DocumentRow: View {
     let document: SiteDocument
     let canEdit: Bool
+    let isOpening: Bool
     let open: () -> Void
     let rename: () -> Void
     let delete: () -> Void
@@ -480,6 +455,7 @@ private struct DocumentRow: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
+                if isOpening { ProgressView().controlSize(.small).transition(.opacity) }
                 if canEdit {
                     HStack(spacing: 2) {
                         Button("Rinomina", systemImage: "pencil", action: rename).help("Rinomina")

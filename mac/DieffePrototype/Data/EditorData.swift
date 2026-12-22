@@ -2,13 +2,14 @@ import Foundation
 
 // Il contenuto di un preventivo nell'editor: stessa forma di
 // ios/Dieffe/Data/QuoteModels.swift (QuoteDetail, QuoteSection, QuoteItem,
-// QuoteTotals), con dati finti. Nel passo vero si usa il pacchetto DieffeKit.
+// QuoteTotals). Arriva dal server (`QuoteWire.swift`) o dai dati inventati.
 
 struct EditorQuote: Identifiable, Equatable {
     let id: String
     let code: String
     var title: String
     var status: QuoteStatus
+    var clientID: String?
     var clientName: String?
     var siteAddress: String
     var validUntil: Date?
@@ -21,23 +22,28 @@ struct EditorQuote: Identifiable, Equatable {
     var isLocked: Bool
     /// Sbloccato a mano un blocco automatico (inviato, rifiutato): vale finché non cambia lo stato.
     var lockOverride = false
+    /// Il cantiere è concluso: un preventivo accettato resta in sola lettura.
+    var isSiteCompleted = false
+    /// Qualcuno ha chiesto all'amministratore di sbloccarlo.
+    var unlockRequestedAt: Date?
     let isExtra: Bool
     let parentID: String?
     let authorName: String
     let createdAt: Date
     var publicLinkActive: Bool
+    var publicLinkExpiry: Date?
     var sections: [EditorSection]
     /// Logistica di cantiere, da 1 (semplice) a 4 (serve il suolo pubblico).
     var logistics: Int?
     var survey: [SurveyNote]
-    var surveyPhotos: Int = 0
+    var surveyImages: [ItemImage] = []
     var signature: EditorSignature?
 
     /// Il contenuto di questo preventivo per una sua copia: bozza, senza firma,
     /// link e sopralluogo; sezioni e voci con id nuovi.
     func copied(as summary: QuoteSummary) -> EditorQuote {
         EditorQuote(id: summary.id, code: summary.code, title: summary.title, status: summary.status,
-                    clientName: clientName, siteAddress: siteAddress, validUntil: nil, vatRate: vatRate,
+                    clientID: clientID, clientName: clientName, siteAddress: siteAddress, validUntil: nil, vatRate: vatRate,
                     discountType: discountType, discountValue: discountValue, notes: notes, paymentTerms: paymentTerms,
                     isLocked: false, isExtra: false, parentID: nil, authorName: summary.authorName,
                     createdAt: summary.createdAt, publicLinkActive: false,
@@ -55,9 +61,9 @@ struct EditorSignature: Equatable {
 }
 
 /// Perché il preventivo è in sola lettura: stesse regole e stessi testi di
-/// `src/lib/quote-lock.ts`. Nel prototipo manca «lavori conclusi» (serve il cantiere).
+/// `src/lib/quote-lock.ts`.
 enum QuoteLockReason: Equatable {
-    case admin, rejected, sent
+    case admin, completed, rejected, sent
 
     init?(_ quote: EditorQuote) {
         if quote.isLocked { self = .admin; return }
@@ -65,6 +71,7 @@ enum QuoteLockReason: Equatable {
         switch quote.status {
         case .rejected: self = .rejected
         case .sent: self = .sent
+        case .accepted where quote.isSiteCompleted: self = .completed
         default: return nil
         }
     }
@@ -72,6 +79,7 @@ enum QuoteLockReason: Equatable {
     var title: String {
         switch self {
         case .admin: "Bloccato dall'amministratore"
+        case .completed: "Lavori conclusi"
         case .rejected: "Preventivo rifiutato"
         case .sent: "Preventivo inviato"
         }
@@ -80,6 +88,7 @@ enum QuoteLockReason: Equatable {
     var message: String {
         switch self {
         case .admin: "Il preventivo è in sola lettura. Solo un amministratore può sbloccarlo."
+        case .completed: "Il preventivo è accettato e il cantiere è concluso: resta in sola lettura. Solo un amministratore può sbloccarlo."
         case .rejected: "Il preventivo rifiutato è in sola lettura. Solo un amministratore può sbloccarlo."
         case .sent: "È già stato inviato al cliente, quindi è bloccato per evitare modifiche per sbaglio. Puoi sbloccarlo tu."
         }
@@ -110,6 +119,8 @@ struct EditorSection: Identifiable, Equatable {
     let id: String
     var code: String
     var title: String
+    /// La descrizione che il sito può avere e che qui non si mostra: si conserva com'è.
+    var detail: String?
     /// Nota di sezione, in corsivo sotto il titolo.
     var note = ""
     var isOptional = false
@@ -124,13 +135,13 @@ struct EditorSection: Identifiable, Equatable {
     func number(of item: EditorItem) -> String { "\(code).\((items.firstIndex { $0.id == item.id } ?? 0) + 1)" }
 
     func copied() -> EditorSection {
-        EditorSection(id: UUID().uuidString, code: code, title: title, note: note, isOptional: isOptional,
+        EditorSection(id: newID(), code: code, title: title, detail: detail, note: note, isOptional: isOptional,
                       isOptionalIncluded: isOptionalIncluded, lumpSum: lumpSum, lumpSumPrice: lumpSumPrice,
                       items: items.map { $0.copied() })
     }
 
     static func new(code: String, optional: Bool = false) -> EditorSection {
-        EditorSection(id: UUID().uuidString, code: code, title: optional ? "Nuova sezione opzionale" : "Nuova sezione",
+        EditorSection(id: newID(), code: code, title: optional ? "Nuova sezione opzionale" : "Nuova sezione",
                       isOptional: optional, items: [])
     }
 }
@@ -142,7 +153,11 @@ struct EditorItem: Identifiable, Equatable {
     var quantity: Double
     var unitPrice: Double
     var discount: Double = 0
-    var photos = 0
+    /// Le note che il sito può avere e che qui non si mostrano: si conservano.
+    var notes: String?
+    var images: [ItemImage] = []
+
+    var photos: Int { images.count }
 
     var total: Double {
         let subtotal = quantity * unitPrice
@@ -150,13 +165,21 @@ struct EditorItem: Identifiable, Equatable {
     }
 
     func copied() -> EditorItem {
-        EditorItem(id: UUID().uuidString, description: description, unit: unit, quantity: quantity,
-                   unitPrice: unitPrice, discount: discount, photos: photos)
+        EditorItem(id: newID(), description: description, unit: unit, quantity: quantity,
+                   unitPrice: unitPrice, discount: discount, notes: notes)
     }
 
     static func new() -> EditorItem {
-        EditorItem(id: UUID().uuidString, description: "", unit: "n°", quantity: 1, unitPrice: 0)
+        EditorItem(id: newID(), description: "", unit: "n°", quantity: 1, unitPrice: 0)
     }
+}
+
+/// Una foto di una voce o del sopralluogo. Senza indirizzo è un segnaposto della dimostrazione.
+struct ItemImage: Identifiable, Equatable {
+    var id = newID()
+    var url: URL?
+
+    static func placeholders(_ count: Int) -> [ItemImage] { (0..<count).map { _ in ItemImage() } }
 }
 
 struct SurveyNote: Identifiable, Equatable {
@@ -192,6 +215,9 @@ struct EditorTotals: Equatable {
 
 enum QuoteOptions {
     static let units = ["mq", "ml", "mc", "kg", "n°", "h", "a corpo", "vs.carico"]
+
+    /// L'elenco, più quella che la voce ha già se è un'altra («pz»).
+    static func units(with current: String) -> [String] { units.contains(current) ? units : units + [current] }
     static let vatRates: [(Double, String)] = [(0, "Esente (0%)"), (4, "Ridotta (4%)"),
                                                (10, "Agevolata (10%)"), (22, "Ordinaria (22%)")]
     static let paymentTerms = [
@@ -214,7 +240,7 @@ enum SampleQuotes {
     private static func item(_ description: String, _ unit: String, _ quantity: Double, _ price: Double,
                              discount: Double = 0, photos: Int = 0) -> EditorItem {
         EditorItem(id: UUID().uuidString, description: description, unit: unit, quantity: quantity,
-                   unitPrice: price, discount: discount, photos: photos)
+                   unitPrice: price, discount: discount, images: ItemImage.placeholders(photos))
     }
 
     static func detail(for summary: QuoteSummary) -> EditorQuote {
@@ -225,7 +251,7 @@ enum SampleQuotes {
         let isBathroom = summary.id == "q1" || summary.parentID == "q1"
         return EditorQuote(
             id: summary.id, code: summary.code, title: summary.title, status: summary.status,
-            clientName: summary.clientName,
+            clientID: summary.clientID, clientName: summary.clientName,
             siteAddress: isBathroom ? "Via Garibaldi 14, Torino (TO)"
                 : SampleClients.all.first { $0.name == summary.clientName }?.address ?? "Corso Francia 88, 10098 Rivoli (TO)",
             validUntil: summary.status == .draft ? nil : Calendar.current.date(byAdding: .day, value: 30, to: summary.createdAt),
@@ -239,7 +265,7 @@ enum SampleQuotes {
             sections: sections,
             logistics: summary.id == "q1" ? 2 : nil,
             survey: summary.id == "q1" ? bathroomSurvey : [],
-            surveyPhotos: summary.id == "q1" ? 4 : 0,
+            surveyImages: ItemImage.placeholders(summary.id == "q1" ? 4 : 0),
             signature: summary.status == .accepted
                 ? EditorSignature(signerName: summary.clientName ?? "Cliente", date: summary.updatedAt, accepted: true) : nil)
     }
@@ -317,6 +343,6 @@ enum AssistantSamples {
     ]
 
     static func answer(to question: String) -> String {
-        (answers[question] ?? "Con i dati veri cercherò la risposta nei tuoi preventivi e nel listino.") + "\n*Risposta di prova del prototipo.*"
+        (answers[question] ?? "Con i dati veri cercherò la risposta nei tuoi preventivi e nel listino.") + "\n*Risposta di prova della dimostrazione.*"
     }
 }

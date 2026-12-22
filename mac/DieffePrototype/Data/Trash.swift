@@ -26,7 +26,17 @@ struct TrashedQuote: Identifiable, Hashable {
 extension AppModel {
     /// Nel cestino vanno anche i lavori extra del preventivo, come sul sito.
     func moveToTrash(_ ids: Set<String>) {
+        guard store.allowsWriting() else { return }
         let all = ids.union(quotes.filter { $0.parentID.map(ids.contains) == true }.map(\.id))
+        // Prima gli extra: se uno è bloccato il preventivo resta al suo posto.
+        let order = quotes.filter { all.contains($0.id) }.sorted { $0.isExtra && !$1.isExtra }.map(\.id)
+        // Le ultime parole scritte partono prima: dal cestino si può sempre tornare indietro.
+        let open = order.compactMap(store.openedEditor)
+        store.send { [store] in
+            for editor in open { try await editor.flush() }
+            for id in order { try await Server.shared.send("DELETE", "/api/quotes/\(id)") }
+            Task { await store.reloadSites() }
+        }
         let now = Date.now
         store.trash += quotes.filter { all.contains($0.id) }.map { TrashedQuote(quote: $0, deletedAt: now) }
         store.trash.sort(by: TrashedQuote.areInOrder)
@@ -47,7 +57,9 @@ extension AppModel {
 
     /// Tornano in Preventivi come bozza, come sul sito.
     func restoreFromTrash(_ ids: Set<String>) {
+        guard store.allowsWriting() else { return }
         let all = restoredFamily(ids)
+        let order = store.trash.filter { all.contains($0.id) }.sorted { !$0.quote.isExtra && $1.quote.isExtra }.map(\.id)
         let back = store.trash.filter { all.contains($0.id) }.map { item in
             var quote = item.quote
             quote.status = .draft
@@ -58,6 +70,11 @@ extension AppModel {
         store.trash.removeAll { all.contains($0.id) }
         quotes = (quotes + back).sorted { $0.createdAt > $1.createdAt }
         store.restoreContents(all)
+        // Il cestino non dice importi e date: poi si rilegge l'elenco.
+        store.send { [store] in
+            for id in order { try await Server.shared.send("POST", "/api/quotes/\(id)/restore") }
+            try await store.reloadQuotes()
+        }
     }
 
     /// Con un preventivo se ne vanno anche i suoi extra che sono nel cestino.
@@ -66,7 +83,10 @@ extension AppModel {
     }
 
     func deleteForever(_ ids: Set<String>) {
+        guard store.allowsWriting() else { return }
         let all = doomedFamily(ids)
+        let order = store.trash.filter { all.contains($0.id) }.sorted { $0.quote.isExtra && !$1.quote.isExtra }.map(\.id)
+        store.send { for id in order { try await Server.shared.send("DELETE", "/api/quotes/\(id)/permanent") } }
         store.trash.removeAll { all.contains($0.id) }
         store.dropContents(all)
     }

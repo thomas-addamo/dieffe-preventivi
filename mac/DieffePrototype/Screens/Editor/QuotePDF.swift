@@ -2,37 +2,47 @@ import PDFKit
 import SwiftUI
 
 /// Anteprima del PDF: foglio grande con il lettore di sistema (zoom, selezione,
-/// stampa). Nel prototipo la pagina è disegnata qui; quella vera è del server.
+/// stampa). Nella dimostrazione la pagina è disegnata qui; quella vera è del server.
 struct PDFPreviewSheet: View {
     @Environment(\.dismiss) private var dismiss
     private let code: String
-    private let render: () -> Data
+    private let make: @MainActor () async throws -> URL
     @State private var document: PDFDocument?
+    @State private var file: URL?
+    @State private var problem: String?
 
-    init(quote: EditorQuote) {
-        code = quote.code
-        render = { QuotePaper.pdf(for: quote) }
+    init(quote: QuoteEditorModel) {
+        let code = quote.head.code
+        self.code = code
+        make = { DataStore.shared.isLive ? try await quote.export("pdf") : try Self.write(QuotePaper.pdf(for: quote.quote), code) }
     }
 
     init(letter: LetterRecord) {
         code = letter.code
-        render = { LetterPDF.data(letter.draft, code: letter.code) }
+        make = { try await LetterExport.file(letter) }
     }
 
-    private var fileURL: URL { URL.temporaryDirectory.appending(path: "\(code).pdf") }
+    static func write(_ data: Data, _ code: String) throws -> URL {
+        let file = URL.temporaryDirectory.appending(path: "\(code).pdf")
+        try data.write(to: file)
+        return file
+    }
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Anteprima del PDF").font(.df(.headline))
-                    Text("\(code) · pagina di prova del prototipo").font(.df(.footnote)).foregroundStyle(.secondary)
+                    Text(DataStore.shared.isLive ? code : "\(code) · pagina di prova").font(.df(.footnote)).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button("Stampa", systemImage: "printer") { print() }
-                    .buttonStyle(.glass)
-                ShareLink(item: fileURL) { Label("Condividi", systemImage: "square.and.arrow.up") }
-                    .buttonStyle(.glass)
+                Group {
+                    Button("Salva…", systemImage: "arrow.down.document") { if let file { _ = FileSaver.save(file) } }
+                    Button("Stampa", systemImage: "printer") { print() }
+                    if let file { ShareLink(item: file) { Label("Condividi", systemImage: "square.and.arrow.up") } }
+                }
+                .buttonStyle(.glass)
+                .disabled(document == nil)
                 Button("Chiudi") { dismiss() }
                     .buttonStyle(.glassProminent)
                     .keyboardShortcut(.cancelAction)
@@ -40,14 +50,32 @@ struct PDFPreviewSheet: View {
             .controlSize(.large)
             .padding(14)
             Divider()
-            if let document { PDFReader(document: document) } else { ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity) }
+            if let document { PDFReader(document: document) } else {
+                VStack(spacing: 14) {
+                    if let problem {
+                        Text(problem).font(.df(.callout)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                        Button("Riprova") { Task { await load() } }.buttonStyle(.glass)
+                    } else {
+                        ProgressView()
+                        Text("Preparo il documento…").font(.df(.footnote)).foregroundStyle(.secondary)
+                    }
+                }
+                .padding(40)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
         }
         .frame(minWidth: 720, idealWidth: 820, minHeight: 600, idealHeight: 860)
-        .task {
-            let data = render()
-            try? data.write(to: fileURL)
-            document = PDFDocument(data: data)
-        }
+        .task { await load() }
+    }
+
+    private func load() async {
+        problem = nil
+        do {
+            let file = try await make()
+            guard let document = PDFDocument(url: file) else { throw ServerError.message("Il documento non si apre.", status: 0) }
+            self.file = file
+            self.document = document
+        } catch { problem = error.localizedDescription }
     }
 
     private func print() {

@@ -123,7 +123,6 @@ private struct HelpChat: View {
         withAnimation(Motion.resolve(Motion.smooth, reduceMotion: reduceMotion), change)
     }
 
-    /// Sul server: `POST /api/ai/help`, con la guida dell'app.
     private func ask(_ text: String) {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !isThinking else { return }
@@ -134,16 +133,23 @@ private struct HelpChat: View {
             isThinking = true
         }
         Task {
-            try? await Task.sleep(for: .seconds(1))
+            var answer = HelpAnswers.answer(to: text)
+            if DataStore.shared.isLive {
+                do { answer = try await Assistant.help(state.helpChat.map { ChatMessage(text: $0.text, isUser: $0.isUser) }) } catch {
+                    answer = "Non riesco a rispondere: \(error.localizedDescription)"
+                }
+            } else {
+                try? await Task.sleep(for: .seconds(1))
+            }
             animate {
                 isThinking = false
-                state.helpChat.append(HelpMessage(text: HelpAnswers.answer(to: text), isUser: false))
+                state.helpChat.append(HelpMessage(text: answer, isUser: false))
             }
         }
     }
 }
 
-/// Risposte pronte del prototipo: quelle vere le scrive l'assistente sul server.
+/// Domande suggerite, e le risposte pronte della dimostrazione.
 private enum HelpAnswers {
     static let questions = [
         "Come creo un lavoro extra?",
@@ -166,7 +172,7 @@ private enum HelpAnswers {
     static func answer(to question: String) -> String {
         let text = PriceText.plain(question)
         return answers.first { $0.words.contains { text.contains($0) } }?.text
-            ?? "Nel prototipo so rispondere solo a qualche domanda. Con i dati veri risponderà l'assistente di oggi. Intanto puoi scrivere all'amministratore dalla linguetta qui sopra."
+            ?? "Nella dimostrazione so rispondere solo a qualche domanda: con i tuoi dati risponde l'assistente vero. Intanto puoi scrivere all'amministratore dalla linguetta qui sopra."
     }
 }
 
@@ -177,6 +183,15 @@ private struct AdminMessageForm: View {
         case problem = "Problema", question = "Domanda", feature = "Nuova funzione", other = "Altro"
         var id: String { rawValue }
         var subject: String { self == .other ? "Richiesta" : rawValue }
+        /// Come lo chiama il server.
+        var key: String {
+            switch self {
+            case .problem: "problema"
+            case .question: "domanda"
+            case .feature: "funzione"
+            case .other: "altro"
+            }
+        }
     }
 
     private static let limit = 1500
@@ -186,6 +201,7 @@ private struct AdminMessageForm: View {
     @State private var topic = Topic.question
     @State private var message = ""
     @State private var tried = false
+    @State private var isSending = false
 
     private var clean: String { message.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var error: String? {
@@ -208,7 +224,7 @@ private struct AdminMessageForm: View {
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
-                    Button("Invia", systemImage: "paperplane", action: send).buttonStyle(.glassProminent)
+                    Button("Invia", systemImage: "paperplane", action: send).buttonStyle(.glassProminent).disabled(isSending)
                 }
             }
             .padding(24)
@@ -222,10 +238,28 @@ private struct AdminMessageForm: View {
         tried = true
         guard error == nil else { return }
         let store = DataStore.shared
+        if store.isLive {
+            isSending = true
+            Task {
+                await Account.reporting {
+                    guard store.allowsWriting() else { return }
+                    var json: JSON = ["topic": topic.key, "message": clean]
+                    if let page = state.helpFrom?.link { json["page"] = page }
+                    try await Server.shared.send("POST", "/api/support", json)
+                    sent()
+                }
+                isSending = false
+            }
+            return
+        }
         for admin in store.activeUsers where admin.role == .admin {
             store.notifications.insert(NotificationRecord(userID: admin.id, kind: .support, title: "\(topic.subject) da \(user.name)",
                                                           body: clean, link: state.helpFrom?.link ?? ""), at: 0)
         }
+        sent()
+    }
+
+    private func sent() {
         message = ""
         tried = false
         say("Richiesta inviata all'amministratore")

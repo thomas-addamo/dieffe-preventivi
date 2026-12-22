@@ -1,7 +1,6 @@
 import Foundation
 
 /// Un cliente: gli stessi campi del sito (`clients` in schema.ts).
-/// Nel prototipo i preventivi si agganciano per nome; l'app vera userà l'id.
 struct ClientRecord: Identifiable, Hashable, Sendable {
     let id: String
     var name: String
@@ -114,6 +113,11 @@ struct ClientDraft: Equatable {
         client.vatNumber = Self.clean(vatNumber)
         client.notes = Self.clean(notes)
     }
+
+    var json: JSON {
+        ["name": Self.clean(name), "email": Self.clean(email), "phone": Self.clean(phone), "address": Self.clean(address),
+         "vatNumber": Self.clean(vatNumber), "notes": Self.clean(notes)]
+    }
 }
 
 // MARK: - Dati e azioni
@@ -121,49 +125,65 @@ struct ClientDraft: Equatable {
 extension DataStore {
     /// Ogni cliente con i suoi preventivi, in un solo passaggio.
     var clientEntries: [ClientEntry] {
-        let byName = Dictionary(grouping: quotes.filter { $0.clientName != nil }) { $0.clientName! }
+        let byClient = Dictionary(grouping: quotes.filter { $0.clientID != nil }) { $0.clientID! }
         return clients.map { client in
-            let own = ownsQuotes(client) ? byName[client.name] ?? [] : []
-            return ClientEntry(client, quotes: own.sorted { $0.createdAt > $1.createdAt })
+            ClientEntry(client, quotes: (byClient[client.id] ?? []).sorted { $0.createdAt > $1.createdAt })
         }
     }
 
-    /// Con due clienti dallo stesso nome i preventivi restano al primo.
-    private func ownsQuotes(_ client: ClientRecord) -> Bool {
-        clients.filter { $0.name == client.name }.min { $0.createdAt < $1.createdAt }?.id == client.id
-    }
+    func client(_ id: String?) -> ClientRecord? { id.flatMap { id in clients.first { $0.id == id } } }
 
-    @discardableResult
-    func createClient(_ draft: ClientDraft) -> String {
-        var client = ClientRecord(id: "c\(UUID().uuidString.prefix(6))", name: "", createdAt: .now)
+    /// Torna l'id del nuovo cliente.
+    func createClient(_ draft: ClientDraft) async throws -> String {
+        guard allowsWriting() else { throw CancellationError() }
+        var id = newID()
+        if isLive { id = try await Server.shared.send("POST", "/api/clients", draft.json, as: Wire.ID.self).id }
+        var client = ClientRecord(id: id, name: "", createdAt: .now)
         draft.apply(to: &client)
         clients.insert(client, at: 0)
-        return client.id
+        return id
     }
 
     func updateClient(_ id: String, with draft: ClientDraft) {
-        guard let index = clients.firstIndex(where: { $0.id == id }) else { return }
+        guard allowsWriting(), let index = clients.firstIndex(where: { $0.id == id }) else { return }
         let old = clients[index]
-        let owned = ownsQuotes(old)
         draft.apply(to: &clients[index])
-        if owned, clients[index].name != old.name { renameInQuotes(old.name, to: clients[index].name) }
+        guard clients[index] != old else { return }
+        if clients[index].name != old.name { showInQuotes(id, as: clients[index]) }
+        send { try await Server.shared.send("PATCH", "/api/clients/\(id)", draft.json) }
     }
 
     /// Come sul server: il cliente sparisce subito, i suoi preventivi restano senza cliente.
     func deleteClient(_ id: String) {
-        guard let client = clients.first(where: { $0.id == id }) else { return }
-        let owned = ownsQuotes(client)
+        guard allowsWriting() else { return }
         clients.removeAll { $0.id == id }
-        if owned { renameInQuotes(client.name, to: nil) }
+        showInQuotes(id, as: nil)
+        send { try await Server.shared.send("DELETE", "/api/clients/\(id)") }
     }
 
     /// Prima l'elenco e poi l'editor: così i preventivi non risultano «modificati ora».
-    private func renameInQuotes(_ old: String, to new: String?) {
-        for index in quotes.indices where quotes[index].clientName == old {
-            quotes[index].clientName = new
-            openedEditor(for: quotes[index].id)?.clientChangedOutside(new)
+    private func showInQuotes(_ id: String, as client: ClientRecord?) {
+        for index in quotes.indices where quotes[index].clientID == id {
+            quotes[index].clientID = client?.id
+            quotes[index].clientName = client?.name
+            openedEditor(for: quotes[index].id)?.clientChangedOutside(client)
         }
     }
+
+    /// Il cliente scelto in una tendina; se è nuovo si crea.
+    func ensureClient(_ pick: ClientPick, address: String = "") async throws -> String {
+        if let id = pick.id { return id }
+        var draft = ClientDraft()
+        draft.name = pick.name
+        draft.address = address
+        return try await createClient(draft)
+    }
+}
+
+/// Un cliente scelto in una tendina: uno che c'è già, o il nome di uno da creare.
+struct ClientPick: Hashable {
+    var id: String?
+    var name: String
 }
 
 enum SampleClients {

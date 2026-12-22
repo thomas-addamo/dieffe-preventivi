@@ -301,11 +301,14 @@ private struct SurveyPanel: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollEdgeEffectStyle(.soft, for: .top)
+        .task { await model.loadSurvey() }
     }
 
     private func animate(_ change: () -> Void) {
         withAnimation(Motion.resolve(Motion.smooth, reduceMotion: reduceMotion), change)
     }
+
+    private var isReadOnly: Bool { app.store.isReadOnly }
 
     private var logistics: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -313,9 +316,7 @@ private struct SurveyPanel: View {
             ForEach(SiteLogistics.all) { level in
                 LogisticsRow(level: level, isOn: quote.logistics == level.id) {
                     // Un secondo clic sulla scelta attuale la toglie, come oggi.
-                    animate {
-                        model.perform("Logistica di cantiere") { $0.logistics = $0.logistics == level.id ? nil : level.id }
-                    }
+                    animate { model.setLogistics(quote.logistics == level.id ? nil : level.id) }
                 }
             }
         }
@@ -344,7 +345,7 @@ private struct SurveyPanel: View {
             }
             ForEach(quote.survey) { note in
                 SurveyNoteRow(note: note) {
-                    animate { model.perform("Elimina annotazione") { $0.survey.removeAll { $0.id == note.id } } }
+                    animate { model.deleteSurveyNote(note.id) }
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
@@ -354,11 +355,9 @@ private struct SurveyPanel: View {
     private func add() {
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
+        guard app.store.allowsWriting() else { return }
         animate {
-            model.perform("Nuova annotazione") {
-                $0.survey.insert(SurveyNote(id: UUID().uuidString, text: text,
-                                            author: app.userName.components(separatedBy: " ").first ?? "", date: .now), at: 0)
-            }
+            model.addSurveyNote(text, author: app.userName.components(separatedBy: " ").first ?? "")
         }
         draft = ""
     }
@@ -366,10 +365,10 @@ private struct SurveyPanel: View {
     private var photos: some View {
         VStack(alignment: .leading, spacing: 8) {
             PanelTitle(text: "Foto")
-            PhotoGrid(count: quote.surveyPhotos, columns: 3, isReadOnly: false) {
-                model.perform("Aggiungi foto") { $0.surveyPhotos += 1 }
-            } remove: {
-                model.perform("Elimina foto") { $0.surveyPhotos -= 1 }
+            PhotoGrid(images: quote.surveyImages, columns: 3, isReadOnly: isReadOnly) { files in
+                await model.addPhotos(files, to: nil)
+            } remove: { photo in
+                animate { model.deletePhoto(photo.id, from: nil) }
             }
         }
     }
@@ -445,7 +444,7 @@ private enum AssistantStyle {
     static let violet = Color(hex: 0x7C3AED)
 }
 
-/// La chat dell'assistente (finta nel prototipo: sul server `/api/ai/chat`).
+/// La chat dell'assistente.
 /// Domande e risposte restano nel preventivo aperto anche cambiando linguetta.
 /// Il campo in vetro in fondo alle chat: Invio manda, ⇧Invio va a capo.
 struct ChatInput: View {

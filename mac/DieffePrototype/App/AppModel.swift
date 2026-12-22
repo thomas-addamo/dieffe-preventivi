@@ -121,89 +121,6 @@ enum SideList: String {
     var shortcut: String { self == .quotes ? "⇧⌘2" : "⇧⌘5" }
 }
 
-/// I dati del prototipo, uno per tutta l'app: ogni finestra o scheda del Mac li
-/// vede uguali (cambi un preventivo in una scheda, l'altra si aggiorna).
-@Observable
-@MainActor
-final class DataStore {
-    static let shared = DataStore()
-
-    var quotes: [QuoteSummary] = SampleData.quotes {
-        didSet { createMissingSites() }
-    }
-    var sites: [SiteRecord] = SampleSites.all
-    var clients: [ClientRecord] = SampleClients.all
-    var recentIDs: [String] = SampleData.recentIDs
-    var company = CompanySettings()
-    /// L'ultimo numero dato, anno per anno (`quote_year_counters`).
-    var counters = [2026: 118]
-    var trash: [TrashedQuote] = SampleData.trash
-    /// Il contenuto dei preventivi nel cestino già aperti: ripristinati, tornano com'erano.
-    @ObservationIgnored private var trashedContents: [String: EditorQuote] = [:]
-    var letters: [LetterRecord] = SampleLetters.all
-    var users: [UserRecord] = SampleAdmin.users
-    var sessions: [SessionRecord] = SampleAdmin.sessions
-    var audit: [AuditRecord] = SampleAdmin.audit
-    /// Le notifiche di tutti, dalla più recente: ognuno vede le sue (`myNotifications`).
-    var notifications: [NotificationRecord] = SampleNotifications.all { didSet { showBadgeInDock() } }
-    /// «Visualizza come»: l'utente con i cui occhi si guarda l'app.
-    var viewedUserID: String? { didSet { showBadgeInDock() } }
-    /// Il listino, sempre nell'ordine del catalogo (`setPrices`).
-    var prices: [PriceItem] = SamplePrices.all
-    /// Voci salvate nel listino da un preventivo: id della voce → id nel listino.
-    var savedPrices: [String: String] = [:]
-    /// Dopo quanti mesi senza uso il riordino elimina una voce.
-    var priceRetention = 12
-    var priceReport: TidyReport? = SamplePrices.report
-    /// Gli editor aperti almeno una volta. Uno per preventivo e per tutta l'app:
-    /// lo stesso preventivo in due schede è sempre lo stesso contenuto.
-    @ObservationIgnored private var editors: [String: QuoteEditorModel] = [:]
-
-    func editor(for id: String) -> QuoteEditorModel? {
-        if let editor = editors[id] { return editor }
-        guard let summary = quotes.first(where: { $0.id == id }) else { return nil }
-        let editor = QuoteEditorModel(SampleQuotes.detail(for: summary), store: self)
-        editors[id] = editor
-        return editor
-    }
-
-    func adopt(_ quote: EditorQuote) { editors[quote.id] = QuoteEditorModel(quote, store: self) }
-
-    /// Solo se l'editor esiste già: le azioni dell'elenco non ne creano.
-    func openedEditor(for id: String) -> QuoteEditorModel? { editors[id] }
-
-    func keepContents(_ ids: Set<String>) {
-        for id in ids {
-            trashedContents[id] = editors[id]?.quote
-            editors[id] = nil
-        }
-    }
-
-    func restoreContents(_ ids: Set<String>) {
-        for id in ids {
-            guard var content = trashedContents.removeValue(forKey: id) else { continue }
-            content.status = .draft
-            adopt(content)
-        }
-    }
-
-    func dropContents(_ ids: Set<String>) { ids.forEach { trashedContents[$0] = nil } }
-
-    /// Le modifiche dell'editor arrivano nell'elenco, nei recenti e nella Home.
-    func updateSummary(from detail: EditorQuote) {
-        guard let index = quotes.firstIndex(where: { $0.id == detail.id }) else { return }
-        var summary = quotes[index]
-        summary.title = detail.title
-        summary.status = detail.status
-        summary.clientName = detail.clientName
-        summary.total = detail.totals.taxable
-        summary.publicLinkActive = detail.publicLinkActive
-        guard summary != quotes[index] else { return }
-        summary.updatedAt = .now
-        quotes[index] = summary
-    }
-}
-
 /// Stato di una finestra (o scheda) dell'app: cosa è selezionato, cosa è aperto.
 /// I dati stanno in `DataStore`, condiviso.
 @Observable
@@ -221,6 +138,7 @@ final class AppModel {
     /// Il preventivo appena creato: l'editor mette il cursore nella prima sezione.
     var startsWritingQuote: String?
     var showNewExtra = false
+    @ObservationIgnored private var isCreatingExtra = false
     /// Il foglio del cliente: la sua scheda, la modifica o uno nuovo.
     var clientSheet: ClientSheetRequest?
     /// Il cliente appena creato: l'elenco lo evidenzia e lo porta sullo schermo.
@@ -273,8 +191,8 @@ final class AppModel {
         // Per gli screenshot: -DieffeSection preventivi · -DieffeQuote q1 · -DieffeSite q11 ·
         // -DieffeSiteTab sal · -DieffeSideList quotes|sites
         sideList = UserDefaults.standard.string(forKey: "DieffeSideList").flatMap(SideList.init(rawValue:))
-        if let id = UserDefaults.standard.string(forKey: "DieffeSite").map(DataStore.siteID(for:)),
-           store.sites.contains(where: { $0.id == id }) {
+        if let id = UserDefaults.standard.string(forKey: "DieffeSite").flatMap({ id in
+            store.sites.first { [id, DataStore.siteID(for: id)].contains($0.id) }?.id }) {
             selection = .site(id)
             siteTab = UserDefaults.standard.string(forKey: "DieffeSiteTab").flatMap(SiteTab.init(rawValue:)) ?? .progress
         }
@@ -291,30 +209,50 @@ final class AppModel {
         set { store.recentIDs = newValue }
     }
 
-    // MARK: Azioni sui preventivi (nel prototipo cambiano solo i dati finti)
+    // MARK: Azioni sui preventivi
 
     func setStatus(_ status: QuoteStatus, for ids: Set<String>) {
+        guard store.allowsWriting() else { return }
         for index in quotes.indices where ids.contains(quotes[index].id) {
             quotes[index].status = status
             quotes[index].updatedAt = .now
             store.openedEditor(for: quotes[index].id)?.statusChangedOutside(status)
         }
+        store.send { [store] in
+            for id in ids {
+                try await store.openedEditor(for: id)?.flush()
+                try await Server.shared.send("PATCH", "/api/quotes/\(id)/status", ["status": status.rawValue])
+                Task { await store.openedEditor(for: id)?.refresh() }
+            }
+            // Con l'invio nasce il cantiere, con il rifiuto va in archivio.
+            Task { await store.reloadSites() }
+        }
     }
 
     /// Copia come bozza, con il codice successivo; torna l'id della copia. Con un
-    /// cliente diverso cambiano anche nome e indirizzo del cantiere.
-    @discardableResult
-    func duplicate(_ id: String, title: String? = nil, client: (name: String, address: String)? = nil) -> String? {
-        guard let original = quote(id), let content = store.editor(for: id)?.quote else { return nil }
-        let copy = QuoteSummary(id: "q\(UUID().uuidString.prefix(6))", code: store.takeQuoteCode(),
-                                title: title ?? original.title + " (copia)", status: .draft, createdAt: .now, updatedAt: .now,
-                                clientName: client?.name ?? original.clientName, authorName: currentUser.firstName, total: original.total)
-        if let client { store.ensureClient(client.name, address: client.address) }
-        var copied = content.copied(as: copy)
-        if let client {
-            copied.clientName = client.name
-            copied.siteAddress = client.address
+    /// cliente diverso cambia anche l'indirizzo del cantiere.
+    func duplicate(_ id: String, title: String? = nil, client: (pick: ClientPick, address: String)? = nil) async throws -> String {
+        guard store.allowsWriting(), let original = quote(id) else { throw CancellationError() }
+        let clientID = if let client { try await store.ensureClient(client.pick, address: client.address) } else { original.clientID }
+        if store.isLive {
+            try await store.openedEditor(for: id)?.flush()
+            var json: JSON = ["title": title ?? original.title + " (copia)"]
+            if let client {
+                json["clientId"] = clientID
+                json.updateValue(client.address.trimmed, forKey: "projectAddress")
+            }
+            let copy = try await Server.shared.send("POST", "/api/quotes/\(id)/duplicate", json, as: Wire.ID.self).id
+            try await store.reloadQuotes()
+            return copy
         }
+        guard let content = store.editor(for: id)?.quote else { throw CancellationError() }
+        let copy = QuoteSummary(id: newID(), code: store.takeQuoteCode(), title: title ?? original.title + " (copia)", status: .draft,
+                                createdAt: .now, updatedAt: .now, clientID: clientID, clientName: store.client(clientID)?.name,
+                                authorName: currentUser.firstName, total: original.total)
+        var copied = content.copied(as: copy)
+        copied.clientID = clientID
+        copied.clientName = copy.clientName
+        if let client { copied.siteAddress = client.address }
         store.adopt(copied)
         quotes.insert(copy, at: 0)
         return copy.id
@@ -322,26 +260,36 @@ final class AppModel {
 
     /// Nuovo lavoro extra: bozza vuota con lo stesso cliente. Come sul server si
     /// aggancia sempre al preventivo principale e non riusa mai un numero.
-    @discardableResult
-    func createExtra(of id: String) -> String? {
-        guard let start = quote(id) else { return nil }
+    private func createExtra(of id: String) async throws -> String {
+        guard store.allowsWriting(), let start = quote(id) else { throw CancellationError() }
         let root = start.parentID.flatMap(quote) ?? start
+        if store.isLive {
+            let extra = try await Server.shared.send("POST", "/api/quotes/\(root.id)/extras", as: Wire.ID.self).id
+            try await store.reloadQuotes()
+            return extra
+        }
         let last = quotes.filter { $0.parentID == root.id }
             .compactMap { Int($0.code.components(separatedBy: "-E").last ?? "") }.max() ?? 0
-        let extra = QuoteSummary(id: "q\(UUID().uuidString.prefix(6))", code: "\(root.code)-E\(last + 1)",
-                                 title: "Lavori extra — \(root.title)", status: .draft, createdAt: .now, updatedAt: .now,
-                                 clientName: root.clientName, authorName: userName.components(separatedBy: " ").first ?? "",
-                                 isExtra: true, parentID: root.id, total: 0)
+        let extra = QuoteSummary(id: newID(), code: "\(root.code)-E\(last + 1)", title: "Lavori extra — \(root.title)", status: .draft,
+                                 createdAt: .now, updatedAt: .now, clientID: root.clientID, clientName: root.clientName,
+                                 authorName: currentUser.firstName, isExtra: true, parentID: root.id, total: 0)
         quotes.insert(extra, at: 0)
         return extra.id
     }
 
     /// Crea l'extra e lo apre, pronto da compilare.
     func openNewExtra(of id: String) {
-        guard let extra = createExtra(of: id) else { return }
-        showNewExtra = false
-        editorMessage = "Lavoro extra creato: aggiungi le lavorazioni"
-        openQuote(extra)
+        guard !isCreatingExtra else { return }
+        isCreatingExtra = true
+        Task {
+            defer { isCreatingExtra = false }
+            await Account.reporting {
+                let extra = try await createExtra(of: id)
+                showNewExtra = false
+                editorMessage = "Lavoro extra creato: aggiungi le lavorazioni"
+                openQuote(extra)
+            }
+        }
     }
 
     /// Dal menu File: dentro un preventivo l'extra è il suo, altrove si sceglie.
@@ -376,14 +324,14 @@ final class AppModel {
 
     /// Dal preventivo (o da un suo extra) al cantiere.
     func openSite(ofQuote id: String) {
-        openSite(DataStore.siteID(for: quote(id)?.parentID ?? id))
+        if let site = store.siteID(of: quote(id)?.parentID ?? id) { openSite(site) }
     }
 
     func extras(of id: String) -> [QuoteSummary] {
         quotes.filter { $0.parentID == id }.sorted { $0.code < $1.code }
     }
 
-    var stats: Stats { Stats(quotes + SampleData.statsHistory, period: statsPeriod) }
+    var stats: Stats { Stats(store.isLive ? quotes : quotes + SampleData.statsHistory, period: statsPeriod) }
 
     /// Dal menu File, come oggi.
     func startNewLetter() {

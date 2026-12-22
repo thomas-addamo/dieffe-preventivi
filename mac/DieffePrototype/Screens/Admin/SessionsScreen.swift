@@ -86,9 +86,9 @@ struct SessionsScreen: View {
 
     /// Mai la propria: per uscire c'è «Esci».
     private func end(_ id: String) {
-        guard id != DataStore.mySessionID else { return }
+        guard id != DataStore.mySessionID, model.store.allowsWriting() else { return }
         withAnimation(smooth) {
-            model.store.sessions.removeAll { $0.id == id }
+            model.store.endSession(id)
             message = "Sessione terminata"
         }
     }

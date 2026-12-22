@@ -99,14 +99,14 @@ struct HomeScreen: View {
                 MonthHeroCard(insights: insights)
                     .frame(maxWidth: .infinity)
                     .layoutPriority(1)
-                BriefingPanel(text: SampleData.briefing)
+                BriefingPanel(briefing: model.store.briefing)
                     .frame(width: min(400, width * 0.36))
             }
             .frame(height: 212)
         } else {
             VStack(alignment: .leading, spacing: 24) {
                 MonthHeroCard(insights: insights).frame(height: 212)
-                BriefingPanel(text: SampleData.briefing)
+                BriefingPanel(briefing: model.store.briefing)
             }
         }
     }

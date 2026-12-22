@@ -7,6 +7,7 @@
 | ID | Titolo | Tipo | Pr. | Taglia | Stato | Sessione / branch |
 |---|---|---|---|---|---|---|
 | DF-023 | App Mac nativa in Swift (macOS 27): progetto + **prototipo vero** | 🔬🎨 | P1 | L | 🔧 dal 2026-12-21 | `claude/df-023-prototipo` (da `dev`) |
+| DF-024 | App Mac Swift · accesso e **dati veri** in tutte le pagine | ⚙️ | P1 | XL | 🔧 dal 2026-12-22, da provare | stesso ramo |
 
 ## 🧪 Da pubblicare · 🚀 Online da verificare
 | ID | Titolo | Stato | Cosa manca |
@@ -24,7 +25,6 @@
 ## 🔍 In analisi
 | ID | Titolo | Tipo | Cosa manca per essere pronta |
 |---|---|---|---|
-| DF-024 | App Mac Swift · fondamenta: DieffeKit condiviso con l'iPhone, accesso, finestra, menu | ⚙️ | scheda da scrivere dopo il prototipo (DF-023) |
 | DF-025 | App Mac Swift · Home, Preventivi, Lavori extra, Clienti, ricerca, notifiche | ✨ | idem |
 | DF-026 | App Mac Swift · editor del preventivo | ✨ | idem |
 | DF-027 | App Mac Swift · Cantieri | ✨ | idem |
@@ -35,7 +35,8 @@
 > Il progetto Swift vive sul ramo **`dev`** (PR in bozza `dev → main`). Esce tutto insieme con la 5.0.0.
 
 ## 💡 Idee in attesa
-- —
+- **I-004** Listino: togliere la pagina e cercare nei preventivi passati (aspetta il sì di Thomas)
+- **I-005** Annuncio «pazzesco» della nuova app Mac su sito ed Electron (da progettare vicino all'uscita)
 
 Le idee nuove vanno in `pm/IDEE.md` (con `/pm idea …`).
 
@@ -56,4 +57,4 @@ Le idee nuove vanno in `pm/IDEE.md` (con `/pm idea …`).
 Storia completa delle voci A–D: `pm/archivio/2026-11-roadmap-A-D.md`.
 
 ---
-**Prossimo numero libero:** `DF-031` · **Prossima idea:** `I-004`
+**Prossimo numero libero:** `DF-031` · **Prossima idea:** `I-006`

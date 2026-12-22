@@ -20,6 +20,7 @@ struct QuoteEditorScreen: View {
     // destra c'è sempre il Riepilogo (Thomas, 2026-12-22).
     @State private var showInspector = true
     @State private var tab: InspectorTab = .summary
+    @State private var showEmail = false
     @FocusState private var focus: EditorField?
 
     /// Senza le sezioni: così scrivere una voce non ridisegna barra, avvisi e menu.
@@ -83,7 +84,8 @@ struct QuoteEditorScreen: View {
         .onChange(of: app.tabExits) { open(.summary) }
         .onChange(of: model.isReadOnly) { _, readOnly in if readOnly { focus = nil } }
         .focusedSceneValue(\.editorCommands, commands)
-        .sheet(isPresented: $ui.showPDF) { PDFPreviewSheet(quote: model.quote) }
+        .sheet(isPresented: $ui.showPDF) { PDFPreviewSheet(quote: model) }
+        .sheet(isPresented: $showEmail) { EmailSheet(model: model, sent: say) }
         .alert("Spostare «\(quote.code)» nel cestino?", isPresented: $ui.confirmTrash) {
             Button("Sposta nel cestino", role: .destructive) { app.moveToTrash([quote.id]) }
             Button("Annulla", role: .cancel) {}
@@ -104,7 +106,28 @@ struct QuoteEditorScreen: View {
         Binding { ui.sectionToDelete != nil } set: { if !$0 { ui.sectionToDelete = nil } }
     }
 
-    private var saveLabel: String { model.saveState == .saved ? "Salvato" : "Salvataggio…" }
+    private var saveLabel: String {
+        if app.store.isReadOnly { return "Sola lettura" }
+        return switch model.saveState {
+        case .saved: "Salvato"
+        case .saving: "Salvataggio…"
+        case .failed: "Non salvato"
+        }
+    }
+
+    private var isAdmin: Bool { app.isAdmin }
+
+    /// Il server prepara il documento, poi si sceglie dove salvarlo.
+    private func export(_ format: String) {
+        Task {
+            await Account.reporting {
+                say("Preparo il documento…")
+                let file = try await model.export(format)
+                ui.toast = nil
+                if FileSaver.save(file) { say("Documento salvato") }
+            }
+        }
+    }
 
     private func animate(_ change: () -> Void) {
         withAnimation(Motion.resolve(Motion.smooth, reduceMotion: reduceMotion), change)
@@ -138,17 +161,49 @@ struct QuoteEditorScreen: View {
         let extras = app.extras(of: quote.id)
         GlassEffectContainer(spacing: 8) {
             VStack(spacing: 8) {
-                if let lock = quote.lock {
-                    NoticeBar(symbol: "lock.fill", tint: .orange) {
-                        (Text("\(lock.title). ").fontWeight(.semibold) + Text(lock.message)).lineLimit(3)
+                if case .failed(let reason) = model.saveState {
+                    NoticeBar(symbol: "exclamationmark.triangle.fill", tint: .red) {
+                        Text("\(Text("Modifiche non salvate.").fontWeight(.semibold)) \(reason)").lineLimit(3)
                     } trailing: {
-                        Button("Sblocca", systemImage: "lock.open") { animate { model.unlock() } }
+                        HStack(spacing: 6) {
+                            Button("Riprova") { model.saveNow() }
+                            Button("Scarta e ricarica") { Task { await model.refresh(discardingChanges: true) } }
+                                .help("Torna all'ultima versione salvata")
+                        }
+                    }
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+                }
+                if let asked = quote.unlockRequestedAt, quote.lock != nil, isAdmin, model.canUnlock {
+                    NoticeBar(symbol: "hand.raised.fill", tint: .blue) {
+                        Text("\(Text("Chiesto lo sblocco").fontWeight(.semibold)) il \(Format.date(asked)).").lineLimit(2)
+                    } trailing: {
+                        HStack(spacing: 6) {
+                            Button("Rifiuta") { animate { model.refuseUnlock() } }
+                            Button("Sblocca") { animate { model.unlock() } }
+                        }
+                    }
+                } else if let lock = quote.lock {
+                    NoticeBar(symbol: "lock.fill", tint: .orange) {
+                        Text("\(Text("\(lock.title).").fontWeight(.semibold)) \(lock.message)").lineLimit(3)
+                    } trailing: {
+                        if model.canUnlock {
+                            Button("Sblocca", systemImage: "lock.open") { animate { model.unlock() } }
+                        } else if !app.store.isReadOnly {
+                            if quote.unlockRequestedAt == nil {
+                                Button("Chiedi lo sblocco", systemImage: "hand.raised") {
+                                    animate { model.requestUnlock() }
+                                    say("Richiesta inviata all'amministratore")
+                                }
+                            } else {
+                                Text("Sblocco richiesto").font(.df(.callout)).foregroundStyle(.secondary).padding(.trailing, 8)
+                            }
+                        }
                     }
                     .transition(.opacity.combined(with: .move(edge: .top)))
                 }
                 if quote.isExtra, let parentID = quote.parentID, let parent = app.quote(parentID) {
                     NoticeBar(symbol: "doc.badge.plus", tint: .orange) {
-                        (Text("Lavoro extra ").fontWeight(.semibold) + Text("di \(parent.code), \(parent.title). L'importo è separato."))
+                        Text("\(Text("Lavoro extra").fontWeight(.semibold)) di \(parent.code), \(parent.title). L'importo è separato.")
                             .lineLimit(2)
                     } trailing: {
                         Button("Apri il principale") { app.openQuote(parentID) }
@@ -174,13 +229,15 @@ struct QuoteEditorScreen: View {
             }
         }
         .padding(.horizontal, metrics.margin)
+        .animation(Motion.resolve(Motion.smooth, reduceMotion: reduceMotion), value: model.saveState)
         .padding(.top, hasNotices(extras) ? 8 : 0)
         .padding(.bottom, hasNotices(extras) ? 4 : 0)
         .frame(maxWidth: 1400)
     }
 
     private func hasNotices(_ extras: [QuoteSummary]) -> Bool {
-        quote.lock != nil || quote.isExtra || !extras.isEmpty
+        if case .failed = model.saveState { return true }
+        return quote.lock != nil || quote.isExtra || !extras.isEmpty
     }
 
     private func newExtra() {
@@ -216,13 +273,13 @@ struct QuoteEditorScreen: View {
         }
         ToolbarSpacer(.fixed, placement: .primaryAction)
         ToolbarItemGroup(placement: .primaryAction) {
-            ShareButton(model: model, say: say)
+            ShareButton(model: model, say: say) { showEmail = true }
             Menu("Esporta", systemImage: "arrow.down.document") {
                 Button("Anteprima PDF", systemImage: "eye") { ui.showPDF = true }
                 Divider()
-                Button("Excel (.xlsx)", systemImage: "tablecells") { say("Excel arriva con i dati veri") }
-                Button("CSV", systemImage: "tablecells") { say("CSV arriva con i dati veri") }
-                Button("JSON (backup)", systemImage: "curlybraces") { say("JSON arriva con i dati veri") }
+                Button("Excel (.xlsx)", systemImage: "tablecells") { export("excel") }
+                Button("CSV", systemImage: "tablecells") { export("csv") }
+                Button("JSON (backup)", systemImage: "curlybraces") { export("json") }
             }
             .help("Esporta (⌘E per il PDF)")
             Button("Sopralluogo", systemImage: "list.clipboard") { open(.survey) }
@@ -232,17 +289,20 @@ struct QuoteEditorScreen: View {
             }
             .help("Vai al cantiere")
             Menu("Altre azioni", systemImage: "ellipsis") {
-                if !quote.isExtra { Button("Nuovo lavoro extra", systemImage: "doc.badge.plus") { newExtra() } }
-                if !quote.isExtra {
-                    Button("Duplica preventivo…", systemImage: "plus.square.on.square") { app.quoteSheet = .duplicate(quote.id) }
+                Group {
+                    if !quote.isExtra {
+                        Button("Nuovo lavoro extra", systemImage: "doc.badge.plus") { newExtra() }
+                        Button("Duplica preventivo…", systemImage: "plus.square.on.square") { app.quoteSheet = .duplicate(quote.id) }
+                    }
+                    if quote.lock != nil {
+                        Button("Sblocca", systemImage: "lock.open") { animate { model.unlock() } }.disabled(!model.canUnlock)
+                    } else {
+                        Button("Blocca", systemImage: "lock") { animate { model.lock() } }.disabled(!model.canLock)
+                    }
+                    Divider()
+                    Button("Sposta nel cestino", systemImage: "trash", role: .destructive) { ui.confirmTrash = true }
                 }
-                if model.isReadOnly {
-                    Button("Sblocca", systemImage: "lock.open") { animate { model.unlock() } }
-                } else {
-                    Button("Blocca", systemImage: "lock") { animate { model.lock() } }
-                }
-                Divider()
-                Button("Sposta nel cestino", systemImage: "trash", role: .destructive) { ui.confirmTrash = true }
+                .disabled(app.store.isReadOnly)
             }
             .help("Altre azioni")
         }
@@ -662,8 +722,13 @@ private struct SignatureCard: View {
 private struct ShareButton: View {
     let model: QuoteEditorModel
     let say: (String) -> Void
+    let writeEmail: () -> Void
     @State private var isOpen = false
     @State private var days = 30
+    @State private var isWorking = false
+    /// Il link appena creato: il PIN si vede solo adesso.
+    @State private var new: QuoteEditorModel.PublicLink?
+    private var isReadOnly: Bool { DataStore.shared.isReadOnly }
 
     private var quote: EditorQuote { model.head }
     private var isClosed: Bool { quote.status == .accepted || quote.status == .rejected }
@@ -676,6 +741,7 @@ private struct ShareButton: View {
                     .font(.df(.callout))
                     .padding(16)
                     .frame(width: 320, alignment: .leading)
+                    .onDisappear { new = nil }
             }
     }
 
@@ -688,15 +754,26 @@ private struct ShareButton: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else if quote.publicLinkActive {
-                Label("Il link è attivo", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                Label(quote.publicLinkExpiry.map { "Il link è attivo fino al \(Format.date($0))" } ?? "Il link è attivo", systemImage: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
+                if let new { PINCard(pin: new.pin) }
                 HStack {
                     Button("Copia link", systemImage: "link") {
-                        isOpen = false
-                        say("Nel prototipo il link è finto")
+                        run {
+                            let address: String
+                            if let new { address = new.url } else { address = try await model.linkAddress() }
+                            ClientLinks.copy(address)
+                            say("Link copiato")
+                        }
                     }
                     Spacer()
-                    Button("Revoca", role: .destructive) { model.perform("Revoca link") { $0.publicLinkActive = false } }
+                    Button("Revoca", role: .destructive) {
+                        new = nil
+                        withAnimation(Motion.smooth) { model.revokeLink() }
+                    }
+                    .disabled(isReadOnly)
                 }
+                .disabled(isWorking)
                 .buttonStyle(.glass)
             } else {
                 Stepper("Scade dopo \(days) giorni", value: $days, in: 5...365, step: 5).monospacedDigit()
@@ -704,17 +781,30 @@ private struct ShareButton: View {
                     .font(.df(.footnote))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Button("Genera link") { model.perform("Genera link") { $0.publicLinkActive = true } }
-                    .buttonStyle(.glassProminent)
-            }
-            if !isClosed {
-                Divider()
-                Button("Invia per email", systemImage: "envelope") {
-                    isOpen = false
-                    say("L'invio per email arriva con i dati veri")
+                Button("Genera link") {
+                    run {
+                        let link = try await model.createLink(days: days)
+                        withAnimation(Motion.smooth) { new = link }
+                    }
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.glassProminent)
+                .disabled(isWorking || isReadOnly)
             }
+            Divider()
+            Button("Invia per email…", systemImage: "envelope") {
+                isOpen = false
+                if DataStore.shared.isLive { writeEmail() } else { say("Nella dimostrazione le email non partono") }
+            }
+            .buttonStyle(.glass)
+            .disabled(isReadOnly)
+        }
+    }
+
+    private func run(_ work: @escaping @MainActor () async throws -> Void) {
+        isWorking = true
+        Task {
+            await Account.reporting(work)
+            isWorking = false
         }
     }
 }

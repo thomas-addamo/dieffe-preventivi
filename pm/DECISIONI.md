@@ -53,3 +53,5 @@
 - 2026-11-22 — Dashboard corretta a pagina stretta (le colonne uscivano dallo schermo).
 - 2026-11-24 — D3: annotazioni e foto del sopralluogo nelle tabelle del cantiere legate al preventivo (nessuna copia); logistica sul preventivo principale (1–4); le annotazioni si scrivono anche a preventivo bloccato (non sono parte del preventivo e non vanno nel PDF). 4.14.0 **non** `important`.
 - 2026-12-12 — DF-022: **le liste restano a schede (card) anche sul Mac**. La tabella a righe sottili del mockup B, provata sull'elenco preventivi, è stata rifiutata da Thomas («mi piacevano com'erano prima»): non riproporla per preventivi, clienti, cantieri.
+- 2026-12-22 — **La nuova app Mac non esce ancora**, e l'app Electron si ritira solo **tempo dopo** la sua uscita: per un periodo convivono, con aggiornamenti separati (DF-024 §5).
+- 2026-12-22 — App Mac nuova: finché si prova, i dati veri sono in **sola lettura**; si scrive solo sulla copia di prova.
