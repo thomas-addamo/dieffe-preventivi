@@ -102,6 +102,7 @@ final class DataStore {
     static let shared = DataStore()
 
     var quotes: [QuoteSummary] = SampleData.quotes
+    var clients: [ClientRecord] = SampleClients.all
     var recentIDs: [String] = SampleData.recentIDs
     var trashCount = SampleData.trashCount
     /// Voci salvate nel listino da un preventivo, per id della voce.
@@ -153,6 +154,10 @@ final class AppModel {
     var searchText = ""
     var showNewQuote = false
     var showNewExtra = false
+    /// Il foglio del cliente: la sua scheda, la modifica o uno nuovo.
+    var clientSheet: ClientSheetRequest?
+    /// Il cliente appena creato: l'elenco lo evidenzia e lo porta sullo schermo.
+    var createdClient: String?
     /// Un messaggio breve che l'editor mostra appena si apre.
     var editorMessage: String?
     var showNotifications = false
@@ -242,6 +247,14 @@ final class AppModel {
         if case .quote(let id) = selection { openNewExtra(of: id) } else { showNewExtra = true }
     }
 
+    func showClient(_ id: String) { clientSheet = .init(start: .detail(id)) }
+
+    /// Dal menu File, come oggi: si va in Clienti e si apre il foglio.
+    func startNewClient() {
+        select(.clienti)
+        clientSheet = .init(start: .new)
+    }
+
     func extras(of id: String) -> [QuoteSummary] {
         quotes.filter { $0.parentID == id }.sorted { $0.code < $1.code }
     }
@@ -304,6 +317,12 @@ final class AppModel {
             guard !extras.isEmpty else { return "" }
             return Format.count(extras.count, "lavoro extra", "lavori extra")
                 + " su " + Format.count(Set(extras.compactMap(\.parentID)).count, "preventivo", "preventivi")
+        case .clienti:
+            let linked = store.clientEntries.flatMap(\.quotes)
+            let accepted = linked.filter { $0.status == .accepted }.reduce(0) { $0 + $1.total }
+            guard !store.clients.isEmpty else { return "" }
+            return Format.count(linked.count, "preventivo collegato", "preventivi collegati")
+                + " · \(Format.currencyWhole(accepted)) accettati"
         case .cestino: return "\(Format.count(trashCount, "elemento", "elementi")) · si svuota dopo 30 giorni"
         default: return ""
         }

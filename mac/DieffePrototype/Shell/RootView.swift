@@ -28,6 +28,7 @@ struct RootView: View {
         .searchable(text: $model.searchText, placement: .toolbar, prompt: "Cerca preventivi, clienti, cantieri")
         .sheet(isPresented: $model.showNewQuote) { NewQuotePlaceholder() }
         .sheet(isPresented: $model.showNewExtra) { NewExtraSheet() }
+        .sheet(item: $model.clientSheet) { ClientSheet(start: $0.start) }
     }
 }
 
@@ -65,6 +66,8 @@ struct SectionScreen: View {
             QuotesScreen()
         } else if item == .section(.extra) {
             ExtrasScreen()
+        } else if item == .section(.clienti) {
+            ClientsScreen()
         } else {
             // Le altre schermate arrivano nei passi successivi del prototipo.
             ComingSoonView(title: title, symbol: item == .section(section) ? section.symbol : "doc.text")

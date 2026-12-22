@@ -106,29 +106,10 @@ struct QuoteFilterBar: View {
     }
 
     private func chip(_ value: QuoteStatus?, _ title: String, _ count: Int) -> some View {
-        let selected = status == value
-        let color = value?.color ?? Color.accentColor
-        return Button {
+        GlassFilterChip(title: title, count: count, isSelected: status == value,
+                        color: value?.color ?? .accentColor, id: value?.rawValue ?? "all", namespace: glass) {
             withAnimation(Motion.resolve(Motion.glass, reduceMotion: reduceMotion)) { status = value }
-        } label: {
-            HStack(spacing: 5) {
-                Text(title)
-                Text("\(count)")
-                    .monospacedDigit()
-                    .contentTransition(.numericText(value: Double(count)))
-                    .opacity(0.7)
-            }
-            .font(.df(.callout).weight(.semibold))
-            .lineLimit(1)
-            .foregroundStyle(selected ? .white : .primary)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .contentShape(.capsule)
         }
-        .buttonStyle(.plain)
-        .glassEffect(selected ? .regular.tint(color).interactive() : .regular.interactive(), in: .capsule)
-        .glassEffectID(value?.rawValue ?? "all", in: glass)
-        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private func menus(compact: Bool) -> some View {
@@ -174,4 +155,38 @@ struct AnyLabelStyle: LabelStyle {
     private let make: (Configuration) -> AnyView
     init<S: LabelStyle>(_ style: S) { make = { AnyView(Label($0).labelStyle(style)) } }
     func makeBody(configuration: Configuration) -> some View { make(configuration) }
+}
+
+/// Una capsula di filtro in vetro, con il suo contatore. Va messa in un
+/// `GlassEffectContainer`: quella scelta prende il colore e il vetro «scivola».
+struct GlassFilterChip: View {
+    let title: String
+    let count: Int
+    let isSelected: Bool
+    var color: Color = .accentColor
+    let id: String
+    let namespace: Namespace.ID
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                Text(title)
+                Text("\(count)")
+                    .monospacedDigit()
+                    .contentTransition(.numericText(value: Double(count)))
+                    .opacity(0.7)
+            }
+            .font(.df(.callout).weight(.semibold))
+            .lineLimit(1)
+            .foregroundStyle(isSelected ? .white : .primary)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .glassEffect(isSelected ? .regular.tint(color).interactive() : .regular.interactive(), in: .capsule)
+        .glassEffectID(id, in: namespace)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
 }

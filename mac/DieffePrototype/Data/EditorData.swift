@@ -202,8 +202,6 @@ enum QuoteOptions {
         "Bonifico bancario a 30 giorni dalla fattura",
     ]
     static let sectionCodes = (65...90).map { String(UnicodeScalar($0)!) }
-    static let clients = ["Agriturismo Il Poggio", "Anna Galli", "Condominio Le Querce", "Famiglia Bianchi",
-                          "Giulia Conti", "Logistica Est", "Luca Moretti", "Marco Rossi", "Studio Marini", "Villa Ferri"]
 
     static func vatLabel(_ rate: Double) -> String {
         vatRates.first { $0.0 == rate }?.1 ?? "\(rate.formatted())%"

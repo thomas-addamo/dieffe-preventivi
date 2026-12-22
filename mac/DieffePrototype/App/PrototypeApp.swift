@@ -95,6 +95,7 @@ struct AppCommands: Commands {
                 .keyboardShortcut("n")
             Button("Nuovo lavoro extra…") { model?.startNewExtra() }
                 .keyboardShortcut("n", modifiers: [.command, .shift])
+            Button("Nuovo cliente…") { model?.startNewClient() }
             Button("Nuova scheda") { openWindow(id: "main") }
                 .keyboardShortcut("t")
         }

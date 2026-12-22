@@ -62,7 +62,6 @@ enum SampleData {
     static let recentIDs = ["q1", "q3", "q2", "q5", "q8"]
 
     static let trashCount = 2
-    static let clientsCount = 24
     static let activeSites = 4
 
     /// Il riassunto del giorno dell'assistente (sul server: `/api/ai/briefing`).

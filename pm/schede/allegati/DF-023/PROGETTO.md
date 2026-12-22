@@ -77,7 +77,7 @@ Decisioni già prese che restano valide (`pm/DECISIONI.md`):
    barra laterale in vetro (di sistema, staccata dal bordo come in macOS 26/27)
 ```
 
-- **Struttura:** `NavigationSplitView` a 2 colonne (barra laterale + contenuto) con `.inspector` a destra dove serve; a 3 colonne solo dove ha senso un elenco + dettaglio (Clienti, Listino, Comunicazioni).
+- **Struttura:** `NavigationSplitView` a 2 colonne (barra laterale + contenuto) con `.inspector` a destra dove serve; a 3 colonne solo dove ha senso un elenco + dettaglio (Listino, Comunicazioni).
 - **Misure:** finestra predefinita 1440 × 900, minima 1080 × 700 (`.defaultSize`, `.windowResizability(.contentMinSize)`); barra laterale 236 pt (min 210, max 300); ispettore 320 pt (min 280, max 420); colonna elenco 340 pt.
 - **Barra degli strumenti:** stile unificato, titolo + `navigationSubtitle` (es. «42 preventivi · 3 da inviare»). Elementi raggruppati in capsule di vetro con `ToolbarItemGroup` e `ToolbarSpacer(.fixed)`; priorità con `visibilityPriority(.high)` per ciò che non deve mai finire nel menu «»» quando la finestra è stretta. Ricerca con `.searchable` nella barra (⌘F) e ricerca globale ⌘K.
 - **Bordo del contenuto:** `scrollEdgeEffectStyle` per la sfumatura morbida sotto la barra quando si scorre, invece della riga dura.
@@ -280,8 +280,15 @@ Provata nel prototipo il 2026-12-22. Stessi contenuti di oggi (`LavoriExtraClien
 - API: `/api/quotes`, `/api/quotes/[id]/extras`.
 
 ### 7.6 Clienti
-- 3 colonne: elenco a schede compatte con ricerca → scheda del cliente (nome in Dieffe Serif, contatti, Chiama via FaceTime/iPhone, Email, Indicazioni in Mappe) → preventivi collegati.
-- Nuovo / Modifica in un foglio `.form`.
+Provata nel prototipo il 2026-12-22. Impianto di oggi (`ClientiClient.tsx`), non le tre colonne pensate all'inizio: Thomas vuole gli elenchi «come è sempre stato».
+- **Elenco a tutta larghezza**: iniziali, nome, telefono ed email; in colonna l'ultimo preventivo con il suo stato, quanti sono, valore accettato. Sotto i 960 pt l'ultimo preventivo sparisce. I numeri dei tre riquadri di oggi stanno nel sottotitolo («20 preventivi collegati · 228.740 € accettati») e nelle capsule.
+- **In alto**, fissi: Tutti · Con preventivi · Senza preventivi (nuovo rispetto a oggi), Ordina (gli stessi quattro ordini), **Nuovo cliente**. La ricerca guarda nome, contatti, P.IVA, indirizzo e preventivi; il telefono si trova anche scritto senza spazi.
+- **Un clic apre la scheda** in un foglio, come oggi; ↑↓ e Invio fanno lo stesso, ⌫ elimina. Nella scheda: Chiama, Scrivi, Apri nella mappa, copia al passaggio del puntatore, note, preventivi collegati (un clic li apre).
+- **Modifica** cambia il contenuto dello stesso foglio e salvando torna alla scheda: mai due fogli uno sopra l'altro. Dal clic destro si va diretti alla modifica.
+- **Dall'editor**, «Scheda cliente» apre la scheda sopra il preventivo: chiudendola si è ancora lì.
+- **Salva non è mai spento**: se manca il nome o l'email è sbagliata lo dice accanto al campo e ci porta il cursore. Un nome già usato è solo un avviso.
+- **Elimina** è definitivo, come sul server (niente cestino): la conferma lo dice e conta i preventivi che restano senza cliente.
+- Nel prototipo i preventivi si agganciano ai clienti per nome; nell'app vera per `clientId`. Chi ha solo la lettura non vede Nuovo, Modifica ed Elimina (`manageClients`): da fare con l'accesso.
 - API: `/api/clients`, `/api/clients/[id]`.
 
 ### 7.7 Cantieri

@@ -146,7 +146,10 @@ struct EditorHeader: View {
     }
 
     @Environment(AppModel.self) private var app
-    private func openClient() { app.select(.clienti) }
+    /// La scheda si apre sopra il preventivo: chiudendola si è ancora qui.
+    private func openClient() {
+        if let id = app.store.clients.first(where: { $0.name == quote.clientName })?.id { app.showClient(id) }
+    }
 
     // MARK: Note
 
@@ -322,6 +325,7 @@ struct StatusMenu<LabelContent: View>: View {
 
 /// Cerca tra i clienti o ne crea uno nuovo scrivendo il nome, come oggi.
 private struct ClientPicker: View {
+    @Environment(AppModel.self) private var app
     let model: QuoteEditorModel
     @State private var isOpen = false
     @State private var search = ""
@@ -329,7 +333,7 @@ private struct ClientPicker: View {
     @FocusState private var searchFocused: Bool
 
     private var matches: [String] {
-        let all = Set(QuoteOptions.clients + [model.head.clientName].compactMap { $0 })
+        let all = Set(app.store.clients.map(\.name) + [model.head.clientName].compactMap { $0 })
             .sorted { $0.localizedCompare($1) == .orderedAscending }
         return search.isEmpty ? all : all.filter { $0.localizedStandardContains(search) }
     }
@@ -399,6 +403,11 @@ private struct ClientPicker: View {
         let name = matches.indices.contains(index) ? matches[index]
             : canCreate ? search.trimmingCharacters(in: .whitespaces) : nil
         guard let name else { return }
+        if !app.store.clients.contains(where: { $0.name == name }) {
+            var draft = ClientDraft()
+            draft.name = name
+            app.store.createClient(draft)
+        }
         model.perform("Cliente") { $0.clientName = name }
         isOpen = false
     }

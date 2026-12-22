@@ -241,6 +241,12 @@ final class QuoteEditorModel {
         quote.lockOverride = false
     }
 
+    /// Il cliente ha cambiato nome, o è stato eliminato, dalla pagina Clienti.
+    func clientChangedOutside(_ name: String?) {
+        guard quote.clientName != name else { return }
+        quote.clientName = name
+    }
+
     func unlock() {
         perform("Sblocca") {
             $0.isLocked = false
