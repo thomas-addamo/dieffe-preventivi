@@ -43,6 +43,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.17.1",
+    date: "2026-12-22",
+    headline: "Impostazioni a portata di dito su iPhone",
+    highlights: [
+      {
+        icon: "settings",
+        title: "Impostazioni nella barra in basso",
+        description: "Su iPhone il tasto Impostazioni prende il posto del Listino: profilo, aspetto, sicurezza, notifiche, azienda e aiuto in una pagina sola.",
+      },
+    ],
+  },
+  {
     version: "4.17.0",
     date: "2026-12-22",
     headline: "Le voci già scritte, al posto del Listino",
