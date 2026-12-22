@@ -24,9 +24,15 @@ struct RootView: View {
                 }
                 .id(model.selection) // ogni sezione rientra con la sua animazione
             }
+            .modifier(IncomingNotice())
+            .safeAreaBar(edge: .bottom) {
+                if let user = model.store.user(model.store.viewedUserID) { ViewingAsBar(user: user) }
+            }
         }
         .navigationSplitViewStyle(.balanced)
         .onChange(of: model.sideList) { _, list in if list != nil, columns == .detailOnly { columns = .all } }
+        // Le pagine di Amministrazione non restano aperte a chi non è amministratore.
+        .onChange(of: model.isAdmin) { _, isAdmin in if !isAdmin, model.currentSection.group == .admin { model.select(.home) } }
         .searchable(text: $model.searchText, placement: .toolbar, prompt: searchPrompt)
         .sheet(isPresented: $model.showNewQuote) { NewQuotePlaceholder() }
         .sheet(isPresented: $model.showNewExtra) { NewExtraSheet() }
@@ -38,6 +44,9 @@ struct RootView: View {
         switch model.currentSection {
         case .listino: "Cerca nel listino"
         case .cestino: "Cerca nel cestino"
+        case .utenti: "Cerca un utente"
+        case .sessioni: "Cerca una sessione"
+        case .audit: "Cerca nel registro"
         default: "Cerca preventivi, clienti, cantieri"
         }
     }
@@ -89,6 +98,14 @@ struct SectionScreen: View {
             StatsScreen()
         } else if item == .section(.cestino) {
             TrashScreen()
+        } else if item == .section(.utenti) {
+            UsersScreen()
+        } else if item == .section(.sessioni) {
+            SessionsScreen()
+        } else if item == .section(.audit) {
+            AuditScreen()
+        } else if item == .section(.notifica) {
+            NotifyScreen()
         } else {
             // Le altre schermate arrivano nei passi successivi del prototipo.
             ComingSoonView(title: title, symbol: item == .section(section) ? section.symbol : "doc.text")
@@ -112,7 +129,7 @@ struct PageToolbar: ToolbarContent {
                 Label("Notifiche", systemImage: "bell")
                     .symbolEffect(.wiggle, options: .nonRepeating, value: model.showNotifications)
             }
-            .badge(SampleData.unreadNotifications)
+            .badge(SampleData.unreadNotifications + model.store.notices.count)
             .help("Notifiche")
             .roundPopover(isPresented: $model.showNotifications) {
                 NotificationsPlaceholder()
@@ -175,11 +192,13 @@ private struct NewQuotePlaceholder: View {
 }
 
 private struct NotificationsPlaceholder: View {
+    @Environment(AppModel.self) private var model
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Notifiche")
                 .font(.df(.headline))
-            ForEach(["P-2026-117 visto dal cliente", "Cantiere Villa Ferri: fase completata", "Davide ha creato P-2026-116-E1"], id: \.self) { text in
+            ForEach(model.store.notices.map(\.cleanTitle) + ["P-2026-117 visto dal cliente", "Cantiere Villa Ferri: fase completata", "Davide ha creato P-2026-116-E1"], id: \.self) { text in
                 Label(text, systemImage: "circle.fill")
                     .labelStyle(NotificationLabelStyle())
             }

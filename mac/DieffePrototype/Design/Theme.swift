@@ -36,6 +36,8 @@ enum Theme {
             ? NSColor(calibratedRed: 0.98, green: 0.72, blue: 0.30, alpha: 1)
             : NSColor(calibratedRed: 0.69, green: 0.33, blue: 0.03, alpha: 1)
     })
+    /// Il blu dell'app per le scritte: nello scuro uno più chiaro, sennò si legge poco.
+    static let accentInk = Color.adaptive(light: 0x1E40AF, dark: 0x9DB8FF)
     static let hairline = Color(nsColor: .separatorColor)
 }
 

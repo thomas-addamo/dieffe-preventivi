@@ -129,6 +129,13 @@ final class DataStore {
     /// Il contenuto dei preventivi nel cestino già aperti: ripristinati, tornano com'erano.
     @ObservationIgnored private var trashedContents: [String: EditorQuote] = [:]
     var letters: [LetterRecord] = SampleLetters.all
+    var users: [UserRecord] = SampleAdmin.users
+    var sessions: [SessionRecord] = SampleAdmin.sessions
+    var audit: [AuditRecord] = SampleAdmin.audit
+    /// Le notifiche inviate da qui che sono anche per me, dalla più recente.
+    var notices: [NoticeDraft] = []
+    /// «Visualizza come»: l'utente con i cui occhi si guarda l'app.
+    var viewedUserID: String?
     /// Il listino, sempre nell'ordine del catalogo (`setPrices`).
     var prices: [PriceItem] = SamplePrices.all
     /// Voci salvate nel listino da un preventivo: id della voce → id nel listino.
@@ -230,9 +237,15 @@ final class AppModel {
     let letters: LetterDesk
     /// Cresce ogni volta che si lascia questa scheda del Mac per un'altra.
     var tabExits = 0
-    var isAdmin = true
-    var userName = "Thomas Addamo"
-    var userRole = "Amministratore"
+    /// La notifica che si sta scrivendo, e quella appena arrivata.
+    var notice = NoticeDraft()
+    var incomingNotice: NoticeDraft?
+    var showNewUser = false
+    /// Chi sta usando l'app: io, o l'utente di «Visualizza come».
+    var currentUser: UserRecord { store.user(store.viewedUserID) ?? store.me }
+    var isAdmin: Bool { currentUser.role == .admin }
+    var userName: String { currentUser.name }
+    var userRole: String { currentUser.role.label }
 
     /// `id` è un preventivo o un cantiere da aprire in una scheda sua.
     init(store: DataStore = .shared, open id: String? = nil) {
@@ -424,11 +437,14 @@ final class AppModel {
                 + " · \(sites.filter { $0.isPending }.count) in attesa di accettazione"
         case .statistiche:
             return Format.count(stats.total, "preventivo", "preventivi") + " nel periodo selezionato"
+        case .utenti: return Format.count(store.activeUsers.count, "persona può entrare", "persone possono entrare")
+        case .sessioni: return Format.count(store.sessions.count, "sessione aperta", "sessioni aperte")
+        case .audit: return Format.count(store.audit.count, "evento", "eventi")
+        case .notifica: return "A tutto il team o a una persona sola"
         case .comunicazioni: return "Lettere su carta intestata, con timbro Dieffe"
         case .cestino:
             guard !store.trash.isEmpty else { return "" }
             return "\(Format.count(store.trash.count, "elemento", "elementi")), recuperabili per 30 giorni"
-        default: return ""
         }
     }
 }

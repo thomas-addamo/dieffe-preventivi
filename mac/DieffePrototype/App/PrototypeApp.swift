@@ -93,6 +93,7 @@ struct AppCommands: Commands {
             Button("Nuova voce di listino…") { model?.startNewPrice() }
             Button("Nuova comunicazione") { model?.startNewLetter() }
                 .keyboardShortcut("n", modifiers: [.command, .option])
+            Button("Nuovo utente…") { model?.startNewUser() }.disabled(model?.isAdmin != true)
             Button("Nuova scheda") { openWindow(id: "main") }
                 .keyboardShortcut("t")
         }
@@ -114,6 +115,12 @@ struct AppCommands: Commands {
             sideList(.sites, "5")
             Button("Cestino") { model?.select(.cestino) }
                 .keyboardShortcut(.delete, modifiers: [.command, .shift])
+        }
+        CommandMenu("Amministrazione") {
+            ForEach(AppSection.allCases.filter { $0.group == .admin }) { section in
+                Button(section.title) { model?.select(section) }
+            }
+            .disabled(model?.isAdmin != true)
         }
         CommandMenu("Strumenti") {
             Button("Riordina il listino ora") { model?.startPriceTask(.tidy) }

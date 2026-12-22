@@ -357,7 +357,12 @@ Impianto di oggi (sito ed Electron): si scrive nella pagina, le lettere salvate 
 
 ### 7.14 Profilo, Amministrazione, Novità
 - Profilo nel menu della scheda utente.
-- Amministrazione: Utenti (schede), Sessioni attive, Audit log (qui una `Table` nativa con colonne ordinabili è giusta: è un registro, non un elenco di lavoro), Invia notifica, Impersona.
+- Amministrazione (fatta nel prototipo, foto 17–20), con l'impianto di oggi:
+  - **Utenti**: elenco con filtri Tutti / Attivi / Disattivati, ruolo, ultimo accesso, interruttore, storico accessi, visualizza come, modifica, elimina. Nuovo utente e modifica in un foglio, con «Genera sicura» e la robustezza della password. Chi ha creato preventivi non si elimina: si propone di disattivarlo. **Oggi il server risponde con un errore senza spiegazione** (`quotes.user_id` senza `onDelete`): nell'app vera serve un controllo in `DELETE /api/users/[id]`.
+  - **Visualizza come**: tutta l'app con il nome, il ruolo e il menu dell'altro; una capsula in basso, in ogni pagina, riporta al proprio account. Nel prototipo il ruolo nasconde solo l'Amministrazione: i limiti del Visualizzatore vanno applicati pagina per pagina nell'app vera.
+  - **Sessioni attive**: come oggi; a finestra stretta IP e scadenza passano nel suggerimento al passaggio del puntatore.
+  - **Audit log**: `Table` nativa, colonne ordinabili, filtri per azione e utente, dettaglio in un pannello a destra che segue le frecce, CSV con le colonne di oggi. Al posto dell'ID in tabella c'è «Riguarda» (codice del preventivo, cantiere, persona): il server oggi dà solo l'ID, il codice va aggiunto alla risposta. L'ID è nel dettaglio.
+  - **Invia notifica**: come oggi; la pagina da aprire si sceglie da un menu invece di scrivere l'indirizzo, e il pulsante dice a quante persone arriva. La notifica entra davvero in alto a destra.
 - **Novità**: foglio con le novità della versione (`WhatsNew.swift`), solo per i rilasci `important`.
 
 ### 7.15 Sopralluogo
