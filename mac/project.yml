@@ -26,7 +26,7 @@ targets:
       # DieffePrototype/Resources/Mac.xcassets (blu più deciso nel tema scuro).
       - path: ../ios/Dieffe/Resources/Assets.xcassets
       - path: ../ios/Dieffe/Resources/AppIcon.icon
-      # Font Dieffe Sans / Dieffe Serif (DF-021), copiati in Resources/Fonts.
+      # Font Dieffe Serif (DF-021), copiato in Resources/Fonts.
       - path: ../ios/Dieffe/Resources/Fonts
         type: folder
         buildPhase: resources

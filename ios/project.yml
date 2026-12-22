@@ -18,7 +18,7 @@ settings:
     SWIFT_VERSION: "5.0"
     # La versione vera arriva da src/lib/version.ts (fonte unica per sito,
     # app desktop e iPhone): la imposta lo script "Versione" a ogni build.
-    MARKETING_VERSION: "4.16.0"
+    MARKETING_VERSION: "4.16.1"
     CURRENT_PROJECT_VERSION: "1"
 targets:
   Dieffe:
@@ -76,8 +76,8 @@ targets:
         # Commit della build (lo imposta Tools/auto-update/agent.sh).
         DieffeCommit: $(DIEFFE_COMMIT)
         ITSAppUsesNonExemptEncryption: false
-        # Font dell'app (DF-021), in Dieffe/Resources/Fonts.
-        UIAppFonts: [DieffeSans-Light.ttf, DieffeSans-Regular.ttf, DieffeSans-Medium.ttf, DieffeSans-SemiBold.ttf, DieffeSans-Bold.ttf, DieffeSans-ExtraBold.ttf, DieffeSerif-Regular.ttf, DieffeSerif-Medium.ttf, DieffeSerif-SemiBold.ttf, DieffeSerif-Bold.ttf]
+        # Font dei titoli (DF-021), in Dieffe/Resources/Fonts.
+        UIAppFonts: [DieffeSerif-Regular.ttf, DieffeSerif-Medium.ttf, DieffeSerif-SemiBold.ttf, DieffeSerif-Bold.ttf]
         CFBundleDevelopmentRegion: it
         CFBundleLocalizations: [it]
         # Attività in tempo reale: Dynamic Island e schermata di blocco.

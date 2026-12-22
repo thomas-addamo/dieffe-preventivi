@@ -39,7 +39,7 @@ struct SettingsView: View {
                 if !AppConfig.commit.isEmpty { LabeledContent("Commit", value: AppConfig.commit).monospaced() }
                 LabeledContent("Server", value: AppConfig.baseURL.host() ?? "")
                 Link(destination: AppConfig.url(for: "/licenze/font-ofl.txt")) {
-                    LabeledContent("Font", value: "Dieffe Sans e Serif · OFL")
+                    LabeledContent("Font", value: "SF Pro e Dieffe Serif · OFL")
                 }
             } header: { SwiftUI.Group {
                 Text("Informazioni")

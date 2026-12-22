@@ -1,7 +1,7 @@
 # Backlog — Dieffe Preventivi
 
 > Indice unico delle modifiche. **Ogni sessione lo legge per intero.** Come funziona: `pm/README.md` · Regole: `pm/REGOLE.md`.
-> Una riga per scheda. Aggiornato al **2026-12-21** · online: **4.16.0**.
+> Una riga per scheda. Aggiornato al **2026-12-22** · online: **4.16.1**.
 
 ## 🔧 In corso
 | ID | Titolo | Tipo | Pr. | Taglia | Stato | Sessione / branch |
@@ -15,7 +15,7 @@
 | DF-022 | App Mac più nativa (a tutta finestra, tasto destro, conferme) | 🚀 4.16.0 | da verificare nell'app Mac aggiornata (vedi `RILASCI.md`) |
 | D1 | Sopralluogo con IA vocale (iPhone) | 🚀 4.10–4.13 | prova su iPhone vero (vedi `RILASCI.md`) |
 | D3 | Sopralluogo: annotazioni, foto, logistica | 🚀 4.14.0 | foto e sopralluogo vero su iPhone |
-| DF-021 | Font Dieffe Sans / Serif ovunque | 🚀 4.15.3 | da verificare su sito, Mac e iPhone veri |
+| DF-021 | Font: SF Pro nei testi, Dieffe Serif nei titoli | 🚀 4.16.1 | da vedere: pagine del sito dopo l'accesso, app Mac, iPhone 17 pro |
 | D5 | Firma thoadd. in Impostazioni | 🚀 4.14.1 | vista dopo l'accesso, iPhone 17 pro |
 
 ## 📝 Pronte (in ordine di lavoro)

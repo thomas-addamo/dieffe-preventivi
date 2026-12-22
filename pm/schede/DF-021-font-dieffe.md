@@ -98,6 +98,7 @@ Lavora la scheda DF-021 «Il font di Dieffe: Dieffe Sans e Dieffe Serif su sito,
 | 2026-12-12 | Fatta nella sessione del PM (branch `claude/project-changes-documentation-e7b724`); 🧪 Da pubblicare |
 | 2026-12-12 | Thomas: scritte troppo piccole e appiccicate in alcuni punti, soprattutto nell'editor; Dieffe Sans va tenuto ma allargato. Fatto: lettere più distanziate nel file del font e testi piccoli più grandi su sito, Mac e iPhone (vedi «Ritocco leggibilità» nell'esito) |
 | 2026-12-12 | Pubblicata 4.15.1 (757ec2a) con correzione Home e ritocco leggibilità |
+| 2026-12-22 | Thomas: «rimettere il font SF Pro dappertutto. Quindi togli Dieffe Sans […] Mentre Dieffe Serif lascialo com'è». Fatto e pubblicato in 4.16.1 |
 
 ## 13. Esito
 **Fatto il 2026-12-12** (non ancora pubblicato).
@@ -149,3 +150,9 @@ Thomas (screenshot): titoli dell'editor «non sono allineati e disposti sul lato
 - **Editor:** codice e titolo del preventivo a sinistra, accanto alla freccia, allineati tra loro (`DieffeBarTitle` in `topBarLeading`, titolo di sistema al centro nascosto). Larghezza pensata per lasciare visibili bollino di stato e «…».
 - **Menu a tendina:** `UIFont.preferredFont` restituisce Dieffe Sans (stessa misura, peso Regular/Medium/SemiBold): così anche i menu, gli avvisi e i controlli di UIKit usano il font dell'app. Visto nel simulatore su filtro Stato della Home e menu «…» dell'editor.
 - Prova sul PREV-2026-040 in produzione solo in lettura (aperto e chiuso, nessuna modifica). Ramo Neon `prova-editor-iphone` cancellato su richiesta di Thomas.
+
+### Ritorno a SF Pro (2026-12-22, pubblicato in 4.16.1)
+- **Sito e app Mac:** tolto `DieffeSans.woff2`; `--font-sans` e il testo della pagina usano il font di sistema: SF Pro su Mac e iPhone, Segoe UI su Windows, Roboto su Android (la licenza Apple non permette di caricare SF Pro da un sito). Restano le misure più grandi decise il 12/12 (13 e 14,5 px; editor 15,5 px).
+- **iPhone:** tolti i 6 file Dieffe Sans; `Font.df(_:)` è ora lo stile di sistema con le misure di Apple (il punto in più serviva solo a Dieffe Sans); menu, avvisi e titoli piccoli tornano di sistema.
+- **Non toccati:** Dieffe Serif, JetBrains Mono, PDF.
+- **Prove:** `tsc` pulito, `pnpm test` 28/28, simulatore iPhone 17 Pro (Home, tendina del filtro, menu laterale, un preventivo solo aperto). Sito in locale: font giusti sulla pagina iniziale; larghezza dei testi uguale o minore di Dieffe Sans. **Non viste** le pagine dopo l'accesso e l'app Mac vera.

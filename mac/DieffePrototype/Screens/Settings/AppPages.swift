@@ -62,7 +62,7 @@ struct AboutPage: View {
 private struct LicenceSheet: View {
     @Environment(\.dismiss) private var dismiss
     private let text = Bundle.main.url(forResource: "OFL", withExtension: "txt", subdirectory: "Fonts")
-        .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "Dieffe Sans e Dieffe Serif, SIL Open Font License 1.1."
+        .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "Dieffe Serif, SIL Open Font License 1.1."
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
