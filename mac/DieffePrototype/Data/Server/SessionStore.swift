@@ -1,13 +1,12 @@
 import CryptoKit
 import Foundation
-import Security
 
 /// La sessione dell'utente (cookie `dieffe_session`) e la chiave della copia dei dati,
 /// una per ogni origine, in un file che solo questo utente del Mac può leggere.
 ///
 /// Non nel Portachiavi: l'app non ha un certificato Apple (DF-032), quindi per il Mac
 /// ogni aggiornamento è un'app diversa e chiederebbe la password ogni volta. È quello
-/// che faceva l'app Electron. Quello che era nel Portachiavi si sposta da solo.
+/// che faceva l'app Electron.
 enum SessionStore {
     struct Session: Codable {
         let token: String
@@ -34,8 +33,8 @@ enum SessionStore {
     static func localKey(_ source: DataSource) -> SymmetricKey? {
         let name = "\(source.rawValue).copia"
         if let data = value(name) { return SymmetricKey(data: data) }
-        // Se il file o il Portachiavi non rispondono si fa senza copia: non si butta quella che c'è.
-        guard read() != nil, SecItemCopyMatching(keychainItem(name) as CFDictionary, nil) == errSecItemNotFound else { return nil }
+        // Se il file c'è ma non si legge si fa senza copia: non si butta quella che c'è.
+        guard read() != nil else { return nil }
         let key = SymmetricKey(size: .bits256)
         return set(key.withUnsafeBytes { Data($0) }, name) ? key : nil
     }
@@ -54,8 +53,7 @@ enum SessionStore {
     }
 
     private static func value(_ name: String) -> Data? {
-        guard let values = read() else { return nil }
-        return values[name] ?? moveFromKeychain(name)
+        read()?[name]
     }
 
     private static func set(_ data: Data?, _ name: String) -> Bool {
@@ -75,24 +73,5 @@ enum SessionStore {
         } catch {
             return false
         }
-    }
-
-    // MARK: Il Portachiavi di prima
-
-    /// Prende il valore dal Portachiavi, lo mette nel file e solo allora lo toglie da lì.
-    private static func moveFromKeychain(_ name: String) -> Data? {
-        let item = keychainItem(name)
-        var search = item
-        search[kSecReturnData as String] = true
-        var found: CFTypeRef?
-        guard SecItemCopyMatching(search as CFDictionary, &found) == errSecSuccess, let data = found as? Data else { return nil }
-        if set(data, name) { SecItemDelete(item as CFDictionary) }
-        return data
-    }
-
-    private static func keychainItem(_ name: String) -> [String: Any] {
-        [kSecClass as String: kSecClassGenericPassword,
-         kSecAttrService as String: "\(Bundle.main.bundleIdentifier ?? "it.dieffe.preventivi.mac").session",
-         kSecAttrAccount as String: name]
     }
 }

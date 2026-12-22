@@ -25,7 +25,7 @@ Solo Mac con chip Apple e macOS 27. Chiede la data al server, scarica la nuova a
 
 ## 4. Aggiornamenti della nuova app (`mac/…/App/Updater.swift`)
 Ogni 6 ore; si installa alla chiusura o con «Aggiorna». Pacchetto: `mac/Tools/rilascio.sh`. **Firma ad hoc**: il certificato di sviluppo contiene l'email di Thomas e il repository è pubblico.
-Per questo l'accesso non sta più nel Portachiavi (chiederebbe la password a ogni aggiornamento) ma in un file privato dell'utente, `accesso.plist`; quello di prima si sposta da solo.
+Per questo l'accesso non sta più nel Portachiavi (chiederebbe la password a ogni aggiornamento) ma in un file privato dell'utente, `accesso.plist`. Il Portachiavi non si legge più: sul Mac di Thomas ci sono ancora le voci della versione di prova (tolta il 2026-12-22 su sua richiesta: la scarica al lancio come tutti) e leggerle farebbe comparire la richiesta della password.
 
 ## 5. Database
 Nessun impatto: nessuna tabella e nessuna query nuova. `/api/public/launch` risponde solo con la data.
