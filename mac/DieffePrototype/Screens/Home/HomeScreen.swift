@@ -47,6 +47,7 @@ struct HomeScreen: View {
             .frame(maxWidth: 1180)
             .frame(maxWidth: .infinity)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .pageEntrance()
         }
         .environment(\.homeNumbersRevealed, numbersRevealed)
         .task {

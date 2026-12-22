@@ -66,6 +66,7 @@ struct QuotesScreen: View {
                 .animation(Motion.resolve(Motion.smooth, reduceMotion: reduceMotion), value: expanded)
                 .animation(Motion.resolve(Motion.smooth, reduceMotion: reduceMotion), value: isFiltering)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+                .pageEntrance()
             }
             .scrollEdgeEffectStyle(.soft, for: .top)
             .focusable()

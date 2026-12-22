@@ -23,6 +23,8 @@ enum Motion {
 }
 
 /// Entrata di una pagina: dissolvenza e 8 pt di salita (solo dissolvenza con «Riduci movimento»).
+/// Va messa sul contenuto **dentro** lo scorrimento: se muove anche lo sfondo e lo
+/// scorrimento, la barra in alto cambia colore e si stacca finché l'entrata non finisce.
 struct PageEntrance: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var visible = false

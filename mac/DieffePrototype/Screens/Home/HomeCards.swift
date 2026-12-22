@@ -1,4 +1,3 @@
-import Charts
 import SwiftUI
 
 // Le schede della Home. Stessa grafica dell'iPhone (ios/Dieffe/Native/Home/
@@ -41,13 +40,8 @@ struct HomeBackground: View {
 /// colonne. Passando con il puntatore su una colonna si legge il suo valore.
 struct MonthHeroCard: View {
     let insights: HomeInsights
-    @State private var hovered: Date?
 
     private static let monthName: Date.FormatStyle = .dateTime.month(.wide).locale(Locale(identifier: "it_IT"))
-    private static let monthShort: Date.FormatStyle = .dateTime.month(.abbreviated).locale(Locale(identifier: "it_IT"))
-
-    /// La colonna in evidenza: quella sotto il puntatore, se no il mese in corso.
-    private var highlighted: Date? { hovered ?? insights.months.last?.start }
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 24) {
@@ -77,7 +71,7 @@ struct MonthHeroCard: View {
 
             Spacer(minLength: 0)
 
-            chart
+            MonthBars(months: insights.months)
                 .frame(minWidth: 170, idealWidth: 280, maxWidth: 300, maxHeight: 132)
         }
         .padding(20)
@@ -117,58 +111,6 @@ struct MonthHeroCard: View {
                 .help("Accettati sul totale delle risposte degli ultimi 12 mesi")
                 .accessibilityLabel("Tasso di accettazione degli ultimi 12 mesi: \(Int((rate * 100).rounded())) per cento")
         }
-    }
-
-    private var chart: some View {
-        Chart(insights.months) { month in
-            BarMark(x: .value("Mese", month.start, unit: .month),
-                    y: .value("Accettato", month.accepted),
-                    width: .ratio(0.56))
-                .foregroundStyle(month.start == highlighted ? Color.white : Color.white.opacity(0.38))
-                .clipShape(Capsule())
-                .annotation(position: .top, spacing: 4) {
-                    if hovered == month.start {
-                        Text(Format.compactCurrency(month.accepted))
-                            .font(.df(size: 12, weight: .semibold))
-                            .monospacedDigit()
-                            .foregroundStyle(.white)
-                            .fixedSize()
-                    }
-                }
-        }
-        .chartXAxis {
-            AxisMarks(values: .stride(by: .month)) { value in
-                AxisValueLabel {
-                    if let date = value.as(Date.self) {
-                        Text(date.formatted(Self.monthShort).replacingOccurrences(of: ".", with: "").capitalized)
-                            .font(.df(size: 11.5, weight: .semibold))
-                            .foregroundStyle(.white.opacity(date == highlighted ? 1 : 0.65))
-                    }
-                }
-            }
-        }
-        .chartYAxis(.hidden)
-        .chartYScale(domain: 0...(max(insights.months.map(\.accepted).max() ?? 1, 1) * 1.18))
-        .chartOverlay { proxy in
-            GeometryReader { geometry in
-                Rectangle().fill(.clear).contentShape(Rectangle())
-                    .onContinuousHover { phase in
-                        switch phase {
-                        case .active(let point):
-                            guard let plot = proxy.plotFrame else { return }
-                            let x = point.x - geometry[plot].origin.x
-                            guard let date: Date = proxy.value(atX: x) else { return }
-                            let month = Calendar.current.dateInterval(of: .month, for: date)?.start
-                            if month != hovered {
-                                withAnimation(Motion.snappy) { hovered = month }
-                            }
-                        case .ended:
-                            withAnimation(Motion.snappy) { hovered = nil }
-                        }
-                    }
-            }
-        }
-        .accessibilityLabel("Valore accettato negli ultimi 6 mesi")
     }
 }
 
