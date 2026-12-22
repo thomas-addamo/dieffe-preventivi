@@ -211,6 +211,26 @@ final class RichTextView: NSTextView, NSTextViewDelegate {
         return height(text, width)
     }
 
+    /// Disegna una descrizione ferma con lo stesso motore del campo, senza crearlo.
+    static func draw(_ source: String, width: CGFloat, dark: Bool, in context: CGContext) {
+        let key = source as NSString
+        let text = rendered.object(forKey: key) ?? NSAttributedString(attributedString: render(RichText.lines(source)))
+        rendered.setObject(text, forKey: key)
+        let storage = NSTextStorage(attributedString: text), manager = NSLayoutManager()
+        let container = NSTextContainer(size: CGSize(width: width, height: .greatestFiniteMagnitude))
+        container.lineFragmentPadding = 0
+        manager.addTextContainer(container)
+        storage.addLayoutManager(manager)
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: true)
+        NSAppearance(named: dark ? .darkAqua : .aqua)?.performAsCurrentDrawingAppearance {
+            let glyphs = manager.glyphRange(for: container)
+            manager.drawBackground(forGlyphRange: glyphs, at: .zero)
+            manager.drawGlyphs(forGlyphRange: glyphs, at: .zero)
+        }
+        NSGraphicsContext.restoreGraphicsState()
+    }
+
     // MARK: Testo ↔ righe
 
     /// Una riga com'è nel campo: dove comincia, quanto è lungo il segno, dove finisce.

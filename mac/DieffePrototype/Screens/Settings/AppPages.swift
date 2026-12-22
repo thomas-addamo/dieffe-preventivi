@@ -48,6 +48,7 @@ struct AboutPage: View {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 96, height: 96).accessibilityHidden(true)
                 Text("Dieffe Preventivi").font(.dfSerif(size: 22))
                 Text("Versione \(AppInfo.version)").font(.df(.caption2)).foregroundStyle(.secondary)
+                Text(AppInfo.copyright).font(.df(.caption2)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 Button("Licenza dei caratteri") { showsLicence = true }.buttonStyle(.glass).padding(.top, 14)
                 ThoaddSignature().padding(.top, 10)
             }

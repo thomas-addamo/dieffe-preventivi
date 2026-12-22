@@ -32,7 +32,7 @@ struct QuoteEditorScreen: View {
                 .onScrollPhaseChange { _, phase in HoverGate.shared.isScrolling = phase != .idle }
                 .scrollEdgeEffectStyle(.soft, for: .top)
                 .safeAreaBar(edge: .top, spacing: 0) { notices }
-                .toast($ui.toast)
+                .toast($ui.toast, action: ui.toastAction)
                 .onChange(of: ui.pendingFocus) { _, target in
                     guard let target else { return }
                     ui.pendingFocus = nil
@@ -81,6 +81,11 @@ struct QuoteEditorScreen: View {
             model.close()
         }
         .onChange(of: focus) { _, field in focusChanged(field) }
+        .onChange(of: model.correction) { _, correction in
+            guard let correction else { return }
+            let name = switch correction.field { case .title: "Titolo corretto"; case .notes: "Note corrette"; default: "Descrizione corretta" }
+            say(name, ToastAction(title: "Annulla") { animate { model.keepOriginal(correction) } })
+        }
         .onChange(of: app.tabExits) { open(.summary) }
         .onChange(of: model.isReadOnly) { _, readOnly in if readOnly { focus = nil } }
         .focusedSceneValue(\.editorCommands, commands)
@@ -135,7 +140,7 @@ struct QuoteEditorScreen: View {
     }
 
     private func focusChanged(_ field: EditorField?) {
-        guard let field else { return model.commitEditing() }
+        guard let field else { return model.endEditing() }
         model.beginEditing(field)
         switch field {
         case .item(let id, _):
@@ -247,7 +252,9 @@ struct QuoteEditorScreen: View {
 
     // MARK: Messaggio breve
 
-    private func say(_ text: String) {
+    private func say(_ text: String) { say(text, nil) }
+    private func say(_ text: String, _ action: ToastAction?) {
+        ui.toastAction = action
         withAnimation(Motion.resolve(Motion.glass, reduceMotion: reduceMotion)) { ui.toast = text }
     }
 
@@ -379,19 +386,20 @@ private struct EditorPage: View {
     private var sections: [EditorSection] { model.quote.sections }
 
     var body: some View {
+        let near = itemsNearCursor
         Column(spacing: 16) {
             EditorHeader(model: model, focus: focus, fourAcross: metrics.fourAcross)
             ForEach(sections) { section in
                 Column(spacing: 16) {
                     if section.id == firstOptional { optionalDivider.makesRoom("divider", ui.drag) }
-                    EditorSectionCard(section: section, isReadOnly: model.isReadOnly, focused: focusedField(in: section),
+                    EditorSectionCard(section: section, isReadOnly: model.isReadOnly, focused: focusedField(in: section), near: near.filter { id in section.items.contains { $0.id == id } },
                                       model: model, ui: ui, focus: focus, metrics: metrics)
                         .equatable()
                 }
                 .transition(.opacity.combined(with: .scale(0.98, anchor: .top)))
             }
             if !model.isReadOnly { addSectionButtons }
-            SignatureCard(signature: model.head.signature)
+            SignatureCard(model: model)
         }
         .background { DragAnchor(drag: ui.drag) }
         .overlay(alignment: .topLeading) { DragLayer(model: model, ui: ui, metrics: metrics, focus: focus) }
@@ -400,6 +408,7 @@ private struct EditorPage: View {
         .padding(.top, 12)
         .padding(.bottom, 40)
         .modifier(Centered())
+        .modifier(IgnoresPointerWhileScrolling())
         // Un clic sul vuoto chiude il campo aperto.
         .background { Color.clear.contentShape(.rect).onTapGesture { focus.wrappedValue = nil } }
     }
@@ -410,6 +419,22 @@ private struct EditorPage: View {
         case .item(let id, _): section.items.contains { $0.id == id } ? focused : nil
         case .sectionCode(section.id), .sectionTitle(section.id), .sectionNote(section.id), .lumpSum(section.id): focused
         default: nil
+        }
+    }
+
+    /// Le voci dove Tab e ⇧Tab possono portare da qui.
+    private var itemsNearCursor: Set<String> {
+        switch focused {
+        case .item(let id, _):
+            let all = sections.flatMap(\.items)
+            guard let index = all.firstIndex(where: { $0.id == id }) else { return [] }
+            return Set([index - 1, index + 1].filter(all.indices.contains).map { all[$0].id })
+        case .sectionTitle(let id), .sectionNote(let id), .lumpSum(let id):
+            return Set([sections.first { $0.id == id }?.items.first?.id].compactMap(\.self))
+        case .sectionCode(let id):
+            guard let index = sections.firstIndex(where: { $0.id == id }), index > 0 else { return [] }
+            return Set([sections[index - 1].items.last?.id].compactMap(\.self))
+        default: return []
         }
     }
 
@@ -660,62 +685,6 @@ private struct DashedButton: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-    }
-}
-
-/// Firma del cliente: chiusa di partenza, come oggi.
-private struct SignatureCard: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    let signature: EditorSignature?
-    @State private var isOpen = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Button {
-                withAnimation(Motion.resolve(Motion.smooth, reduceMotion: reduceMotion)) { isOpen.toggle() }
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "signature").foregroundStyle(.secondary)
-                    Text("Firma del cliente").font(.df(.headline))
-                    Spacer()
-                    Text(signature == nil ? "Nessuna firma" : "Firmato").font(.df(.callout)).foregroundStyle(.secondary)
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(.secondary)
-                        .rotationEffect(.degrees(isOpen ? 180 : 0))
-                        .frame(width: 26)
-                }
-                .padding(.leading, 14)
-                .padding(.trailing, 8)
-                .frame(height: 46)
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            if isOpen {
-                Hairline()
-                Group {
-                    if let signature {
-                        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 18, verticalSpacing: 7) {
-                            GridRow { Text("Nome").foregroundStyle(.secondary); Text(signature.signerName) }
-                            GridRow {
-                                Text("Risposta").foregroundStyle(.secondary)
-                                Text(signature.accepted ? "Accettato" : "Rifiutato").foregroundStyle(signature.accepted ? .green : .red)
-                            }
-                            GridRow { Text("Data").foregroundStyle(.secondary); Text(Format.date(signature.date)) }
-                        }
-                    } else {
-                        Text("Il cliente firma dal link che gli mandi. Quando lo fa, qui trovi nome, data e firma.")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .font(.df(.callout))
-                .padding(14)
-                .transition(.opacity)
-            }
-        }
-        .background(Theme.cardFill)
-        .clipShape(.rect(cornerRadius: Theme.cardRadius))
-        .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).strokeBorder(Theme.hairline, lineWidth: 0.5))
     }
 }
 

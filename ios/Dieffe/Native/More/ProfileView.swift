@@ -31,8 +31,12 @@ enum Appearance: String, CaseIterable, Identifiable {
     }
 }
 
-/// Profilo nativo (come src/app/(app)/profilo/ProfiloClient.tsx): identità,
-/// aspetto, sicurezza, password, esci.
+/// Le pagine che si aprono dalle Impostazioni.
+private enum SettingsRoute: Hashable { case company, help, app }
+
+/// Impostazioni della tab bar, e Profilo nel foglio (come
+/// src/app/(app)/profilo/ProfiloClient.tsx): identità, aspetto, sicurezza,
+/// password, azienda, aiuto, esci.
 struct ProfileView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -99,10 +103,19 @@ struct ProfileView: View {
 
             if model.canEdit { AutoCorrectSettingsSection() }
 
+            if user?.role == "admin" {
+                Section("Azienda") {
+                    NavigationLink(value: SettingsRoute.company) {
+                        Label("Impostazioni azienda", systemImage: "building.2")
+                    }
+                }
+            }
+
             Section("App") {
-                NavigationLink {
-                    SettingsView(embedded: true)
-                } label: {
+                NavigationLink(value: SettingsRoute.help) {
+                    Label("Aiuto", systemImage: "questionmark.circle")
+                }
+                NavigationLink(value: SettingsRoute.app) {
                     Label("App iPhone", systemImage: "iphone")
                 }
                 LabeledContent("Versione", value: "\(AppConfig.version) (\(AppConfig.build))")
@@ -117,7 +130,14 @@ struct ProfileView: View {
                 }
             }
         }
-        .dieffeTitle("Profilo")
+        .navigationDestination(for: SettingsRoute.self) { route in
+            switch route {
+            case .company: CompanySettingsView()
+            case .help: HelpView()
+            case .app: SettingsView(embedded: true)
+            }
+        }
+        .dieffeTitle(inSheet ? "Profilo" : "Impostazioni")
         .navigationBarTitleDisplayMode(inSheet ? .inline : .large)
         .toolbar {
             if inSheet {

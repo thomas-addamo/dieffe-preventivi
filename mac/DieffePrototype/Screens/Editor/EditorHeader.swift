@@ -174,12 +174,13 @@ struct EditorHeader: View {
 
     /// Le note parlano di un'IVA diversa da quella scelta (stessa regola del sito).
     private var vatWarning: String? {
-        let pattern = /(?i)\biva\b[^\n\d%]{0,25}(\d{1,2})\s*%/
-        let found = Set(quote.notes.matches(of: pattern).compactMap { Double($0.1) }).filter { $0 != quote.vatRate }
+        // Confini di parola «semplici»: con quelli di Swift «l'IVA» conta come una parola sola.
+        let pattern = /(?i)\biva\b[^\n\d%]{0,25}(\d{1,2})(?:[.,]\d+)?\s*%|(\d{1,2})(?:[.,]\d+)?\s*%[^\n\d]{0,12}\biva\b/.wordBoundaryKind(.simple)
+        let found = Set(quote.notes.matches(of: pattern).compactMap { ($0.1 ?? $0.2).flatMap { Double($0) } }).filter { $0 != quote.vatRate }
         guard !found.isEmpty else { return nil }
-        let list = found.sorted().map { "\(Int($0))%" }.joined(separator: " e ")
+        let list = found.sorted().map { "\(Int($0))%" }.joined(separator: " e al ")
         let chosen = quote.vatRate == 0 ? "«Esente»" : "al \(Int(quote.vatRate))%"
-        return "Le note parlano di IVA al \(list), ma l'aliquota scelta è \(chosen)."
+        return "Attenzione: le note parlano di IVA al \(list), ma l'aliquota scelta è \(chosen)."
     }
 }
 

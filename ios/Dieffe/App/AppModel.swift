@@ -44,6 +44,7 @@ final class AppModel {
     /// Gestione Cantieri attiva (spenta = in manutenzione).
     var sitesEnabled: Bool { home.data?.features?.sites ?? false }
     var clientsPath = NavigationPath()
+    var settingsPath = NavigationPath()
     var sitesPath = NavigationPath()
     var altroPath = NavigationPath()
 
@@ -88,6 +89,7 @@ final class AppModel {
             switch tab {
             case .clienti: clientsPath = NavigationPath()
             case .cantieri: sitesPath = NavigationPath()
+            case .impostazioni: settingsPath = NavigationPath()
             case .altro: altroPath = NavigationPath()
             default: break
             }

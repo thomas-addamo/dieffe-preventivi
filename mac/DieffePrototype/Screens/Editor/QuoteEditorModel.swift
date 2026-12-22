@@ -60,8 +60,6 @@ final class QuoteEditorModel {
     private(set) var head: EditorQuote
     private(set) var isReadOnly: Bool
     private(set) var hasSections: Bool
-    /// Oltre 30 voci le righe lontane dallo schermo si smontano.
-    private(set) var isLong: Bool
     private(set) var saveState: SaveState = .saved
 
     /// La chiacchierata con l'assistente: resta quando si cambia linguetta.
@@ -92,11 +90,8 @@ final class QuoteEditorModel {
         head = Self.head(quote)
         isReadOnly = quote.lock != nil || store.isReadOnly
         hasSections = !quote.sections.isEmpty
-        isLong = Self.isLong(quote)
         if hasUnsavedChanges { saveState = .kept }
     }
-
-    private static func isLong(_ quote: EditorQuote) -> Bool { quote.sections.reduce(0) { $0 + $1.items.count } > 30 }
 
     private static func head(_ quote: EditorQuote) -> EditorQuote {
         var head = quote
@@ -111,7 +106,6 @@ final class QuoteEditorModel {
         let isReadOnly = quote.lock != nil || store.isReadOnly
         if isReadOnly != self.isReadOnly { self.isReadOnly = isReadOnly }
         if hasSections == quote.sections.isEmpty { hasSections.toggle() }
-        if isLong != Self.isLong(quote) { isLong.toggle() }
         historyChanged()
     }
 
@@ -157,8 +151,15 @@ final class QuoteEditorModel {
     }
 
     func beginEditing(_ field: EditorField) {
+        focusLeft(for: field)
         commitEditing()
         editing = (field, quote)
+    }
+
+    /// Nessun campo ha più il cursore.
+    func endEditing() {
+        focusLeft(for: nil)
+        commitEditing()
     }
 
     func commitEditing() {
@@ -166,6 +167,133 @@ final class QuoteEditorModel {
         guard let editing else { return }
         self.editing = nil
         if quote != editing.before { registerUndo(editing.field?.undoName ?? "Modifica", before: editing.before) }
+    }
+
+    // MARK: Correzione automatica
+
+    /// Una correzione appena fatta, per dirlo e lasciar tornare indietro.
+    struct Correction: Equatable {
+        let id = UUID()
+        let field: EditorField
+        let before: String, after: String
+    }
+
+    private(set) var correction: Correction?
+    @ObservationIgnored private var focused: EditorField?
+    @ObservationIgnored private var corrections: [EditorField: Task<Void, Never>] = [:]
+    /// Descrizioni già corrette che aspettano l'uscita dal campo: riscriverle prima sposterebbe il cursore.
+    @ObservationIgnored private var waitingCorrections: [EditorField: Correction] = [:]
+
+    private func text(of field: EditorField) -> String? {
+        switch field {
+        case .title: quote.title
+        case .notes: quote.notes
+        case .item(let id, .description): locate(id)?.item.description
+        default: nil
+        }
+    }
+
+    /// Si è scritto in un campo: dopo qualche secondo senza tasti si rilegge.
+    private func typed(in field: EditorField) {
+        corrections[field]?.cancel()
+        waitingCorrections[field] = nil
+        guard AutoCorrect.isOn(for: field), let original = text(of: field), AutoCorrect.accepts(original) else { return }
+        corrections[field] = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(WritingPrefs.shared.delay))
+            guard !Task.isCancelled else { return }
+            let new = await AutoCorrect.correct(original, withAI: self?.sync != nil)
+            guard !Task.isCancelled, let self, new != original, !isReadOnly, text(of: field) == original else { return }
+            let correction = Correction(field: field, before: original, after: new)
+            if case .item = field, focused == field { waitingCorrections[field] = correction } else { apply(correction) }
+        }
+    }
+
+    private func focusLeft(for new: EditorField?) {
+        focused = new
+        for (field, correction) in waitingCorrections where field != new {
+            waitingCorrections[field] = nil
+            if text(of: field) == correction.before { apply(correction) }
+        }
+    }
+
+    private func apply(_ correction: Correction) {
+        // Nel campo dove si sta scrivendo il cursore resta al suo posto.
+        let editor = focused == correction.field ? NSApp.keyWindow?.firstResponder as? NSTextView : nil
+        if let editor, editor.hasMarkedText() { return typed(in: correction.field) }
+        let caret = editor.flatMap { $0.string == correction.before ? $0.selectedRange().location : nil }
+        replace(correction.field, with: correction.after, "Correzione automatica")
+        self.correction = correction
+        guard let editor, let caret else { return }
+        Task {
+            try? await Task.sleep(for: .milliseconds(20))
+            guard editor.string == correction.after else { return }
+            editor.setSelectedRange(NSRange(location: AutoCorrect.caret(caret, from: correction.before, to: correction.after), length: 0))
+        }
+    }
+
+    /// «Annulla» sull'avviso: torna com'era e non si corregge più.
+    func keepOriginal(_ correction: Correction) {
+        AutoCorrect.kept.insert(correction.before)
+        guard text(of: correction.field) == correction.after else { return }
+        replace(correction.field, with: correction.before, "Annulla correzione")
+    }
+
+    private func replace(_ field: EditorField, with text: String, _ name: String) {
+        let isEditing = editing != nil, current = editing?.field
+        perform(name) { quote in
+            switch field {
+            case .title: quote.title = text
+            case .notes: quote.notes = text
+            case .item(let id, _): Self.withItem(id, in: &quote) { $0.description = text }
+            default: break
+            }
+        }
+        if isEditing { editing = (current, quote) }
+    }
+
+    // MARK: Prezzo suggerito mentre si scrive
+
+    /// Le proposte aperte, per voce.
+    private(set) var priceHints: [String: Assistant.Suggestion] = [:]
+    @ObservationIgnored private var ignoredHints: Set<String> = []
+    @ObservationIgnored private var hintTask: Task<Void, Never>?
+    @ObservationIgnored private static var lastHint = Date.distantPast
+
+    /// Come sul sito: due secondi dopo aver scritto una voce che non ha ancora un prezzo.
+    private func suggestPrice(for id: String) {
+        hintTask?.cancel()
+        guard sync != nil, WritingPrefs.shared.suggestsPrices, store.company.isAIEnabled, !ignoredHints.contains(id) else { return }
+        hintTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled, let self, !isReadOnly, let item = locate(id)?.item,
+                  item.unitPrice == 0 || item.unit == "n°", Date.now.timeIntervalSince(Self.lastHint) > 4 else { return }
+            let text = RichText.plain(item.description).trimmingCharacters(in: .whitespacesAndNewlines)
+            guard text.count >= 10 else { return }
+            Self.lastHint = .now
+            guard let hint = try? await Assistant.suggestion(for: text), hint.isReliable, !Task.isCancelled, locate(id) != nil else { return }
+            withAnimation(Motion.smooth) { priceHints[id] = hint }
+        }
+    }
+
+    func useHint(_ id: String, fullText: Bool = false) {
+        guard let hint = priceHints[id] else { return }
+        updateItem(id, "Prezzo suggerito") { item in
+            if let text = fullText ? hint.improvedDescription : hint.shortLabel, !text.isEmpty { item.description = text }
+            item.unit = hint.unitOfMeasure
+            item.unitPrice = hint.unitPrice
+            if let quantity = hint.suggestedQuantity, quantity > 0, item.quantity <= 1 { item.quantity = quantity }
+        }
+        closeHint(id)
+    }
+
+    func closeHint(_ id: String, forGood: Bool = false) {
+        if forGood { ignoredHints.insert(id) }
+        withAnimation(Motion.smooth) { priceHints[id] = nil }
+    }
+
+    func stopHints() {
+        WritingPrefs.shared.suggestsPrices = false
+        withAnimation(Motion.smooth) { priceHints = [:] }
     }
 
     // MARK: Annulla e Ripristina
@@ -209,7 +337,7 @@ final class QuoteEditorModel {
 
     /// Uscendo dal preventivo si salva; la storia resta finché l'app è aperta.
     func close() {
-        commitEditing()
+        endEditing()
         saveNow()
     }
 
@@ -412,6 +540,29 @@ final class QuoteEditorModel {
 
     func refuseUnlock() {
         direct { $0.unlockRequestedAt = nil } _: { path in try await Server.shared.send("DELETE", path + "/unlock-request") }
+    }
+
+    /// Annullare un'accettazione o un rifiuto: solo gli amministratori, come sul server.
+    var canRevokeSignature: Bool {
+        !store.isReadOnly && isAdmin && head.signature != nil && (head.status == .accepted || head.status == .rejected)
+    }
+
+    /// Via la firma e il link: il preventivo torna «Inviato» e si può rimandare.
+    func revokeSignature() {
+        guard canRevokeSignature else { return }
+        direct {
+            $0.signature = nil
+            $0.status = .sent
+            $0.lockOverride = false
+            $0.publicLinkActive = false
+            $0.publicLinkExpiry = nil
+        } _: { [store] path in
+            try await Server.shared.send("DELETE", path + "/signature")
+            Task {
+                await self.refresh()
+                await store.reloadSites()
+            }
+        }
     }
 
     // MARK: Link per il cliente
@@ -651,7 +802,12 @@ final class QuoteEditorModel {
     // così una lettera ridisegna solo la sua riga.
 
     func binding<Value>(_ keyPath: WritableKeyPath<EditorQuote, Value>) -> Binding<Value> {
-        Binding { self.head[keyPath: keyPath] } set: { value in self.type { $0[keyPath: keyPath] = value } }
+        Binding { self.head[keyPath: keyPath] } set: { value in
+            let before = self.quote
+            self.type { $0[keyPath: keyPath] = value }
+            guard self.quote != before else { return }
+            if keyPath == \EditorQuote.title { self.typed(in: .title) } else if keyPath == \EditorQuote.notes { self.typed(in: .notes) }
+        }
     }
 
     func binding<Value>(section: EditorSection, _ keyPath: WritableKeyPath<EditorSection, Value>) -> Binding<Value> {
@@ -667,7 +823,11 @@ final class QuoteEditorModel {
     func binding<Value>(item: EditorItem, _ keyPath: WritableKeyPath<EditorItem, Value>) -> Binding<Value> {
         let id = item.id
         return Binding { item[keyPath: keyPath] } set: { value in
+            let before = self.quote
             self.type { Self.withItem(id, in: &$0) { $0[keyPath: keyPath] = value } }
+            guard keyPath == \EditorItem.description, self.quote != before else { return }
+            self.typed(in: .item(id, .description))
+            self.suggestPrice(for: id)
         }
     }
 

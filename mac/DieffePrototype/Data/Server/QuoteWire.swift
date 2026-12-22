@@ -61,7 +61,17 @@ enum Wire {
     struct Detail: Decodable, Sendable {
         struct Party: Decodable, Sendable { let id: String, name: String }
         struct Lock: Decodable, Sendable { let reason: String?, requestedAt: String?, canRelock: Bool? }
-        struct Signature: Decodable, Sendable { let signerName: String, signedAt: String?, action: String }
+        struct Signature: Decodable, Sendable {
+            let signerName: String, signedAt: String?, action: String
+            let signerEmail: String?, ipAddress: String?, signatureDataUrl: String?
+            let ipConsent: Bool?, privacyConsent: Bool?
+
+            var value: EditorSignature {
+                EditorSignature(signerName: signerName, date: ServerDate.parse(signedAt) ?? .now, accepted: action == "accepted",
+                                email: signerEmail?.trimmed, ipAddress: ipAddress?.trimmed, ipConsent: ipConsent,
+                                privacyConsent: privacyConsent, image: signatureDataUrl?.trimmed)
+            }
+        }
         struct Section: Decodable, Sendable {
             let id: String, code: String, title: String
             let description: String?, sectionNote: String?
@@ -124,7 +134,7 @@ enum Wire {
                 createdAt: ServerDate.parse(createdAt) ?? .now, publicLinkActive: linkExpiry != nil, publicLinkExpiry: linkExpiry,
                 sections: sections.sorted { $0.orderIndex < $1.orderIndex }.map(\.section),
                 logistics: siteLogistics, survey: [],
-                signature: signature.map { EditorSignature(signerName: $0.signerName, date: ServerDate.parse($0.signedAt) ?? .now, accepted: $0.action == "accepted") })
+                signature: signature?.value)
         }
     }
 

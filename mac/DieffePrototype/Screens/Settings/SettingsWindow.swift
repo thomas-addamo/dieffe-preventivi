@@ -89,7 +89,7 @@ struct SettingsWindow: View {
 
     var body: some View {
         if Account.shared.state == .ready {
-            window.id(Account.shared.visit)
+            window
         } else {
             ContentUnavailableView("Prima accedi", systemImage: "lock", description: Text("Le Impostazioni si aprono dopo l'accesso."))
                 .frame(minWidth: 740, minHeight: 500)
@@ -115,6 +115,7 @@ struct SettingsWindow: View {
             .navigationSplitViewColumnWidth(min: 210, ideal: 218, max: 270)
         } detail: {
             page
+                .id(Account.shared.visit)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .safeAreaBar(edge: .bottom, spacing: 0) {
                     if showsSaveBar { saveBar.transition(.move(edge: .bottom).combined(with: .opacity)) }

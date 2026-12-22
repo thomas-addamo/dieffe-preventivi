@@ -7,13 +7,15 @@ struct EditorSectionCard: View, Equatable {
     let isReadOnly: Bool
     /// Il campo in cui si sta scrivendo, se è di questa sezione.
     let focused: EditorField?
+    /// Le voci accanto al cursore: con Tab ci si entra.
+    let near: Set<String>
     let model: QuoteEditorModel
     let ui: EditorUI
     let focus: EditorFocus
     let metrics: EditorMetrics
 
     nonisolated static func == (a: Self, b: Self) -> Bool {
-        a.section == b.section && a.isReadOnly == b.isReadOnly && a.focused == b.focused && a.metrics == b.metrics
+        a.section == b.section && a.isReadOnly == b.isReadOnly && a.focused == b.focused && a.near == b.near && a.metrics == b.metrics
     }
 
     private var collapsed: Bool { ui.collapsedSections.contains(section.id) }
@@ -38,15 +40,19 @@ struct EditorSectionCard: View, Equatable {
                 Column() {
                     ForEach(section.items) { item in
                         NearbyRow(item: item, isFocused: focusedField(of: item) != nil, isReadOnly: isReadOnly,
-                                  model: model, ui: ui, metrics: metrics) {
+                                  ui: ui, metrics: metrics) {
                             EditorItemRow(item: item, number: section.number(of: item), sectionID: section.id,
                                       countsInTotal: !section.lumpSum, isReadOnly: isReadOnly, focused: focusedField(of: item),
-                                      model: model, ui: ui, focus: focus, metrics: metrics)
+                                      model: model, ui: ui, focus: focus, metrics: metrics, isNear: near.contains(item.id))
                                 .equatable()
                         }
                             .makesRoom("row:\(item.id)", ui.drag)
                             .id(item.id)
                             .transition(.opacity.combined(with: .move(edge: .top)))
+                        if !isReadOnly, let hint = model.priceHints[item.id] {
+                            PriceHintRow(hint: hint, itemID: item.id, model: model, metrics: metrics)
+                                .transition(.opacity.combined(with: .move(edge: .top)))
+                        }
                     }
                     Column() {
                         if section.items.isEmpty { empty }

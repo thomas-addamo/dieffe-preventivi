@@ -43,7 +43,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Dieffe
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.business
-        INFOPLIST_KEY_NSHumanReadableCopyright: Dieffe Ristrutturazioni
+        INFOPLIST_KEY_NSHumanReadableCopyright: "© 2026 Dieffe Ristrutturazioni. Tutti i diritti riservati."
         ENABLE_HARDENED_RUNTIME: YES
         ENABLE_APP_SANDBOX: NO
     info:

@@ -59,19 +59,30 @@ struct GlassTabs<Item: Hashable>: View {
 /// Un messaggio breve in basso, in vetro, che sparisce da solo.
 private struct Toast: ViewModifier {
     @Binding var text: String?
+    let action: ToastAction?
 
     func body(content: Content) -> some View {
         content.overlay(alignment: .bottom) {
             if let text {
-                Text(text)
+                HStack(spacing: 14) {
+                    Text(text)
+                    if let action {
+                        Button(action.title) {
+                            withAnimation(Motion.smooth) { self.text = nil }
+                            action.run()
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(Theme.accentInk)
+                    }
+                }
                     .font(.df(.callout).weight(.medium))
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
                     .glassEffect(.regular, in: .capsule)
                     .padding(.bottom, 20)
                     .transition(.opacity.combined(with: .move(edge: .bottom)))
-                    .task(id: text) {
-                        try? await Task.sleep(for: .seconds(2.6))
+                    .task(id: [text, action?.id.uuidString]) {
+                        try? await Task.sleep(for: .seconds(action == nil ? 2.6 : 5))
                         guard !Task.isCancelled else { return }
                         withAnimation(Motion.smooth) { self.text = nil }
                     }
@@ -80,8 +91,15 @@ private struct Toast: ViewModifier {
     }
 }
 
+/// Il tasto di un messaggio breve, per esempio «Annulla».
+struct ToastAction: Identifiable {
+    let id = UUID()
+    let title: String
+    let run: () -> Void
+}
+
 extension View {
-    func toast(_ text: Binding<String?>) -> some View { modifier(Toast(text: text)) }
+    func toast(_ text: Binding<String?>, action: ToastAction? = nil) -> some View { modifier(Toast(text: text, action: action)) }
 
     /// Il riquadro degli elenchi: fondo pieno e un bordo sottile.
     func listCard(padding: CGFloat = 4) -> some View {

@@ -58,6 +58,12 @@ struct EditorSignature: Equatable, Codable, Sendable {
     let signerName: String
     let date: Date
     let accepted: Bool
+    var email: String?
+    var ipAddress: String?
+    var ipConsent: Bool?
+    var privacyConsent: Bool?
+    /// Il disegno: dati («data:image/png;base64,…») o indirizzo.
+    var image: String?
 }
 
 /// Perché il preventivo è in sola lettura: stesse regole e stessi testi di

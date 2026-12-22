@@ -49,7 +49,12 @@ enum DataSource: String, CaseIterable, Identifiable {
     }
 
     var baseURL: URL {
-        self == .copy ? URL(string: "http://localhost:3847")! : URL(string: "https://dieffe-preventivi.vercel.app")!
+        guard self == .copy else { return URL(string: "https://dieffe-preventivi.vercel.app")! }
+        #if DEBUG
+        // Per le prove: un altro indirizzo su questo Mac.
+        if let port = UserDefaults.standard.string(forKey: "DieffeCopyPort").flatMap(Int.init) { return URL(string: "http://localhost:\(port)")! }
+        #endif
+        return URL(string: "http://localhost:3847")!
     }
 
     var isLive: Bool { self != .demo }
@@ -57,6 +62,8 @@ enum DataSource: String, CaseIterable, Identifiable {
 
 enum AppInfo {
     static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "5.0.0" }
+    /// Lo stesso testo del file dell'app (`project.yml`).
+    static var copyright: String { Bundle.main.object(forInfoDictionaryKey: "NSHumanReadableCopyright") as? String ?? "" }
     /// Il server riconosce l'app da qui: guida dell'assistente e sessioni attive.
     static var userAgent: String { "DieffeMac/\(version) (nativa)" }
 }

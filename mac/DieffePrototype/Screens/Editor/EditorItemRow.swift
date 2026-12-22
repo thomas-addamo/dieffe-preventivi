@@ -15,6 +15,8 @@ struct EditorItemRow: View, Equatable {
     let ui: EditorUI
     let focus: EditorFocus
     let metrics: EditorMetrics
+    /// Accanto alla voce in cui si scrive: Tab ci deve poter entrare.
+    var isNear = false
     /// La copia che segue il puntatore mentre si trascina.
     var isFloating = false
 
@@ -25,13 +27,31 @@ struct EditorItemRow: View, Equatable {
     /// Si ridisegna solo se cambia qualcosa di suo, non se cambia il preventivo.
     nonisolated static func == (a: Self, b: Self) -> Bool {
         a.item == b.item && a.number == b.number && a.sectionID == b.sectionID && a.countsInTotal == b.countsInTotal
-            && a.isReadOnly == b.isReadOnly && a.focused == b.focused && a.metrics == b.metrics
+            && a.isReadOnly == b.isReadOnly && a.focused == b.focused && a.isNear == b.isNear && a.metrics == b.metrics
     }
 
     private var isFocused: Bool { focused != nil }
     private var showsTools: Bool { hovering || isFocused || showAssistant || showPhotos }
 
+    /// Una voce ferma è un disegno solo, uguale identico: i campi veri nascono quando ci
+    /// passa sopra il puntatore o ci si scrive. Un preventivo da 70 voci scorre come uno da 5.
+    private var isLive: Bool {
+        isFloating || showsTools || isNear || ui.awaitedItem == item.id || NSWorkspace.shared.isVoiceOverEnabled
+    }
+
     var body: some View {
+        ZStack {
+            if isLive { live } else {
+                StillRow(item: item, number: number, countsInTotal: countsInTotal, isReadOnly: isReadOnly, metrics: metrics) { field in
+                    // Il campo ancora non c'è: prima nasce, poi riceve il cursore.
+                    ui.pendingFocus = .item(item.id, field)
+                }
+            }
+        }
+        .calmHover($hovering)
+    }
+
+    private var live: some View {
         ItemRowLayout(metrics: metrics, toolsWidth: toolsWidth) {
             numberLabel.itemSlot(.number)
             description.itemSlot(.text)
@@ -41,7 +61,7 @@ struct EditorItemRow: View, Equatable {
             if showsFormatBar { FormatBar(formatter: ui.formatter).itemSlot(.formatBar).transition(.opacity) }
         }
         .padding(.horizontal, metrics.edge)
-        .padding(.vertical, 8)
+        .padding(.vertical, ItemRowLayout.vertical)
         .background {
             // Dove non c'è un campo, la voce si prende e si trascina.
             let empty = rowFill.contentShape(.rect)
@@ -49,7 +69,6 @@ struct EditorItemRow: View, Equatable {
         }
         .overlay(alignment: .top) { if !number.hasSuffix(".1"), !isFloating { Hairline() } }
         .contentShape(.rect)
-        .calmHover($hovering)
         .contextMenu { menuItems }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Voce \(number)")
@@ -111,8 +130,10 @@ struct EditorItemRow: View, Equatable {
         }
     }
 
+    fileprivate static let placeholder = "Descrizione del lavoro"
+
     private var description: some View {
-        RichTextField(label: "Descrizione della voce \(number)", placeholder: "Descrizione del lavoro",
+        RichTextField(label: "Descrizione della voce \(number)", placeholder: Self.placeholder,
                       text: model.binding(item: item, \.description),
                       field: .item(item.id, .description), focus: focus, isReadOnly: isReadOnly,
                       formatter: ui.formatter, onSubmit: addBelow, onTab: tab, matches: ui.pastMatches) { view in
@@ -314,14 +335,12 @@ private extension View {
     func itemSlot(_ slot: ItemSlot) -> some View { layoutValue(key: ItemSlot.self, value: slot) }
 }
 
-/// Una voce lontana dallo schermo tiene solo il suo posto, alto giusto: i campi
-/// nascono poco prima che arrivi, una voce per volta, così lo scorrimento non
-/// inciampa. Un preventivo da 70 voci pesa come uno da 15.
+/// Aprendo un preventivo le voci sullo schermo ci sono subito; le altre tengono il
+/// posto, alto giusto, e arrivano nei decimi di secondo dopo, poche per volta.
 struct NearbyRow<Row: View>: View {
     let item: EditorItem
     let isFocused: Bool
     let isReadOnly: Bool
-    let model: QuoteEditorModel
     let ui: EditorUI
     let metrics: EditorMetrics
     @ViewBuilder let row: Row
@@ -329,42 +348,23 @@ struct NearbyRow<Row: View>: View {
     /// Sua e basta: la stessa voce può esistere due volte mentre una pagina sostituisce l'altra.
     @State private var key = UUID()
 
-    private enum Distance { case visible, near, far }
-
     var body: some View {
-        Group {
-            if isBuilt || isFocused || ui.awaitedItem == item.id {
-                row
-            } else {
-                ItemRowLayout(metrics: metrics, toolsWidth: item.toolsWidth(isReadOnly: isReadOnly, metrics)) {
-                    TextPlace(source: item.description) { Color.clear }.itemSlot(.text)
-                }
-                .padding(.horizontal, metrics.edge)
-                .padding(.vertical, 8)
+        if isBuilt || isFocused || ui.awaitedItem == item.id {
+            row.onAppear { isBuilt = true }
+        } else {
+            StillRowPlace(metrics: metrics, toolsWidth: item.toolsWidth(isReadOnly: isReadOnly, metrics), source: item.description) { Color.clear }
+            .onGeometryChange(for: Bool.self) { geometry in
+                guard let screen = geometry.bounds(of: .scrollView(axis: .vertical)) else { return true }
+                return screen.intersects(CGRect(origin: .zero, size: geometry.size))
+            } action: { isVisible in
+                if isVisible { isBuilt = true } else { RowQueue.shared.add(key) { isBuilt = true } }
             }
+            .onDisappear { RowQueue.shared.remove(key) }
         }
-        .onGeometryChange(for: Distance.self) { [isBuilt, isLong = model.isLong] geometry in
-            guard let screen = geometry.bounds(of: .scrollView(axis: .vertical)) else { return .visible }
-            let frame = CGRect(origin: .zero, size: geometry.size)
-            if screen.intersects(frame) { return .visible }
-            // Si smonta più lontano di dove si costruisce: niente avanti e indietro sul bordo.
-            return !isLong || screen.insetBy(dx: 0, dy: isBuilt ? -1600 : -900).intersects(frame) ? .near : .far
-        } action: { distance in
-            switch distance {
-            case .visible:
-                RowQueue.shared.remove(key)
-                isBuilt = true
-            case .near: if !isBuilt { RowQueue.shared.add(key) { isBuilt = true } }
-            case .far:
-                RowQueue.shared.remove(key)
-                isBuilt = false
-            }
-        }
-        .onDisappear { RowQueue.shared.remove(key) }
     }
 }
 
-/// Costruisce le voci vicine una per volta, tra un fotogramma e l'altro.
+/// Costruisce le voci fuori dallo schermo poche per volta, tra un fotogramma e l'altro.
 @MainActor
 private final class RowQueue {
     static let shared = RowQueue()
@@ -377,8 +377,8 @@ private final class RowQueue {
         guard worker == nil else { return }
         worker = Task {
             while !waiting.isEmpty {
-                try? await Task.sleep(for: .milliseconds(24))
-                if !waiting.isEmpty { waiting.removeFirst().build() }
+                try? await Task.sleep(for: .milliseconds(16))
+                for _ in 0..<min(2, waiting.count) { waiting.removeFirst().build() }
             }
             worker = nil
         }
@@ -387,20 +387,155 @@ private final class RowQueue {
     func remove(_ id: UUID) { waiting.removeAll { $0.id == id } }
 }
 
-private struct TextPlace: Layout {
+// MARK: - Voce ferma
+
+private struct Awakes: ViewModifier {
+    let isOn: Bool
+    let action: (CGPoint) -> Void
+
+    func body(content: Content) -> some View {
+        if isOn { content.onTapGesture { action($0) } } else { content }
+    }
+}
+
+/// La voce quando non ci si lavora: un solo disegno con gli stessi caratteri, le stesse
+/// misure e lo stesso motore di testo dei campi, così svegliandosi non si sposta niente.
+private struct StillRow: View {
+    @Environment(\.colorScheme) private var scheme
+    let item: EditorItem
+    let number: String
+    let countsInTotal: Bool
+    let isReadOnly: Bool
+    let metrics: EditorMetrics
+    /// Un clic arrivato prima che la voce si svegli mette comunque il cursore al suo posto.
+    let wake: (EditorField.ItemField) -> Void
+    @State private var drawn = Drawn()
+
+    /// Quanto era grande l'ultimo disegno: serve a capire su che casella si è cliccato.
+    private final class Drawn { var size = CGSize.zero }
+
+    private var layout: ItemRowLayout { ItemRowLayout(metrics: metrics, toolsWidth: item.toolsWidth(isReadOnly: isReadOnly, metrics)) }
+
+    private func field(at point: CGPoint) -> EditorField.ItemField {
+        let slots = slots(drawn.size)
+        let numbers: [(ItemSlot, EditorField.ItemField)] = [(.quantity, .quantity), (.price, .price), (.discount, .discount)]
+        return numbers.first { slots[$0.0]?.insetBy(dx: -4, dy: -6).contains(point) == true }?.1 ?? .description
+    }
+
+    private func slots(_ size: CGSize) -> [ItemSlot: CGRect] {
+        layout.slots(in: CGRect(origin: .zero, size: size).insetBy(dx: metrics.edge, dy: ItemRowLayout.vertical), hasBar: false)
+    }
+
+    var body: some View {
+        StillRowPlace(metrics: metrics, toolsWidth: layout.toolsWidth, source: item.description) {
+            Canvas {
+                drawn.size = $1
+                draw(&$0, slots($1), $1)
+            }
+        }
+        .contentShape(.rect)
+        .modifier(Awakes(isOn: !isReadOnly) { wake(field(at: $0)) })
+        .accessibilityElement()
+        .accessibilityLabel("Voce \(number), \(RichText.plain(item.description)), \(ItalianNumber.string(item.quantity)) \(item.unit), \(Format.currency(item.total))")
+    }
+
+    private func draw(_ context: inout GraphicsContext, _ slots: [ItemSlot: CGRect], _ size: CGSize) {
+        let inset = EditorMetrics.inset
+        if !number.hasSuffix(".1") { context.fill(Path(CGRect(x: 0, y: 0, width: size.width, height: 0.5)), with: .color(Theme.hairline)) }
+
+        if let slot = slots[.number] {
+            var x = slot.minX
+            let middle = slot.minY + metrics.rowHeight / 2
+            if !isReadOnly {
+                let grip = Text(Image(systemName: "line.3.horizontal")).font(.system(size: 11, weight: .semibold)).foregroundStyle(.quaternary)
+                context.draw(grip, at: CGPoint(x: x + 6.5, y: middle))
+                x += 17
+            }
+            context.draw(Text(number).font(.system(size: 12.5, design: .monospaced)).foregroundStyle(.secondary),
+                         at: CGPoint(x: x, y: middle), anchor: .leading)
+        }
+        if let slot = slots[.text]?.insetBy(dx: inset, dy: 5) {
+            if item.description.isEmpty {
+                if !isReadOnly {
+                    context.draw(Text(EditorItemRow.placeholder).font(.df(.body)).foregroundStyle(.tertiary), at: slot.origin, anchor: .topLeading)
+                }
+            } else {
+                var copy = context
+                copy.translateBy(x: slot.minX, y: slot.minY)
+                copy.withCGContext { RichTextView.draw(item.description, width: slot.width, dark: scheme == .dark, in: $0) }
+            }
+        }
+        if let slot = slots[.unit] {
+            let text = context.resolve(Text(item.unit).font(.df(isReadOnly ? .body : .callout)))
+            box(&context, slot, text)
+            context.draw(text, at: CGPoint(x: slot.minX + inset, y: slot.minY + 5), anchor: .topLeading)
+            if !isReadOnly {
+                let arrows = Text(Image(systemName: "chevron.up.chevron.down")).font(.system(size: 9, weight: .semibold)).foregroundStyle(.secondary)
+                context.draw(arrows, at: CGPoint(x: slot.maxX - inset, y: slot.minY + 5 + text.measure(in: size).height / 2), anchor: .trailing)
+            }
+        }
+        for (kind, value) in [(ItemSlot.quantity, item.quantity), (.price, item.unitPrice), (.discount, item.discount)] {
+            guard let slot = slots[kind] else { continue }
+            let text = context.resolve(Text(ItalianNumber.string(value)).font(.df(.callout)).monospacedDigit())
+            box(&context, slot, text)
+            context.draw(text, at: CGPoint(x: slot.maxX - inset, y: slot.minY + 5), anchor: .topTrailing)
+        }
+        if let slot = slots[.total] {
+            let text = context.resolve(Text(Format.currency(item.total)).font(.df(.body).weight(.semibold)).monospacedDigit()
+                .foregroundStyle(countsInTotal ? .primary : .secondary))
+            let scale = min(1, max(0.8, (slot.width - inset) / max(text.measure(in: size).width, 1)))
+            var copy = context
+            copy.translateBy(x: slot.maxX - inset, y: slot.minY + metrics.rowHeight / 2)
+            copy.scaleBy(x: scale, y: scale)
+            copy.draw(text, at: .zero, anchor: .trailing)
+        }
+        if item.photos > 0, let slot = slots[.tools] { photos(&context, slot) }
+    }
+
+    /// Il fondo grigio di un numero.
+    private func box(_ context: inout GraphicsContext, _ slot: CGRect, _ text: GraphicsContext.ResolvedText) {
+        guard !isReadOnly else { return }
+        let height = text.measure(in: slot.size).height + 10
+        context.fill(Path(roundedRect: CGRect(x: slot.minX, y: slot.minY, width: slot.width, height: height), cornerRadius: 7),
+                     with: .style(.primary.opacity(0.045)))
+    }
+
+    private func photos(_ context: inout GraphicsContext, _ slot: CGRect) {
+        let before: CGFloat = !isReadOnly && InspectorTab.available.contains(.assistant) ? 28 : 0
+        let button = CGRect(x: slot.minX + before, y: slot.minY + (metrics.rowHeight - 26) / 2, width: 26, height: 26)
+        context.draw(Text(Image(systemName: "photo")).font(.system(size: 13.5)).foregroundStyle(.secondary), at: CGPoint(x: button.midX, y: button.midY))
+        let count = context.resolve(Text("\(item.photos)").font(.system(size: 9.5, weight: .bold)).foregroundStyle(.white))
+        let width = max(14, count.measure(in: slot.size).width)
+        let badge = CGRect(x: button.maxX + 1 - width, y: button.minY - 1, width: width, height: 14)
+        context.fill(Path(roundedRect: badge, cornerRadius: 7), with: .color(.accentColor))
+        context.draw(count, at: CGPoint(x: badge.midX, y: badge.midY))
+    }
+}
+
+/// L'altezza di una voce, senza costruirla.
+private struct StillRowPlace: Layout {
+    let metrics: EditorMetrics
+    let toolsWidth: CGFloat
     let source: String
 
     func makeCache(subviews: Subviews) -> [CGFloat: CGFloat] { [:] }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout [CGFloat: CGFloat]) -> CGSize {
-        let width = proposal.width ?? 400
+        let width = proposal.width ?? 800
         if let height = cache[width] { return CGSize(width: width, height: height) }
-        let height = RichTextView.height(of: source, width: width - EditorMetrics.inset * 2) + 10
+        let row = ItemRowLayout(metrics: metrics, toolsWidth: toolsWidth)
+        let text = RichTextView.height(of: source, width: row.textWidth(width - metrics.edge * 2) - EditorMetrics.inset * 2) + 10
+        let height = row.height(text: max(text, metrics.rowHeight), hasBar: false) + ItemRowLayout.vertical * 2
         cache = [width: height]
         return CGSize(width: width, height: height)
     }
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout [CGFloat: CGFloat]) {}
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout [CGFloat: CGFloat]) {
+        for view in subviews { view.place(at: bounds.origin, proposal: .init(bounds.size)) }
+    }
+
+    func explicitAlignment(of guide: HorizontalAlignment, in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout [CGFloat: CGFloat]) -> CGFloat? { nil }
+    func explicitAlignment(of guide: VerticalAlignment, in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout [CGFloat: CGFloat]) -> CGFloat? { nil }
 }
 
 private extension EditorItem {
@@ -413,54 +548,55 @@ private struct ItemRowLayout: Layout {
     let metrics: EditorMetrics
     let toolsWidth: CGFloat
 
-    private func textWidth(_ width: CGFloat) -> CGFloat {
+    static let vertical: CGFloat = 8
+
+    func textWidth(_ width: CGFloat) -> CGFloat {
         let tools = toolsWidth > 0 || metrics.oneLine ? (metrics.oneLine ? metrics.actions : toolsWidth) + metrics.gap : 0
         let numbers = metrics.oneLine ? metrics.numbersWidth + metrics.gap * 5 : 0
         return max(width - metrics.number - metrics.gap - tools - numbers, 40)
     }
 
-    private func find(_ slot: ItemSlot, _ subviews: Subviews) -> LayoutSubview? { subviews.first { $0[ItemSlot.self] == slot } }
-
-    private func textHeight(_ width: CGFloat, _ subviews: Subviews) -> CGFloat {
-        max(find(.text, subviews)?.sizeThatFits(.init(width: textWidth(width), height: nil)).height ?? 0, metrics.rowHeight)
+    func height(text: CGFloat, hasBar: Bool) -> CGFloat {
+        let line = 4 + metrics.rowHeight
+        if metrics.oneLine { return text + (hasBar ? line : 0) }
+        return text + line + (hasBar && !metrics.formatBarFits ? line : 0)
     }
+
+    /// Dove sta ogni pezzo: lo usano i campi veri e il disegno della voce ferma.
+    func slots(in bounds: CGRect, hasBar: Bool) -> [ItemSlot: CGRect] {
+        let row = metrics.rowHeight, gap = metrics.gap
+        let text = CGRect(x: bounds.minX + metrics.number + gap, y: bounds.minY, width: textWidth(bounds.width),
+                          height: bounds.height - height(text: 0, hasBar: hasBar))
+        let numbersY = metrics.oneLine ? bounds.minY : bounds.maxY - row
+        var slots: [ItemSlot: CGRect] = [
+            .number: CGRect(x: bounds.minX, y: bounds.minY, width: metrics.number, height: bounds.height),
+            .text: text,
+            .tools: CGRect(x: bounds.maxX - toolsWidth, y: bounds.minY, width: toolsWidth, height: row),
+            .formatBar: CGRect(x: text.minX, y: metrics.oneLine || !metrics.formatBarFits ? text.maxY + 4 : numbersY, width: 0, height: row),
+        ]
+        var x = metrics.oneLine ? text.maxX + gap : bounds.maxX - metrics.numbersWidth - gap * 4
+        for (slot, width) in [(ItemSlot.unit, metrics.unit), (.quantity, metrics.quantity), (.price, metrics.price),
+                              (.discount, metrics.discount), (.total, metrics.total)] {
+            slots[slot] = CGRect(x: x, y: numbersY, width: width, height: row)
+            x += width + gap
+        }
+        return slots
+    }
+
+    private func find(_ slot: ItemSlot, _ subviews: Subviews) -> LayoutSubview? { subviews.first { $0[ItemSlot.self] == slot } }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.width ?? 800
-        let bar = find(.formatBar, subviews) != nil
-        var height = textHeight(width, subviews)
-        if metrics.oneLine {
-            if bar { height += 4 + metrics.rowHeight }
-        } else {
-            height += 4 + metrics.rowHeight
-            if bar, !metrics.formatBarFits { height += 4 + metrics.rowHeight }
-        }
-        return CGSize(width: width, height: height)
+        let text = find(.text, subviews)?.sizeThatFits(.init(width: textWidth(width), height: nil)).height ?? 0
+        return CGSize(width: width, height: height(text: max(text, metrics.rowHeight), hasBar: find(.formatBar, subviews) != nil))
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let row = metrics.rowHeight, gap = metrics.gap
-        let textX = bounds.minX + metrics.number + gap
-        let textW = textWidth(bounds.width), textH = textHeight(bounds.width, subviews)
-        let bar = find(.formatBar, subviews)
-        var numbersY = bounds.minY
-        if !metrics.oneLine { numbersY += textH + 4 + (bar != nil && !metrics.formatBarFits ? row + 4 : 0) }
-
-        func place(_ view: LayoutSubview?, _ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat) {
-            view?.place(at: CGPoint(x: x, y: y), proposal: .init(width: width, height: height))
+        let slots = slots(in: bounds, hasBar: find(.formatBar, subviews) != nil)
+        for view in subviews {
+            guard let slot = view[ItemSlot.self], let frame = slots[slot] else { continue }
+            view.place(at: frame.origin, proposal: slot == .formatBar ? .unspecified : .init(frame.size))
         }
-        place(find(.number, subviews), bounds.minX, bounds.minY, metrics.number, bounds.height)
-        place(find(.text, subviews), textX, bounds.minY, textW, textH)
-        let toolsX = metrics.oneLine ? bounds.maxX - metrics.actions + (metrics.actions - toolsWidth) : bounds.maxX - toolsWidth
-        place(find(.tools, subviews), toolsX, bounds.minY, toolsWidth, row)
-        var x = metrics.oneLine ? textX + textW + gap : bounds.maxX - metrics.numbersWidth - gap * 4
-        for (slot, width) in [(ItemSlot.unit, metrics.unit), (.quantity, metrics.quantity), (.price, metrics.price),
-                              (.discount, metrics.discount), (.total, metrics.total)] {
-            place(find(slot, subviews), x, numbersY, width, row)
-            x += width + gap
-        }
-        let barY = metrics.oneLine || !metrics.formatBarFits ? bounds.minY + textH + 4 : numbersY
-        bar?.place(at: CGPoint(x: textX, y: barY), proposal: .unspecified)
     }
 
     // Nessuna guida di allineamento da cercare dentro le righe.
@@ -470,78 +606,93 @@ private struct ItemRowLayout: Layout {
 
 // MARK: - Assistente della voce
 
-/// Testo migliorato e prezzo consigliato, accanto alla voce.
+/// «Migliora»: testo e prezzo si chiedono insieme e arrivano ognuno per conto suo.
 private struct ItemAssistant: View {
+    private enum Answer<Value> { case waiting, ready(Value), failed(String) }
+
     let item: EditorItem
     let model: QuoteEditorModel
     let close: () -> Void
-    @State private var ready = false
-    /// La proposta del server; nella dimostrazione se ne prepara una qui.
-    @State private var suggestion: Assistant.Suggestion?
-    @State private var problem: String?
-
-    private var improved: String { suggestion?.improvedDescription ?? sample }
-    private var price: (value: Double, unit: String, reason: String)? {
-        if let suggestion { return suggestion.unitPrice > 0 ? (suggestion.unitPrice, suggestion.unitOfMeasure, suggestion.reasoning) : nil }
-        return match.map { ($0.price, $0.unit, "L'hai già scritta per \($0.client ?? $0.code): «\($0.text)».") }
-    }
-    private var sample: String {
-        let text = RichText.plain(item.description).trimmingCharacters(in: .whitespacesAndNewlines)
-        let sentence = text.prefix(1).uppercased() + text.dropFirst()
-        let suffix = "materiali di consumo, pulizia e smaltimento compresi"
-        return sentence.contains(suffix) ? sentence : "\(sentence), \(suffix)"
-    }
-    private var match: PastItem? { model.pastItems.similar(to: RichText.plain(item.description), limit: 1).first }
+    @State private var text = Answer<String>.waiting
+    @State private var price = Answer<Assistant.Suggestion>.waiting
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 AssistantOrb(size: 18)
-                Text(problem != nil ? "Non riesco a rispondere" : ready ? "Proposta dell'assistente" : "Sto leggendo la voce…").font(.df(.headline))
+                Text("Proposta dell'assistente").font(.df(.headline))
             }
-            if let problem {
-                Text(problem).font(.df(.callout)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            } else if ready {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(improved).font(.df(.callout)).fixedSize(horizontal: false, vertical: true)
+            part("Testo", text, waiting: "Rileggo la voce…") { new in
+                if new == item.description {
+                    Label("Il testo è già corretto.", systemImage: "checkmark.circle").foregroundStyle(.secondary)
+                } else {
+                    ScrollView { Text(RichText.plain(new)).frame(maxWidth: .infinity, alignment: .leading) }
+                        .frame(maxHeight: 220)
+                        .fixedSize(horizontal: false, vertical: true)
                     Button("Usa il testo") {
-                        model.updateItem(item.id, "Testo dell'assistente") { $0.description = improved }
+                        model.updateItem(item.id, "Testo dell'assistente") { $0.description = new }
                         close()
                     }
                     .buttonStyle(.glass)
                 }
-                if let price {
-                    Divider()
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("\(Format.currency(price.value)) / \(price.unit)").font(.df(.headline)).monospacedDigit()
-                        Text(price.reason)
-                            .font(.df(.footnote)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                        Button("Usa il prezzo") {
-                            model.updateItem(item.id, "Prezzo dell'assistente") { $0.unitPrice = price.value; $0.unit = price.unit }
-                            close()
-                        }
-                        .buttonStyle(.glass)
-                    }
+            }
+            Divider()
+            part("Prezzo", price, waiting: "Cerco il prezzo…") { new in
+                Text("\(Format.currency(new.unitPrice)) / \(new.unitOfMeasure)").font(.df(.headline)).monospacedDigit()
+                Text([new.source, new.details].compactMap(\.self).joined(separator: " · ")).font(.df(.footnote)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let reason = new.reasoning { Text(reason).font(.df(.footnote)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+                Button("Usa il prezzo") {
+                    model.updateItem(item.id, "Prezzo dell'assistente") { $0.unitPrice = new.unitPrice; $0.unit = new.unitOfMeasure }
+                    close()
                 }
-            } else {
-                ProgressView().controlSize(.small).frame(maxWidth: .infinity, minHeight: 60)
+                .buttonStyle(.glass)
             }
         }
+        .font(.df(.callout))
         .padding(16)
-        .frame(width: 330, alignment: .leading)
+        .frame(width: 340, alignment: .leading)
         .task {
-            if DataStore.shared.isLive {
-                do {
-                    let reply = try await Assistant.suggestion(for: RichText.plain(item.description))
-                    withAnimation(Motion.smooth) {
-                        suggestion = reply
-                        ready = true
-                    }
-                } catch { withAnimation(Motion.smooth) { problem = error.localizedDescription } }
-                return
+            guard DataStore.shared.isLive else { return await showSample() }
+            async let improved: Void = ask({ try await Assistant.improved(item.description) }) { text = $0 }
+            async let suggested: Void = ask({ try await Assistant.suggestion(for: RichText.plain(item.description)) }) { price = $0 }
+            _ = await (improved, suggested)
+        }
+    }
+
+    @ViewBuilder
+    private func part<Value, Content: View>(_ title: String, _ answer: Answer<Value>, waiting: String,
+                                            @ViewBuilder _ content: (Value) -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            switch answer {
+            case .waiting: HStack(spacing: 8) { ProgressView().controlSize(.small); Text(waiting).foregroundStyle(.secondary) }
+            case .ready(let value): content(value)
+            case .failed(let reason):
+                Text("\(title) non disponibile").fontWeight(.medium)
+                Text(reason).font(.df(.footnote)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
-            try? await Task.sleep(for: .milliseconds(900))
-            withAnimation(Motion.smooth) { ready = true }
+        }
+        .transition(.opacity)
+    }
+
+    private func ask<Value>(_ question: @MainActor () async throws -> Value, _ show: @MainActor (Answer<Value>) -> Void) async {
+        let answer: Answer<Value>
+        do { answer = .ready(try await question()) } catch is CancellationError { return } catch { answer = .failed(error.localizedDescription) }
+        withAnimation(Motion.smooth) { show(answer) }
+    }
+
+    /// Nella dimostrazione il server non c'è.
+    private func showSample() async {
+        try? await Task.sleep(for: .milliseconds(900))
+        let plain = RichText.plain(item.description).trimmingCharacters(in: .whitespacesAndNewlines)
+        let sentence = plain.prefix(1).uppercased() + plain.dropFirst()
+        let suffix = "materiali di consumo, pulizia e smaltimento compresi"
+        withAnimation(Motion.smooth) {
+            text = .ready(sentence.contains(suffix) ? sentence : "\(sentence), \(suffix)")
+            price = model.pastItems.similar(to: plain, limit: 1).first.map {
+                .ready(.init(unitOfMeasure: $0.unit, unitPrice: $0.price, shortLabel: nil, improvedDescription: nil, suggestedQuantity: nil,
+                             confidence: "high", priceSource: "storico", priceRange: nil, reasoning: "L'hai già scritta per \($0.client ?? $0.code)."))
+            } ?? .failed("Non ho voci simili nei preventivi passati.")
         }
     }
 }

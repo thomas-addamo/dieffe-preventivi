@@ -35,7 +35,7 @@ struct MainWindow: View {
     var body: some View {
         ZStack {
             if account.state == .ready {
-                ReadyWindow(open: open).id(account.visit).transition(.opacity)
+                ReadyWindow(open: open).transition(.opacity)
             } else {
                 LoginScreen().transition(.opacity)
             }
@@ -47,8 +47,11 @@ struct MainWindow: View {
 /// Una finestra: il suo stato (selezione) e i dati condivisi.
 private struct ReadyWindow: View {
     @State private var model: AppModel
+    private let open: String?
+    private let account = Account.shared
 
     init(open id: String?) {
+        open = id
         _model = State(initialValue: AppModel(open: id))
     }
 
@@ -59,6 +62,21 @@ private struct ReadyWindow: View {
             // Pulsanti a capsula ovunque; per le tendine vedi `roundPopover`.
             .buttonBorderShape(.capsule)
             .background(WindowTabbing { model.tabExits += 1 })
+            .disabled(account.isSwitching)
+            .overlay { if account.isSwitching { SwitchingVeil().transition(.opacity) } }
+            // Un altro utente: stessa finestra, stato e dati da capo.
+            .onChange(of: account.isSwitching) { _, isSwitching in if isSwitching { model = AppModel(open: nil) } }
+            .onChange(of: account.visit) { model = AppModel(open: open) }
+    }
+}
+
+private struct SwitchingVeil: View {
+    var body: some View {
+        ProgressView("Apro l'app…")
+            .font(.df(.callout))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Theme.pageFill)
+            .ignoresSafeArea()
     }
 }
 

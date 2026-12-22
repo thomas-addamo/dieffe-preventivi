@@ -13,6 +13,9 @@ final class Account {
     private(set) var source = DataSource.saved
     /// Cambia a ogni accesso: le finestre ripartono da capo con i dati nuovi.
     private(set) var visit = 0
+    /// Si sta passando alla vista di un altro (o tornando): la finestra resta la stessa,
+    /// coperta finché non ci sono i dati. Rimontarla faceva perdere le misure alla barra.
+    private(set) var isSwitching = false
     /// Un avviso che vale per tutta l'app (di solito: una modifica non salvata).
     var notice: String?
     /// La password appena usata per entrare, se il server chiede di cambiarla subito.
@@ -64,7 +67,7 @@ final class Account {
 
     /// Carica i dati e apre l'app.
     private func open() async {
-        withAnimation(Motion.page) { state = .loading }
+        if !isSwitching { withAnimation(Motion.page) { state = .loading } }
         let server = Server.shared, hasCopy = Shelf.shared.hasData
         defer {
             server.patience = 30
@@ -144,6 +147,8 @@ final class Account {
                 if Connection.shared.isOffline { throw ServerError.offline(source) }
                 await store.finishWriting()
                 if let user { try await Server.shared.impersonate(user.id) } else { try await Server.shared.stopImpersonating() }
+                withAnimation(Motion.page) { isSwitching = true }
+                defer { withAnimation(Motion.page) { isSwitching = false } }
                 store.reset()
                 store.viewedUserID = user?.id
                 await open()

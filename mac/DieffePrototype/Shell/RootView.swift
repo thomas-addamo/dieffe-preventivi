@@ -9,7 +9,7 @@ struct RootView: View {
         @Bindable var model = model
 
         NavigationSplitView(columnVisibility: $columns) {
-            Sidebar()
+            Sidebar().id(ObjectIdentifier(model))
         } detail: {
             NavigationStack {
                 Group {
@@ -24,7 +24,7 @@ struct RootView: View {
                         SectionScreen(item: model.selection ?? .section(.home))
                     }
                 }
-                .id(model.selection) // ogni sezione rientra con la sua animazione
+                .id(PageID(user: ObjectIdentifier(model), selection: model.selection)) // ogni sezione rientra con la sua animazione
             }
             .modifier(IncomingNotice())
             .safeAreaBar(edge: .bottom) {
@@ -56,6 +56,12 @@ struct RootView: View {
         default: "Cerca preventivi, clienti, cantieri"
         }
     }
+}
+
+/// La pagina aperta e per chi: cambiando utente si riparte da capo.
+private struct PageID: Hashable {
+    let user: ObjectIdentifier
+    let selection: SidebarItem?
 }
 
 /// Una sezione: titolo e sottotitolo nella barra, comandi comuni, contenuto.

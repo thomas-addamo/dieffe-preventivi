@@ -140,7 +140,7 @@ extension View {
     }
 }
 
-/// Impostazioni della correzione automatica (Profilo → Correzione automatica).
+/// Impostazioni della correzione automatica (Impostazioni → Correzione automatica).
 struct AutoCorrectSettingsSection: View {
     @AppStorage("autocorrect.title") private var title = true
     @AppStorage("autocorrect.descriptions") private var descriptions = true

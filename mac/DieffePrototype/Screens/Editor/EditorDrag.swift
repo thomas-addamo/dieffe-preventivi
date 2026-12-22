@@ -29,7 +29,7 @@ final class EditorDrag {
     static let space = "editor.page"
 
     /// Da quando si comincia a trascinare: le righe misurano dove sono.
-    private(set) var isActive = false
+    private(set) var isActive = false { didSet { HoverGate.shared.isDragging = isActive } }
     private(set) var lifted: Lifted?
     /// Dove si apre il posto; `nil` = torna dov'era. Cambia solo quando si passa una riga.
     private(set) var insertion: CGFloat?

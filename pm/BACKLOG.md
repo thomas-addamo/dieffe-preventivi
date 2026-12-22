@@ -36,7 +36,7 @@
 > Il progetto Swift vive sul ramo **`dev`** (PR in bozza `dev → main`). Esce tutto insieme con la 5.0.0.
 
 ## 💡 Idee in attesa
-- **I-005** Annuncio «pazzesco» della nuova app Mac su sito ed Electron (da progettare vicino all'uscita)
+- **I-005** Annuncio «pazzesco» su sito ed Electron, uscita della versione 5 il **24 dicembre 2026 alle 12:00**, ritiro di Electron: è il prossimo lavoro
 
 Le idee nuove vanno in `pm/IDEE.md` (con `/pm idea …`).
 

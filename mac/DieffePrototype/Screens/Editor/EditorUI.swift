@@ -42,5 +42,6 @@ final class EditorUI {
     var confirmTrash = false
     var sectionToDelete: String?
     var toast: String?
+    var toastAction: ToastAction?
     var collapsedSections: Set<String> = []
 }

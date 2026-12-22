@@ -46,23 +46,60 @@ struct Column: Layout {
 
 /// Mentre si scorre, le righe che passano sotto il puntatore non si accendono:
 /// si accende solo quella che resta lì alla fine.
-@MainActor
+@MainActor @Observable
 final class HoverGate {
     static let shared = HoverGate()
-    private var waiting: [UUID: () -> Void] = [:]
+    @ObservationIgnored private var waiting: [UUID: () -> Void] = [:]
 
     var isScrolling = false {
         didSet {
-            guard !isScrolling, oldValue else { return }
-            let ready = waiting.values
-            waiting = [:]
-            ready.forEach { $0() }
+            if oldValue { releaseIfFree() }
         }
+    }
+
+    /// Con un menu aperto il puntatore esce dalla riga, ma la riga deve restare com'è.
+    @ObservationIgnored private var isMenuOpen = false { didSet { releaseIfFree() } }
+    /// Lo stesso mentre la si trascina.
+    @ObservationIgnored var isDragging = false { didSet { releaseIfFree() } }
+
+    private init() {
+        let center = NotificationCenter.default
+        center.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { HoverGate.shared.isMenuOpen = true }
+        }
+        center.addObserver(forName: NSMenu.didEndTrackingNotification, object: nil, queue: .main) { _ in
+            // Un attimo dopo: prima arriva la scelta fatta nel menu.
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(120))
+                HoverGate.shared.isMenuOpen = false
+            }
+        }
+    }
+
+    private func releaseIfFree() {
+        guard !isScrolling, !isMenuOpen, !isDragging else { return }
+        let ready = waiting.values
+        waiting = [:]
+        ready.forEach { $0() }
     }
 
     fileprivate func change(_ id: UUID, _ inside: Bool, _ set: @escaping (Bool) -> Void) {
         waiting[id] = nil
-        if inside, isScrolling { waiting[id] = { set(true) } } else { set(inside) }
+        if isMenuOpen || isDragging { waiting[id] = { set(inside) } } else if inside, isScrolling { waiting[id] = { set(true) } } else { set(inside) }
+    }
+}
+
+/// Mentre si scorre la pagina non risponde al puntatore: altrimenti a ogni fotogramma il
+/// Mac cerca cosa c'è sotto fra tutte le voci, anche quelle fuori dallo schermo.
+struct IgnoresPointerWhileScrolling: ViewModifier {
+    func body(content: Content) -> some View { content.overlay { Shield() } }
+
+    /// Un velo invisibile sopra la pagina: la ricerca si ferma lì. Accendere e spegnere
+    /// lui costa niente; spegnere tutta la pagina dava uno scatto a ogni inizio.
+    private struct Shield: View {
+        var body: some View {
+            if HoverGate.shared.isScrolling { Color.clear.contentShape(.rect).accessibilityHidden(true) }
+        }
     }
 }
 

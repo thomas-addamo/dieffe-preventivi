@@ -79,3 +79,4 @@ Trovati e corretti: una rilettura già in corso poteva coprire una modifica appe
 |---|---|
 | 2026-12-22 | Presa in carico, costruita e provata sulla copia |
 | 2026-12-22 | Senza connessione; «Dieffe» 5.0.0 installata solo sul Mac di Thomas, dati veri in scrittura |
+| 2026-12-22 | Ritocchi chiesti da Thomas: IA sulle voci, avviso IVA nelle note, correzione automatica, prezzo suggerito mentre si scrive, dettagli della firma con «Annulla accettazione», vista come altro utente, scorrimento dei preventivi lunghi (da circa 40 a 8 ms per passo), copyright. iPhone: Impostazioni nella barra in basso (da pubblicare) |
