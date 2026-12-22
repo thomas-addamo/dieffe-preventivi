@@ -93,6 +93,8 @@ struct AppCommands: Commands {
         CommandGroup(replacing: .newItem) {
             Button("Nuovo preventivo") { model?.showNewQuote = true }
                 .keyboardShortcut("n")
+            Button("Nuovo lavoro extra…") { model?.startNewExtra() }
+                .keyboardShortcut("n", modifiers: [.command, .shift])
             Button("Nuova scheda") { openWindow(id: "main") }
                 .keyboardShortcut("t")
         }

@@ -248,13 +248,16 @@ enum SampleQuotes {
     static func detail(for summary: QuoteSummary) -> EditorQuote {
         let sections = summary.id == "q1" ? bathroom
             : summary.total == 0 ? [EditorSection.new(code: "A")] : generic(total: summary.total)
+        // Un extra appena creato riprende cliente, cantiere e IVA, ma non le note (come il server).
+        let isNewExtra = summary.isExtra && summary.total == 0
+        let isBathroom = summary.id == "q1" || summary.parentID == "q1"
         return EditorQuote(
             id: summary.id, code: summary.code, title: summary.title, status: summary.status,
             clientName: summary.clientName,
-            siteAddress: summary.id == "q1" ? "Via Garibaldi 14, Torino (TO)" : "Corso Francia 88, Rivoli (TO)",
+            siteAddress: isBathroom ? "Via Garibaldi 14, Torino (TO)" : "Corso Francia 88, Rivoli (TO)",
             validUntil: summary.status == .draft ? nil : Calendar.current.date(byAdding: .day, value: 30, to: summary.createdAt),
             vatRate: 10, discountType: nil, discountValue: 0,
-            notes: "Possibilità di portare in detrazione la spesa al 50% in 10 anni.\nNon sono compresi piastrelle, sanitari e rubinetteria, scelti dal cliente.",
+            notes: isNewExtra ? "" : "Possibilità di portare in detrazione la spesa al 50% in 10 anni.\nNon sono compresi piastrelle, sanitari e rubinetteria, scelti dal cliente.",
             paymentTerms: QuoteOptions.paymentTerms[0],
             isLocked: false,
             isExtra: summary.isExtra, parentID: summary.parentID,

@@ -206,11 +206,12 @@ Per ognuna: cosa c'è, impaginazione, e di che API del server ha bisogno (le ste
 ### 7.2 Home (provata nel prototipo il 2026-12-21, rivista con Thomas)
 Stessa anima dell'iPhone (`ios/Dieffe/Native/Home/`), impaginata da Mac. **Una sola scheda forte** (il mese, in blu); il resto è **aperto sulla pagina**, come un giornale: testo, numeri e un elenco divisi da linee sottili (Thomas: «non per forza tutto deve stare dentro delle card»). L'archivio e **«Aperti di recente» stanno nella pagina Preventivi**, non qui.
 - **Saluto** in Dieffe Serif («Buon pomeriggio, Thomas»), con sotto una frase su cosa conta oggi («2 preventivi aspettano risposta · 1 bozza da inviare»). La data è già nella barra in alto.
-- **Riquadro del mese** blu-viola come sull'iPhone: accettato nel mese senza centesimi, numero di preventivi, % accettati negli ultimi 12 mesi, colonne dei 6 mesi. **Passando con il puntatore su una colonna** si accende e mostra il suo valore.
+- **Riquadro del mese** blu-viola come sull'iPhone: accettato nel mese senza centesimi, numero di preventivi, % accettati negli ultimi 12 mesi, colonne dei 6 mesi. **Passando con il puntatore su una colonna** si accende e il suo valore, in una riga riservata sopra le colonne, scivola da un mese all'altro. Le colonne sono disegnate da noi (`MonthBars`), non con Swift Charts: lì il valore che compariva faceva ricalcolare tutto il grafico, che saltava sotto il puntatore.
 - **Il punto del giorno** accanto al mese, senza scheda: sfera che gira piano, titolo, testo dell'assistente, «Aggiorna» (la freccia gira).
 - **Quattro numeri in riga**, senza schede, divisi da linee verticali: In attesa (con il valore), Bozze (con quante sono ferme), Clienti, Cantieri in corso. Simbolo piccolo nel colore dell'iPhone. Un clic apre la sezione; al passaggio si accende un fondo leggero.
 - **Da seguire** come elenco aperto: titolo con il numero, una linea, le righe divise da linee rientrate. Inviati senza risposta da più di 7 giorni e bozze ferme da più di 14 (stesse regole dell'iPhone).
 - Aprire un preventivo da qualsiasi punto lo porta **in cima ai recenti** (barra laterale e pagina Preventivi).
+- **Entrata della pagina** (vale per tutte): si muove solo il contenuto dentro lo scorrimento (`pageEntrance`). Sfondo, scorrimento e filtri restano fermi, se no la barra in alto cambia colore durante l'animazione.
 - **Movimento:** all'apertura della Home le cifre rotolano da zero (`numericText`) una volta sola, anche se poi si ridimensiona la finestra. Con «Riduci movimento» compaiono subito.
 - **Sotto i 900 pt** di larghezza il punto del giorno va sotto il mese. Se il riquadro del mese si stringe, la pastiglia «% accettati» si nasconde.
 - Sfondo: la sfumatura del marchio dell'iPhone, più leggera, dietro la parte alta.
@@ -270,7 +271,13 @@ Stessa anima dell'iPhone (`ios/Dieffe/Native/Home/`), impaginata da Mac. **Una s
 - API: `/api/quotes/[id]` e tutte le sotto-rotte (sezioni, voci, riordino, immagini, foto, stato, blocco, link pubblico, firma, email, extra, export).
 
 ### 7.5 Lavori extra
-- Come Preventivi, filtrata sugli extra, raggruppati sotto il preventivo principale.
+Provata nel prototipo il 2026-12-22. Stessi contenuti di oggi (`LavoriExtraClient.tsx`), con le righe e i comandi della pagina Preventivi.
+- **Un riquadro per ogni preventivo che ha extra**: in alto il preventivo, sotto una fascia arancio leggera con i suoi extra dal primo all'ultimo, poi «Aggiungi un altro extra» e il **Totale extra**. Stato, data e importo sono in colonna su tutta la pagina.
+- **In alto**, fissi: capsule degli stati (contano gli extra), Cliente, Ordina, **Nuovo lavoro extra**. Con un filtro sullo stato si vedono solo gli extra in quello stato e il totale diventa «Totale di quelli mostrati». La ricerca trova sia il preventivo sia gli extra e mostra il gruppo intero.
+- **Selezione, tastiera, clic destro, barra in vetro e cestino** sono gli stessi di Preventivi (`QuoteListParts.swift`). Non c'è «Duplica»: sul server la copia di un extra diventa un preventivo normale.
+- **Nuovo lavoro extra** (pulsante, menu File, ⇧⌘N come oggi): foglio con ricerca ed elenco dei preventivi; un clic, oppure ↑↓ e Invio, crea l'extra e lo apre. Dentro un preventivo ⇧⌘N crea subito un suo extra.
+- Regole del server rispettate: codice `-E1`, `-E2`… senza riusare numeri, titolo «Lavori extra — …», stesso cliente, cantiere e IVA, note vuote, mai un extra di un extra.
+- API: `/api/quotes`, `/api/quotes/[id]/extras`.
 
 ### 7.6 Clienti
 - 3 colonne: elenco a schede compatte con ricerca → scheda del cliente (nome in Dieffe Serif, contatti, Chiama via FaceTime/iPhone, Email, Indicazioni in Mappe) → preventivi collegati.

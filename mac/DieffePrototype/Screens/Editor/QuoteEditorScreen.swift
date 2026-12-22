@@ -58,6 +58,11 @@ struct QuoteEditorScreen: View {
         .navigationSubtitle("\(quote.code) · \(saveLabel)")
         .toolbar { toolbar }
         .defaultFocus($focus, nil)
+        .onAppear {
+            guard let message = app.editorMessage else { return }
+            app.editorMessage = nil
+            say(message)
+        }
         .task {
             // Il Mac mette il cursore nel primo campo da solo: qui si apre per leggere.
             try? await Task.sleep(for: .milliseconds(50))
@@ -172,7 +177,7 @@ struct QuoteEditorScreen: View {
     }
 
     private func newExtra() {
-        if let id = app.createExtra(of: quote.id) { app.openQuote(id) }
+        app.openNewExtra(of: quote.id)
     }
 
     // MARK: Messaggio breve
@@ -204,8 +209,10 @@ struct QuoteEditorScreen: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .navigation) {
-            Button("Preventivi", systemImage: "chevron.left") { app.select(quote.isExtra ? .extra : .preventivi) }
-                .help("Torna ai preventivi")
+            Button(quote.isExtra ? "Lavori extra" : "Preventivi", systemImage: "chevron.left") {
+                app.select(quote.isExtra ? .extra : .preventivi)
+            }
+            .help(quote.isExtra ? "Torna ai lavori extra" : "Torna ai preventivi")
         }
         ToolbarItem(placement: .primaryAction) {
             StatusMenu(model: model) {

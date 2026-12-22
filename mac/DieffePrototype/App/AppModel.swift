@@ -152,6 +152,9 @@ final class AppModel {
     }
     var searchText = ""
     var showNewQuote = false
+    var showNewExtra = false
+    /// Un messaggio breve che l'editor mostra appena si apre.
+    var editorMessage: String?
     var showNotifications = false
     /// L'elenco dei preventivi al posto del menu nella barra laterale.
     var showsQuoteList = false
@@ -210,17 +213,33 @@ final class AppModel {
         return copy.id
     }
 
-    /// Nuovo lavoro extra del preventivo: bozza vuota, stesso cliente.
+    /// Nuovo lavoro extra: bozza vuota con lo stesso cliente. Come sul server si
+    /// aggancia sempre al preventivo principale e non riusa mai un numero.
     @discardableResult
     func createExtra(of id: String) -> String? {
-        guard let parent = quote(id) else { return nil }
-        let number = quotes.filter { $0.parentID == id }.count + 1
-        let extra = QuoteSummary(id: "q\(UUID().uuidString.prefix(6))", code: "\(parent.code)-E\(number)",
-                                 title: "Extra: \(parent.title)", status: .draft, createdAt: .now, updatedAt: .now,
-                                 clientName: parent.clientName, authorName: userName.components(separatedBy: " ").first ?? "",
-                                 isExtra: true, parentID: id, total: 0)
+        guard let start = quote(id) else { return nil }
+        let root = start.parentID.flatMap(quote) ?? start
+        let last = quotes.filter { $0.parentID == root.id }
+            .compactMap { Int($0.code.components(separatedBy: "-E").last ?? "") }.max() ?? 0
+        let extra = QuoteSummary(id: "q\(UUID().uuidString.prefix(6))", code: "\(root.code)-E\(last + 1)",
+                                 title: "Lavori extra — \(root.title)", status: .draft, createdAt: .now, updatedAt: .now,
+                                 clientName: root.clientName, authorName: userName.components(separatedBy: " ").first ?? "",
+                                 isExtra: true, parentID: root.id, total: 0)
         quotes.insert(extra, at: 0)
         return extra.id
+    }
+
+    /// Crea l'extra e lo apre, pronto da compilare.
+    func openNewExtra(of id: String) {
+        guard let extra = createExtra(of: id) else { return }
+        showNewExtra = false
+        editorMessage = "Lavoro extra creato: aggiungi le lavorazioni"
+        openQuote(extra)
+    }
+
+    /// Dal menu File: dentro un preventivo l'extra è il suo, altrove si sceglie.
+    func startNewExtra() {
+        if case .quote(let id) = selection { openNewExtra(of: id) } else { showNewExtra = true }
     }
 
     func extras(of id: String) -> [QuoteSummary] {
@@ -280,7 +299,11 @@ final class AppModel {
             let all = quotes.filter { !$0.isExtra }
             let toSend = all.filter { $0.status == .draft }.count
             return "\(all.count) preventivi · \(toSend) da inviare"
-        case .extra: return "\(quotes.filter(\.isExtra).count) lavori extra"
+        case .extra:
+            let extras = quotes.filter(\.isExtra)
+            guard !extras.isEmpty else { return "" }
+            return Format.count(extras.count, "lavoro extra", "lavori extra")
+                + " su " + Format.count(Set(extras.compactMap(\.parentID)).count, "preventivo", "preventivi")
         case .cestino: return "\(Format.count(trashCount, "elemento", "elementi")) · si svuota dopo 30 giorni"
         default: return ""
         }

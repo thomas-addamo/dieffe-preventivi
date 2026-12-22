@@ -30,6 +30,12 @@ enum Theme {
             ? NSColor(white: 0.105, alpha: 1)
             : NSColor(calibratedRed: 0.962, green: 0.965, blue: 0.972, alpha: 1)
     })
+    /// Scritte dei lavori extra: l'arancio di sistema, su fondo chiaro, si legge poco.
+    static let extraInk = Color(nsColor: .init(name: nil) { appearance in
+        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            ? NSColor(calibratedRed: 0.98, green: 0.72, blue: 0.30, alpha: 1)
+            : NSColor(calibratedRed: 0.69, green: 0.33, blue: 0.03, alpha: 1)
+    })
     static let hairline = Color(nsColor: .separatorColor)
 }
 

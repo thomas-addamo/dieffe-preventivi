@@ -42,6 +42,8 @@ struct QuoteListRow: View {
     var extrasExpanded = false
     var toggleExtras: (() -> Void)?
     var compact = false
+    /// Sotto il suo preventivo (pagina Lavori extra): senza cliente né etichetta «Extra», già chiari.
+    var nested = false
     @Environment(\.backgroundProminence) private var prominence
 
     private var onAccent: Bool { prominence == .increased }
@@ -54,8 +56,8 @@ struct QuoteListRow: View {
                 HStack(spacing: 6) {
                     Text(quote.code)
                         .font(.system(size: 12.5, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(onAccent ? AnyShapeStyle(.white.opacity(0.85)) : AnyShapeStyle(Color.accentColor))
-                    if quote.isExtra {
+                        .foregroundStyle(onAccent ? AnyShapeStyle(.white.opacity(0.85)) : AnyShapeStyle(nested ? Theme.extraInk : Color.accentColor))
+                    if quote.isExtra && !nested {
                         tag("Extra", .orange)
                     }
                     if quote.publicLinkActive {
@@ -69,18 +71,22 @@ struct QuoteListRow: View {
                 Text(quote.title)
                     .font(.df(.body).weight(.semibold))
                     .lineLimit(1)
-                HStack(spacing: 8) {
-                    Label(quote.clientName ?? "Nessun cliente", systemImage: "person")
-                        .labelStyle(.titleAndIcon)
-                        .lineLimit(1)
-                    if compact {
-                        Text("·")
-                        Text(Format.date(quote.createdAt)).monospacedDigit().lineLimit(1)
+                if !nested || compact {
+                    HStack(spacing: 8) {
+                        if !nested {
+                            Label(quote.clientName ?? "Nessun cliente", systemImage: "person")
+                                .labelStyle(.titleAndIcon)
+                                .lineLimit(1)
+                        }
+                        if compact {
+                            if !nested { Text("·") }
+                            Text(Format.date(quote.createdAt)).monospacedDigit().lineLimit(1)
+                        }
+                        if extrasCount > 0 { extrasButton }
                     }
-                    if extrasCount > 0 { extrasButton }
+                    .font(.df(.callout))
+                    .foregroundStyle(.secondary)
                 }
-                .font(.df(.callout))
-                .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
