@@ -3,6 +3,7 @@
 ## Rilasci
 | Versione | Data | Cosa | Schede |
 |---|---|---|---|
+| 4.16.1 | 2026-12-22 | Testi in SF Pro al posto di Dieffe Sans su sito, Mac e iPhone; Dieffe Serif resta nei titoli | DF-021 |
 | 4.16.0 | 2026-12-12 | App Mac: pagine a tutta finestra, tasto destro e conferme di sistema (Release `v4.16.0` con app Mac e Windows, build GitHub ok; iPhone di Thomas build 207) | DF-022 |
 | 4.15.3 | 2026-12-12 | iPhone: titolo del preventivo a sinistra, menu a tendina in Dieffe Sans | DF-021 |
 | 4.15.2 | 2026-12-12 | Editor iPhone: tendine in Dieffe Sans, voci leggibili, prezzi facili da scrivere, voci bloccate leggibili e sbloccabili | DF-021 |
@@ -27,7 +28,8 @@ _(nessuno al 2026-12-12: `prova-df022-mac` cancellato su richiesta di Thomas)_
 > Cose pubblicate ma non ancora provate fino in fondo. Si tolgono da qui quando sono provate.
 
 - **D1 / D3 su iPhone vero:** qualità dell'IA nel sopralluogo (in locale manca la chiave Groq), trascrizione col microfono, caricamento foto (in locale manca Cloudinary), salvataggio di un sopralluogo vero con annotazioni.
-- **DF-021:** titoli in Serif e testi in Dieffe Sans sul sito vero e nell'app Mac vera (in locale visti solo su pagina di prova); iPhone 17 pro non raggiungibile il 12/12. 4.15.1 (757ec2a): leggibilità da vedere nell'editor vero del sito, del Mac e dell'iPhone (in locale visto solo su ramo di prova). Ramo Neon `prova-df021-font` cancellato il 12/12. 4.15.2: editor iPhone da provare sull'iPhone vero (preventivo inviato: scorrere, sbloccare, cambiare un prezzo).
+- **DF-021, 4.16.1:** testi in SF Pro nelle pagine del sito dopo l'accesso, nell'app Mac vera e sull'iPhone 17 pro (non raggiungibile il 22/12).
+- **DF-021 (fino alla 4.15.3; Dieffe Sans tolto con la 4.16.1):** titoli in Serif e testi in Dieffe Sans sul sito vero e nell'app Mac vera (in locale visti solo su pagina di prova); iPhone 17 pro non raggiungibile il 12/12. 4.15.1 (757ec2a): leggibilità da vedere nell'editor vero del sito, del Mac e dell'iPhone (in locale visto solo su ramo di prova). Ramo Neon `prova-df021-font` cancellato il 12/12. 4.15.2: editor iPhone da provare sull'iPhone vero (preventivo inviato: scorrere, sbloccare, cambiare un prezzo).
 - **D5:** firma vista nelle Impostazioni vere (dopo l'accesso) su sito, Mac e iPhone 17 pro (non era raggiungibile il 04/12).
 - **Account non admin:** serve per provare il rifiuto 423 via API (B1) e A3 da utente normale.
 - **Primo tocco dopo l'avvio dell'app iPhone** a volte non preso (notato in D1a, da indagare).
