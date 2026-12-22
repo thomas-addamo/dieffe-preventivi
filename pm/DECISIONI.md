@@ -4,6 +4,7 @@
 > Prima di proporre qualcosa, controlla che non contraddica una decisione: se serve cambiarla, chiedilo all'utente e aggiungi la decisione nuova (non cancellare la vecchia: barrala con ~~…~~ e scrivi da quando non vale più).
 
 ## Dal 2026-12-12 (project management)
+- 2026-12-22 — DF-023, Thomas: **la generazione dei documenti non si tocca.** PDF del preventivo, Excel, CSV, email, pagina del cliente e lettere restano quelli di oggi, stessa impaginazione: li fa il server (`src/lib/exporters/`, `src/components/pdf-templates/`). L'app Mac li chiede e li mostra, non li ridisegna. La pagina PDF del prototipo (`mac/DieffePrototype/Screens/Editor/QuotePDF.swift`) è solo un segnaposto e non va portata nell'app vera.
 - 2026-12-21 — DF-023: **nuova app Mac nativa in SwiftUI, solo macOS 27**, con Liquid Glass sullo strato di comando (barre, pulsanti, tendine, barre d'azione) e contenuti su fondo pieno. Progetto: `pm/schede/allegati/DF-023/PROGETTO.md`.
 - 2026-12-21 — DF-023: si costruisce sul ramo **`dev`** ed esce **tutta insieme** (5.0.0), niente beta sui Mac di lavoro. Fino ad allora resta l'app Electron.
 - 2026-12-21 — DF-023: a fine progetto **l'app Electron si ritira** (anche Windows); da Windows si usa il sito.

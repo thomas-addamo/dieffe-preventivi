@@ -250,7 +250,7 @@ Stessa anima dell'iPhone (`ios/Dieffe/Native/Home/`), impaginata da Mac. **Una s
 - **Modifica sul posto**: clic sul campo → bordo blu; **Tab / ⇧Tab** tra i campi; **Invio** voce nuova sotto; ⌘D duplica; ⌫ elimina; **Annulla/Ripeti veri** (⌘Z / ⇧⌘Z), che il sito non ha.
 - **Dal listino** ⌘L: popover con ricerca. **IA**: popover accanto alla voce (testo, prezzo, correzione).
 - **Trascinamento** nativo di sezioni e voci; menu col tasto destro su voci e sezioni.
-- **Anteprima PDF** in un foglio grande (PDFKit) con Condividi, Stampa, Mail.
+- **Anteprima PDF** in un foglio grande (PDFKit) con Condividi, Stampa, Mail. Mostra il **PDF fatto dal server, identico a oggi**: la generazione non si tocca (Thomas, 2026-12-22). La pagina disegnata nel prototipo è un segnaposto.
 - **Scelte di Thomas (2026-12-21):**
   - preventivi aperti nelle **schede vere del Mac** (come Safari e Finder): la fila compare con due o più preventivi aperti, le schede si trascinano e si staccano in una finestra;
   - voci **come oggi**, descrizione sopra e numeri sotto;
