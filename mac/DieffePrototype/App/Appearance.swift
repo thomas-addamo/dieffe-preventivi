@@ -108,13 +108,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Prima di chiudere si salva quello che manca.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        guard DataStore.shared.hasUnsavedWork else { return .terminateNow }
+        guard DataStore.shared.hasWorkToFinish else { return .terminateNow }
         Task {
             await DataStore.shared.finishWriting()
-            guard DataStore.shared.hasUnsavedWork else { return sender.reply(toApplicationShouldTerminate: true) }
+            guard DataStore.shared.hasUnsafeWork else { return sender.reply(toApplicationShouldTerminate: true) }
             let alert = NSAlert()
             alert.messageText = "Ci sono modifiche non salvate"
-            alert.informativeText = "Il server non risponde. Se chiudi adesso le ultime modifiche vanno perse."
+            alert.informativeText = "Alcune modifiche aspettano la connessione. Se chiudi adesso vanno perse; quelle ai preventivi sono al sicuro su questo Mac."
             alert.addButton(withTitle: "Resta")
             alert.addButton(withTitle: "Chiudi comunque").hasDestructiveAction = true
             sender.reply(toApplicationShouldTerminate: alert.runModal() == .alertSecondButtonReturn)

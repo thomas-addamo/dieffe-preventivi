@@ -48,13 +48,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { TotalsPanel } from "./TotalsPanel";
 import { PdfExportSheet, prefersPdfSheet } from "@/components/shared/PdfExportSheet";
-import { toPlainText } from "@/lib/rich-text";
 import { QuoteHeaderForm } from "./QuoteHeaderForm";
 import type { QuoteWithRelations, SectionWithItems, ItemWithImages } from "@/types";
 import type { QuoteSite } from "@/lib/sites/quote-site";
 import { lockInfo } from "@/lib/quote-lock";
 import { QuoteReadOnlyContext } from "./quote-readonly";
-import type { PriceListItem } from "@/lib/db/schema";
+import type { PastItem } from "@/lib/past-items";
 import { QUOTE_STATUS_LABELS, QUOTE_STATUS_COLORS, generateId, formatCurrency, formatDate } from "@/lib/utils";
 import { calcQuoteTotals } from "@/lib/calculations";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -277,9 +276,8 @@ export function QuoteEditor({ initialQuote, clients, related, site: initialSite,
   const [saveState, setSaveState] = useState<"saved" | "saving" | "unsaved">("saved");
   const [mobileTotalsOpen, setMobileTotalsOpen] = useState(false);
   const [readonlyBannerDismissed, setReadonlyBannerDismissed] = useState(false);
-  const [priceListItems, setPriceListItems] = useState<PriceListItem[]>([]);
+  const [pastItems, setPastItems] = useState<PastItem[]>([]);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastLearnRef = useRef<number>(0);
 
   // Registra il preventivo come tab aperto (esperienza editor a schede) e nei
   // "recenti" della Dashboard. Si aggiorna se cambiano codice/titolo.
@@ -304,11 +302,11 @@ export function QuoteEditor({ initialQuote, clients, related, site: initialSite,
 
   useEffect(() => {
     if (isViewer) return;
-    fetch("/api/price-list?isActive=true")
+    fetch(`/api/quotes/past-items?exclude=${quote.id}`)
       .then((r) => r.ok ? r.json() : [])
-      .then(setPriceListItems)
+      .then(setPastItems)
       .catch(() => {});
-  }, [isViewer]);
+  }, [isViewer, quote.id]);
 
   const scheduleSave = useCallback(
     (updatedQuote: QuoteWithRelations) => {
@@ -387,27 +385,6 @@ export function QuoteEditor({ initialQuote, clients, related, site: initialSite,
       }
 
       setSaveState("saved");
-
-      // Listino: registra l'uso delle voci e apprende quelle nuove (max una volta ogni 60s)
-      const now = Date.now();
-      if (now - lastLearnRef.current > 60000) {
-        lastLearnRef.current = now;
-        const allItems = q.sections.flatMap((s) => s.items);
-        const learnableItems = allItems
-          .filter((i) => i.description.trim().length >= 3)
-          .map((i) => ({
-            description: toPlainText(i.description),
-            unitOfMeasure: i.unitOfMeasure,
-            unitPrice: i.unitPrice,
-          }));
-        if (learnableItems.length > 0) {
-          fetch("/api/ai/learn-items", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ items: learnableItems }),
-          }).catch(() => {});
-        }
-      }
     } catch {
       setSaveState("unsaved");
       toast.error("Errore durante il salvataggio");
@@ -1387,7 +1364,7 @@ export function QuoteEditor({ initialQuote, clients, related, site: initialSite,
             <SectionsDragList
               sections={quote.sections}
               quoteId={quote.id}
-              priceListItems={priceListItems}
+              pastItems={pastItems}
               onSectionsReordered={handleSectionsReordered}
               onUpdateSection={updateSection}
               onDeleteSection={deleteSection}

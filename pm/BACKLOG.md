@@ -7,11 +7,12 @@
 | ID | Titolo | Tipo | Pr. | Taglia | Stato | Sessione / branch |
 |---|---|---|---|---|---|---|
 | DF-023 | App Mac nativa in Swift (macOS 27): progetto + **prototipo vero** | 🔬🎨 | P1 | L | 🔧 dal 2026-12-21 | `claude/df-023-prototipo` (da `dev`) |
-| DF-024 | App Mac Swift · accesso e **dati veri** in tutte le pagine | ⚙️ | P1 | XL | 🔧 dal 2026-12-22, da provare | stesso ramo |
+| DF-024 | App Mac Swift · accesso e **dati veri** in tutte le pagine | ⚙️ | P1 | XL | 🔧 installata sul Mac di Thomas, dati veri | stesso ramo |
 
 ## 🧪 Da pubblicare · 🚀 Online da verificare
 | ID | Titolo | Stato | Cosa manca |
 |---|---|---|---|
+| DF-031 | Via il Listino, al suo posto i preventivi passati | 🧪 su `dev` | «Sì, pubblica» + cancellazione delle voci, poi iPhone |
 | DF-022 | App Mac più nativa (a tutta finestra, tasto destro, conferme) | 🚀 4.16.0 | da verificare nell'app Mac aggiornata (vedi `RILASCI.md`) |
 | D1 | Sopralluogo con IA vocale (iPhone) | 🚀 4.10–4.13 | prova su iPhone vero (vedi `RILASCI.md`) |
 | D3 | Sopralluogo: annotazioni, foto, logistica | 🚀 4.14.0 | foto e sopralluogo vero su iPhone |
@@ -28,14 +29,13 @@
 | DF-025 | App Mac Swift · Home, Preventivi, Lavori extra, Clienti, ricerca, notifiche | ✨ | idem |
 | DF-026 | App Mac Swift · editor del preventivo | ✨ | idem |
 | DF-027 | App Mac Swift · Cantieri | ✨ | idem |
-| DF-028 | App Mac Swift · Listino, Comunicazioni, Statistiche, Cestino | ✨ | idem |
+| DF-028 | App Mac Swift · Comunicazioni, Statistiche, Cestino | ✨ | idem |
 | DF-029 | App Mac Swift · Impostazioni, Profilo, Amministrazione, Novità | ✨ | idem |
 | DF-030 | App Mac Swift · cose da Mac, firma, aggiornamenti, ritiro Electron, uscita 5.0.0 | ⚙️ | idem; domanda aperta: Apple Developer Program |
 
 > Il progetto Swift vive sul ramo **`dev`** (PR in bozza `dev → main`). Esce tutto insieme con la 5.0.0.
 
 ## 💡 Idee in attesa
-- **I-004** Listino: togliere la pagina e cercare nei preventivi passati (aspetta il sì di Thomas)
 - **I-005** Annuncio «pazzesco» della nuova app Mac su sito ed Electron (da progettare vicino all'uscita)
 
 Le idee nuove vanno in `pm/IDEE.md` (con `/pm idea …`).
@@ -57,4 +57,4 @@ Le idee nuove vanno in `pm/IDEE.md` (con `/pm idea …`).
 Storia completa delle voci A–D: `pm/archivio/2026-11-roadmap-A-D.md`.
 
 ---
-**Prossimo numero libero:** `DF-031` · **Prossima idea:** `I-006`
+**Prossimo numero libero:** `DF-032` · **Prossima idea:** `I-006`

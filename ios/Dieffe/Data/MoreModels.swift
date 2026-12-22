@@ -31,7 +31,7 @@ struct TeamUser: Decodable, Identifiable, Hashable {
 
     static let roles: [(String, String, String)] = [
         ("admin", "Amministratore", "Gestisce utenti, impostazioni e tutto il resto"),
-        ("editor", "Editor", "Crea e modifica preventivi, clienti, listino"),
+        ("editor", "Editor", "Crea e modifica preventivi, clienti"),
         ("viewer", "Visualizzatore", "Consulta senza modificare"),
     ]
 }

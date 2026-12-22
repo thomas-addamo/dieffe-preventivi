@@ -1,6 +1,6 @@
 import Foundation
 
-// Le altre risposte del server: impostazioni, listino, notifiche, amministrazione,
+// Le altre risposte del server: impostazioni, notifiche, amministrazione,
 // comunicazioni e cantieri. Ognuna sa diventare il modello dell'app.
 
 extension Wire {
@@ -22,45 +22,6 @@ extension Wire {
                             paymentTerms: defaultPaymentTerms ?? "", notes: defaultQuoteNotes ?? "", senderEmail: emailFromAddress ?? "",
                             prefix: quotePrefix, notifiesOnAccept: notifyTeamOnAccept, notifiesOnReject: notifyTeamOnReject, isAIEnabled: aiEnabled)
         }
-    }
-
-    // MARK: Listino
-
-    struct Price: Decodable, Sendable {
-        let id: String, code: String?, description: String, unitOfMeasure: String, unitPrice: String
-        let category: String?, subcategory: String?, notes: String?
-        let isActive: Bool, pinned: Bool, source: String
-        let lastUsedAt: String?, usageCount: Int, createdAt: String?
-
-        var item: PriceItem {
-            PriceItem(id: id, code: code ?? "", description: description, unit: unitOfMeasure, price: Double(unitPrice) ?? 0,
-                      category: category?.trimmed ?? PriceCategory.fallback, subcategory: subcategory?.trimmed, notes: notes?.trimmed, isActive: isActive,
-                      isPinned: pinned, source: source == "learned" ? .learned : source == "import" ? .imported : .manual,
-                      createdAt: ServerDate.parse(createdAt) ?? .distantPast, lastUsedAt: ServerDate.parse(lastUsedAt), usageCount: usageCount)
-        }
-    }
-
-    struct Tidying: Decodable, Sendable {
-        struct Report: Decodable, Sendable {
-            struct Merge: Decodable, Sendable { let kept: String, removed: [String] }
-            let at: String
-            let total: Int?, deleted: Int?, merged: Int?, categorized: Int?
-            let deletedExamples: [String]?, mergedExamples: [Merge]?
-            let partial: Bool?
-
-            var report: TidyReport {
-                var report = TidyReport(date: ServerDate.parse(at) ?? .now)
-                report.merged = (mergedExamples ?? []).map { .init(kept: $0.kept, removed: $0.removed) }
-                report.deleted = deletedExamples ?? []
-                report.deletedCount = deleted ?? 0
-                report.mergedCount = merged ?? 0
-                report.categorized = categorized ?? 0
-                report.total = total ?? 0
-                return report
-            }
-        }
-        let retentionMonths: Int
-        let report: Report?
     }
 
     // MARK: Notifiche e amministrazione

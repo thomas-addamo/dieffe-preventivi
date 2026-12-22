@@ -7,7 +7,7 @@ import { useCallback, useSyncExternalStore } from "react";
 // riflette subito su tutte le voci aperte, anche in altre schede.
 
 export const EDITOR_PREFS = {
-  /** Tendina "Dal listino" con voci simili mentre si scrive la descrizione. */
+  /** Tendina con le voci simili dei preventivi passati mentre si scrive la descrizione. */
   listinoAutocomplete: "listino_autocomplete_enabled",
   /** Suggerimento AI automatico di U.M./prezzo mentre si scrive. */
   aiPriceSuggestions: "ai_suggestions_enabled",

@@ -5,7 +5,7 @@ gratuito. Non serve l'Apple Developer Program e l'app non passa dall'App Store.
 
 ## Come è fatta
 
-- **Tab bar nativa** (Liquid Glass): Home, Clienti, Listino, Altro, più il tasto
+- **Tab bar nativa** (Liquid Glass): Home, Clienti, Cantieri, più il tasto
   **＋** per un nuovo preventivo. Un secondo tap su una sezione torna alla sua
   pagina iniziale.
 - **Schermate native (SwiftUI):**
@@ -18,7 +18,7 @@ gratuito. Non serve l'Apple Developer Program e l'app non passa dall'App Store.
     Word, Excel: l'AI del sito ricava sezioni e voci).
   - **Editor dei preventivi:** intestazione, sezioni (anche opzionali e a
     corpo) e voci con descrizione formattata, quantità, unità, prezzo, sconto,
-    note e foto; aggiunta dal listino, suggerimenti AI (testo e prezzo),
+    note e foto; aggiunta dai preventivi passati, suggerimenti AI (testo e prezzo),
     duplica, riordina, elimina; totali con sconto e IVA; stato, PDF, Excel,
     CSV, link per il cliente con PIN, lavori extra, blocco (admin), cestino.
     Salvataggio automatico. "Apri nel sito" per la chat AI.
@@ -29,10 +29,6 @@ gratuito. Non serve l'Apple Developer Program e l'app non passa dall'App Store.
     (simulatore e grafico), diario e consigli IA con meteo; Tempi e costi,
     Indicazioni, Concludi lavori (elimina il cantiere, i preventivi restano).
     Le notifiche dei cantieri aprono la scheda giusta.
-  - **Listino** (sezione a sé): riepilogo (attive, fissate, mai usate,
-    disattivate), categorie del catalogo, sottocategorie, scheda della voce
-    con utilizzo; ricerca in tutto il listino, nuova voce, modifica,
-    attiva/disattiva, fissa, elimina.
   - **Profilo** (tasto in alto a sinistra nella Home, o da Altro): aspetto
     chiaro/scuro, Face ID, cambio password, Esci.
   - **Altro:** Aiuto (assistente AI e messaggio all'amministratore), App
@@ -40,7 +36,7 @@ gratuito. Non serve l'Apple Developer Program e l'app non passa dall'App Store.
   - **Accesso** con email e password, compatibile con il riempimento automatico
     delle password.
 - Le schermate native usano le API JSON del sito (`/api/app/*`,
-  `/api/clients`, `/api/quotes`, `/api/price-list`).
+  `/api/clients`, `/api/quotes`, `/api/quotes/past-items`).
 - **Ancora web** (`WKWebView`, dentro Altro con titolo e "indietro" nativi):
   lavori extra, statistiche, comunicazioni, cestino, impostazioni azienda,
   utenti e pagine di amministrazione. Il sito riconosce l'app dallo User-Agent `DieffeiOS/x.y`,
@@ -230,7 +226,7 @@ usa le **notifiche locali**: dal *Profilo › Notifiche su questo iPhone*.
 - **Autotest (build Debug):** `xcrun simctl launch booted it.dieffe.preventivi
   -DieffeSelfTest YES` prova contro il server, con l'account già connesso,
   creazione e salvataggi di preventivo, sezioni, voci, foto, link, extra,
-  blocco, clienti e listino, poi elimina tutto. Risultato in
+  blocco e clienti, poi elimina tutto. Risultato in
   `Documents/selftest.log` del contenitore dell'app.
   `-DieffeWhatsNewTest YES` prova quando compaiono le "Novità";
   `-DieffeWhatsNew 3.18.0` mostra la schermata di quella versione.

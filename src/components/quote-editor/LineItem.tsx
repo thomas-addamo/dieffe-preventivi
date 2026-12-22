@@ -9,7 +9,6 @@ import {
   Image as ImageIcon,
   Sparkles,
   Loader2,
-  BookmarkPlus,
   CheckCircle2,
   ChevronDown,
   Info,
@@ -17,8 +16,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
@@ -30,14 +27,13 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { ImageUploader } from "./ImageUploader";
 import type { ItemWithImages } from "@/types";
-import type { PriceListItem } from "@/lib/db/schema";
-import { UNIT_OF_MEASURES, formatCurrency } from "@/lib/utils";
+import { similarPastItems, type PastItem } from "@/lib/past-items";
+import { UNIT_OF_MEASURES, formatCurrency, formatDate } from "@/lib/utils";
 import { useAutoCorrect } from "@/hooks/use-auto-correct";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useEditorPref } from "@/lib/editor-prefs";
 import { toPlainText } from "@/lib/rich-text";
-import { CATALOG, canonicalCategory } from "@/lib/price-list/taxonomy";
 import { RichDescriptionEditor } from "./RichDescriptionEditor";
 import { toast } from "sonner";
 
@@ -48,176 +44,30 @@ interface AiSuggestion {
   improvedDescription: string;
   suggestedQuantity: number | null;
   confidence: "high" | "medium" | "low";
-  priceSource: "listino" | "storico" | "mercato";
+  priceSource: "storico" | "mercato";
   priceRange: { min: number; max: number } | null;
   reasoning: string;
-  matchedFromPriceList: boolean;
 }
 
 const SOURCE_LABELS: Record<AiSuggestion["priceSource"], string> = {
-  listino: "dal listino",
-  storico: "dallo storico",
+  storico: "dai tuoi preventivi",
   mercato: "prezzo di mercato",
 };
 
-interface SaveToListinoModalProps {
-  item: ItemWithImages;
-  categories: string[];
-  onClose: () => void;
-  onSaved: () => void;
-}
-
-function SaveToListinoModal({ item, categories, onClose, onSaved }: SaveToListinoModalProps) {
-  const [form, setForm] = useState({
-    description: toPlainText(item.description),
-    unitOfMeasure: item.unitOfMeasure,
-    unitPrice: String(item.unitPrice),
-    category: canonicalCategory(null, toPlainText(item.description)),
-    subcategory: "",
-    notes: "",
-  });
-  const [saving, setSaving] = useState(false);
-  const [similar, setSimilar] = useState<PriceListItem[]>([]);
-
-  useEffect(() => {
-    fetch("/api/price-list/check-similar", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ description: toPlainText(item.description) }),
-    })
-      .then((r) => r.json())
-      .then((d) => setSimilar(d.similar ?? []))
-      .catch(() => {});
-  }, [item.description]);
-
-  async function handleSave() {
-    setSaving(true);
-    const res = await fetch("/api/price-list", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        description: form.description,
-        unitOfMeasure: form.unitOfMeasure,
-        unitPrice: form.unitPrice,
-        category: form.category,
-        subcategory: form.subcategory.trim() || null,
-        notes: form.notes || null,
-      }),
-    });
-    setSaving(false);
-    if (res.ok) {
-      toast.success("Voce salvata nel listino");
-      onSaved();
-    } else {
-      toast.error("Errore durante il salvataggio");
-    }
-  }
-
-  return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Salva nel listino prezzi</DialogTitle>
-        </DialogHeader>
-        <div className="space-y-4">
-          {similar.length > 0 && (
-            <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800 space-y-1">
-              <p className="font-medium">Attenzione: voci simili già nel listino:</p>
-              {similar.map((s) => (
-                <div key={s.id} className="pl-2">
-                  &quot;{s.description}&quot; — €{s.unitPrice}/{s.unitOfMeasure}
-                </div>
-              ))}
-            </div>
-          )}
-          <div className="space-y-1.5">
-            <Label>Descrizione</Label>
-            <textarea
-              value={form.description}
-              onChange={(e) => setForm({ ...form, description: e.target.value })}
-              rows={2}
-              className="w-full rounded-lg border border-input bg-card px-3 py-2 text-base shadow-2xs resize-none focus:outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring md:text-[15.5px]"
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label>U.M.</Label>
-              <Select
-                value={form.unitOfMeasure}
-                onValueChange={(v) => setForm({ ...form, unitOfMeasure: v })}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {UNIT_OF_MEASURES.map((um) => (
-                    <SelectItem key={um} value={um} >{um}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label>Prezzo unitario</Label>
-              <Input
-                type="number"
-                value={form.unitPrice}
-                onChange={(e) => setForm({ ...form, unitPrice: e.target.value })}
-                step="0.01"
-              />
-            </div>
-          </div>
-          <div className="space-y-1.5">
-            <Label>Categoria</Label>
-            <Select
-              value={form.category}
-              onValueChange={(v) => setForm({ ...form, category: v })}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {(categories.length ? categories : CATALOG.map((c) => c.name)).map((c) => (
-                  <SelectItem key={c} value={c} >{c}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-1.5">
-            <Label>Sottocategoria (opzionale)</Label>
-            <Input
-              value={form.subcategory}
-              onChange={(e) => setForm({ ...form, subcategory: e.target.value })}
-              placeholder="Es: Gres porcellanato"
-            />
-            <p className="text-xs text-muted-foreground">Il codice viene assegnato in automatico dal catalogo.</p>
-          </div>
-        </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Annulla</Button>
-          <Button onClick={handleSave} disabled={saving || !form.description}>
-            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <BookmarkPlus className="w-4 h-4" />}
-            Salva nel listino
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 /**
- * Dropdown autocomplete del listino reso via portal su <body>, con
+ * Tendina «Dai preventivi passati» resa via portal su <body>, con
  * posizionamento fixed che si ribalta verso l'alto quando non c'è spazio sotto.
  * Così non viene MAI tagliato dall'overflow della sezione/card contenitrice.
  */
-function ListinoAutocomplete({
+function PastItemsDropdown({
   anchorRef,
   items,
   onPick,
   onDisable,
 }: {
   anchorRef: React.RefObject<HTMLElement | null>;
-  items: PriceListItem[];
-  onPick: (p: PriceListItem) => void;
+  items: PastItem[];
+  onPick: (p: PastItem) => void;
   onDisable: () => void;
 }) {
   const [pos, setPos] = useState<{ left: number; top: number; width: number; flipUp: boolean } | null>(null);
@@ -232,7 +82,7 @@ function ListinoAutocomplete({
         return;
       }
       const r = el.getBoundingClientRect();
-      const estHeight = Math.min(items.length * 36 + 30, 240);
+      const estHeight = Math.min(items.length * 50 + 30, 240);
       const spaceBelow = window.innerHeight - r.bottom;
       const flipUp = spaceBelow < estHeight && r.top > spaceBelow;
       setPos({
@@ -265,7 +115,7 @@ function ListinoAutocomplete({
       }}
     >
       <div className="px-3 py-1.5 text-muted-foreground font-medium bg-muted sticky top-0 flex items-center justify-between gap-2">
-        <span>Dal listino:</span>
+        <span>Dai preventivi passati</span>
         <button
           type="button"
           onMouseDown={(e) => {
@@ -273,7 +123,7 @@ function ListinoAutocomplete({
             onDisable();
           }}
           className="flex items-center gap-1 font-normal text-[12px] hover:text-foreground"
-          title="Non mostrare più il listino mentre scrivi (riattivabile da Impostazioni)"
+          title="Non mostrare più le voci simili mentre scrivi (riattivabile da Impostazioni)"
         >
           <EyeOff className="w-3 h-3" /> Non mostrare più
         </button>
@@ -288,11 +138,17 @@ function ListinoAutocomplete({
           }}
           className="w-full text-left px-3 py-2 hover:bg-muted/40 flex items-center justify-between gap-2"
         >
-          <span className="flex-1 truncate">
-            {p.code && <span className="font-mono text-violet-500 mr-1">{p.code}</span>}
-            {p.description}
+          <span className="min-w-0 flex-1">
+            <span className="block truncate">{p.text}</span>
+            <span className="block truncate text-[11px] text-muted-foreground">
+              {[p.clientName, p.quoteCode, formatDate(p.quoteDate), p.count > 1 ? `in ${p.count} preventivi` : null]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
           </span>
-          <span className="shrink-0 text-muted-foreground">{p.unitOfMeasure} €{p.unitPrice}</span>
+          <span className="shrink-0 text-muted-foreground tabular-nums">
+            {formatCurrency(p.unitPrice)} / {p.unitOfMeasure}
+          </span>
         </button>
       ))}
     </div>,
@@ -330,7 +186,7 @@ interface LineItemProps {
   item: ItemWithImages;
   itemNumber: string;
   quoteId: string;
-  priceListItems?: PriceListItem[];
+  pastItems?: PastItem[];
   onUpdate: (patch: Partial<ItemWithImages>) => void;
   onDelete: () => void;
   onDuplicate: () => void;
@@ -340,7 +196,7 @@ export function LineItem({
   item,
   itemNumber,
   quoteId,
-  priceListItems = [],
+  pastItems = [],
   onUpdate,
   onDelete,
   onDuplicate,
@@ -371,12 +227,12 @@ export function LineItem({
   const isDesktop = useMediaQuery("(min-width: 768px)", true);
 
   // Preferenze personali (Impostazioni → Assistenza alla scrittura)
-  const [listinoEnabled, setListinoEnabled] = useEditorPref("listinoAutocomplete");
+  const [similarEnabled, setSimilarEnabled] = useEditorPref("listinoAutocomplete");
   const [aiEnabled, setAiEnabled] = useEditorPref("aiPriceSuggestions");
 
   // Autocomplete state
   const [showAutocomplete, setShowAutocomplete] = useState(false);
-  const [autocompleteItems, setAutocompleteItems] = useState<PriceListItem[]>([]);
+  const [autocompleteItems, setAutocompleteItems] = useState<PastItem[]>([]);
 
   // AI state
   const [aiLoading, setAiLoading] = useState(false);
@@ -386,10 +242,6 @@ export function LineItem({
   const [suggestionExpanded, setSuggestionExpanded] = useState(false);
   const aiDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastAiCallRef = useRef<number>(0);
-
-  // Save to listino
-  const [showSaveModal, setShowSaveModal] = useState(false);
-  const [listinoCategories, setListinoCategories] = useState<string[]>([]);
 
   const {
     attributes,
@@ -406,19 +258,9 @@ export function LineItem({
     opacity: isDragging ? 0.5 : 1,
   };
 
-  /** Voci del listino che contengono almeno una parola del testo scritto. */
-  function matchListino(plain: string) {
-    if (!listinoEnabled || plain.length < 3 || priceListItems.length === 0) {
-      setShowAutocomplete(false);
-      return;
-    }
-    const words = plain.toLowerCase().split(/\s+/).filter((w) => w.length > 2);
-    const matches = priceListItems
-      .filter((p) => {
-        const desc = p.description.toLowerCase();
-        return words.some((w) => desc.includes(w));
-      })
-      .slice(0, 5);
+  /** Le voci già scritte più simili al testo. */
+  function matchPastItems(plain: string) {
+    const matches = similarEnabled && plain.length >= 3 ? similarPastItems(pastItems, plain) : [];
     setAutocompleteItems(matches);
     setShowAutocomplete(matches.length > 0);
   }
@@ -429,20 +271,20 @@ export function LineItem({
     setAiSuggestion(null);
     setSuggestionExpanded(false);
 
-    // Listino e AI lavorano sul testo in chiaro, senza marcatori di formato.
+    // Voci simili e AI lavorano sul testo in chiaro, senza marcatori di formato.
     const plain = toPlainText(value);
-    matchListino(plain);
+    matchPastItems(plain);
     if (!isViewer) {
       scheduleAiSuggest(plain);
     }
   }
 
-  function disableListino() {
-    setListinoEnabled(false);
+  function disableSimilar() {
+    setSimilarEnabled(false);
     setShowAutocomplete(false);
-    toast("Listino nascosto durante la scrittura", {
+    toast("Voci simili nascoste durante la scrittura", {
       description: "Puoi riattivarlo da Impostazioni → Assistenza alla scrittura.",
-      action: { label: "Annulla", onClick: () => setListinoEnabled(true) },
+      action: { label: "Annulla", onClick: () => setSimilarEnabled(true) },
     });
   }
 
@@ -457,11 +299,11 @@ export function LineItem({
     });
   }
 
-  function applyFromListino(p: PriceListItem) {
+  function applyPastItem(p: PastItem) {
     onUpdate({
       description: p.description,
       unitOfMeasure: p.unitOfMeasure,
-      unitPrice: parseFloat(p.unitPrice),
+      unitPrice: p.unitPrice,
     });
     setShowAutocomplete(false);
     setAiSuggestion(null);
@@ -562,17 +404,11 @@ export function LineItem({
     setSuggestionExpanded(false);
   }
 
-  async function openSaveToListino() {
-    const res = await fetch("/api/price-list/categories");
-    if (res.ok) setListinoCategories(await res.json());
-    setShowSaveModal(true);
-  }
-
   const showAiBanner =
     !!aiSuggestion &&
     aiEnabled &&
     !suggestionIgnored &&
-    !(showAutocomplete && listinoEnabled) &&
+    !(showAutocomplete && similarEnabled) &&
     !isViewer;
 
   const descriptionBlock = (isMobile: boolean) => (
@@ -585,7 +421,7 @@ export function LineItem({
             onChange={handleDescriptionChange}
             readOnly={isViewer}
             minHeightClass={isMobile ? "min-h-[44px]" : "min-h-7"}
-            onFocus={() => matchListino(plainDescription)}
+            onFocus={() => matchPastItems(plainDescription)}
             onBlur={() => setTimeout(() => setShowAutocomplete(false), 200)}
             onEscape={() => setShowAutocomplete(false)}
           />
@@ -608,12 +444,12 @@ export function LineItem({
       </div>
 
       {/* Autocomplete dropdown (portal: non viene tagliato dalla card) */}
-      {listinoEnabled && showAutocomplete && autocompleteItems.length > 0 && (
-        <ListinoAutocomplete
+      {similarEnabled && showAutocomplete && autocompleteItems.length > 0 && (
+        <PastItemsDropdown
           anchorRef={descAnchorRef}
           items={autocompleteItems}
-          onPick={applyFromListino}
-          onDisable={disableListino}
+          onPick={applyPastItem}
+          onDisable={disableSimilar}
         />
       )}
 
@@ -730,15 +566,6 @@ export function LineItem({
           )}
           {!isViewer && (
             <>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-6 w-6"
-                onClick={openSaveToListino}
-                title="Salva nel listino"
-              >
-                <BookmarkPlus className="w-3.5 h-3.5 text-muted-foreground" />
-              </Button>
               <Button variant="ghost" size="icon" className="h-6 w-6" onClick={onDuplicate}>
                 <Copy className="w-3.5 h-3.5 text-muted-foreground" />
               </Button>
@@ -855,15 +682,6 @@ export function LineItem({
             )}
             {!isViewer && (
               <>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-11 w-11"
-                  onClick={openSaveToListino}
-                  title="Salva nel listino"
-                >
-                  <BookmarkPlus className="w-4 h-4 text-muted-foreground" />
-                </Button>
                 <Button variant="ghost" size="icon" className="h-11 w-11" onClick={onDuplicate}>
                   <Copy className="w-4 h-4 text-muted-foreground" />
                 </Button>
@@ -900,9 +718,7 @@ export function LineItem({
             </span>
             <span
               className={`px-1.5 py-0.5 rounded-sm text-[11px] font-medium ${
-                aiSuggestion!.priceSource === "listino"
-                  ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300"
-                  : aiSuggestion!.priceSource === "storico"
+                aiSuggestion!.priceSource === "storico"
                   ? "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
                   : "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
               }`}
@@ -984,15 +800,6 @@ export function LineItem({
           quoteId={quoteId}
           onClose={() => setShowImages(false)}
           onUpdate={(images) => onUpdate({ images })}
-        />
-      )}
-
-      {showSaveModal && (
-        <SaveToListinoModal
-          item={item}
-          categories={listinoCategories}
-          onClose={() => setShowSaveModal(false)}
-          onSaved={() => setShowSaveModal(false)}
         />
       )}
     </div>

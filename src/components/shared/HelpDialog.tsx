@@ -26,7 +26,7 @@ type Msg = { role: "user" | "assistant"; content: string };
 const SUGGESTIONS = [
   "Come creo un lavoro extra?",
   "Come mando il preventivo al cliente da firmare?",
-  "Come funziona il riordino del listino?",
+  "Come ritrovo una voce già scritta?",
   "Come preparo una lettera per i condòmini?",
 ];
 

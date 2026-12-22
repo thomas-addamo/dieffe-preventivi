@@ -88,7 +88,7 @@ export async function GET(req: NextRequest) {
     const system = `Sei l'assistente di Dieffe Preventivi, l'app con cui l'impresa edile Dieffe Ristrutturazioni (Torino) prepara i preventivi.
 Scrivi per la dashboard dell'utente un breve messaggio di benvenuto in italiano, caldo ma professionale, adatto al momento della giornata e al lavoro in un'impresa edile (cantieri, clienti, preventivi). Non ripetere il saluto ("Buongiorno, X" è già mostrato).
 - "message": 1-2 frasi (max 220 caratteri) che motivano e indicano la priorità del momento in base ai dati.
-- "tips": 2 consigli brevi e concreti (max 110 caratteri ciascuno) su cosa fare ora nell'app o con i clienti (es. sollecitare, completare una bozza, usare il listino, i lavori extra, le comunicazioni).
+- "tips": 2 consigli brevi e concreti (max 110 caratteri ciascuno) su cosa fare ora nell'app o con i clienti (es. sollecitare, completare una bozza, i lavori extra, le comunicazioni).
 Non inventare dati che non sono nel contesto. Rispondi SOLO con JSON: {"message":"...","tips":["...","..."]}`;
     try {
       const out = await generateAIJson<{ message?: string; tips?: string[] }>(system, facts, 9000, 400);

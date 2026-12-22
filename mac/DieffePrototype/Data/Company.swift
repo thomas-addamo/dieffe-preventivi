@@ -63,7 +63,7 @@ final class WritingPrefs {
     static let shared = WritingPrefs()
     static let delays = [1, 2, 3, 5, 10]
 
-    /// La tendina «Dal listino» mentre si scrive una voce.
+    /// La tendina «Dai preventivi passati» mentre si scrive una voce.
     var showsPriceMatches: Bool { didSet { save(showsPriceMatches, "writing.priceMatches") } }
     var suggestsPrices: Bool { didSet { save(suggestsPrices, "writing.priceSuggestions") } }
     var correctsTitle: Bool { didSet { save(correctsTitle, "writing.correctsTitle") } }

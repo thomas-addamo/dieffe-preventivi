@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Security
 
@@ -35,6 +36,23 @@ enum SessionStore {
     }
 
     static func clear(_ source: DataSource) { SecItemDelete(query(source) as CFDictionary) }
+
+    /// La chiave della copia dei dati su questo Mac (`Shelf`): si crea la prima volta.
+    static func localKey(_ source: DataSource) -> SymmetricKey? {
+        var item = query(source)
+        item[kSecAttrAccount as String] = "\(source.rawValue).copia"
+        var search = item
+        search[kSecReturnData as String] = true
+        var found: CFTypeRef?
+        let status = SecItemCopyMatching(search as CFDictionary, &found)
+        if status == errSecSuccess, let data = found as? Data { return SymmetricKey(data: data) }
+        // Se il Portachiavi non risponde si fa senza copia: non si butta quella che c'è.
+        guard status == errSecItemNotFound else { return nil }
+        let key = SymmetricKey(size: .bits256)
+        item[kSecValueData as String] = key.withUnsafeBytes { Data($0) }
+        item[kSecAttrLabel as String] = "Dieffe, copia dei dati"
+        return SecItemAdd(item as CFDictionary, nil) == errSecSuccess ? key : nil
+    }
 
     private static func query(_ source: DataSource) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,

@@ -30,7 +30,7 @@ const CONTENT_CLASS =
 interface Props {
   value: string;
   onChange: (value: string) => void;
-  /** Riceve il wrapper, usato per ancorare la tendina del listino. */
+  /** Riceve il wrapper, usato per ancorare la tendina delle voci simili. */
   anchorRef?: Ref<HTMLDivElement>;
   readOnly?: boolean;
   placeholder?: string;
@@ -61,7 +61,7 @@ export function RichDescriptionEditor({
     cb.current = { onChange, onFocus, onBlur, onEscape };
   });
   // Ultimo valore emesso dall'editor: distingue le modifiche esterne
-  // (listino, suggerimento AI, "migliora") da quelle digitate qui.
+  // (voce simile, suggerimento AI, "migliora") da quelle digitate qui.
   const lastEmitted = useRef(value);
 
   const editor = useEditor(

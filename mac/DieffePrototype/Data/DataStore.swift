@@ -31,15 +31,6 @@ final class DataStore {
     var mySessionID = ""
     /// «Visualizza come»: l'utente con i cui occhi si guarda l'app.
     var viewedUserID: String? { didSet { showBadgeInDock() } }
-    /// Il listino, sempre nell'ordine del catalogo (`setPrices`).
-    var prices: [PriceItem] = []
-    /// Voci salvate nel listino da un preventivo: id della voce → id nel listino.
-    var savedPrices: [String: String] = [:]
-    /// Quelle di `savedPrices` che nel listino prima non c'erano: togliendo il segnalibro si tolgono.
-    @ObservationIgnored var learnedPrices: Set<String> = []
-    /// Dopo quanti mesi senza uso il riordino elimina una voce.
-    var priceRetention = 12
-    var priceReport: TidyReport?
     /// Il riassunto del giorno dell'assistente.
     var briefing: Briefing?
 
@@ -52,8 +43,14 @@ final class DataStore {
     // Vedi LiveStore.swift.
     @ObservationIgnored var lastWrite: Task<Void, Never>?
     @ObservationIgnored var pendingWrites = 0
+    /// Quante modifiche sono partite finora: una lettura cominciata prima di una modifica è già vecchia.
+    @ObservationIgnored var writes = 0
     @ObservationIgnored var needsReload = false
     @ObservationIgnored var lastLoad = Date.distantPast
+    /// Di quando sono i dati che si vedono.
+    var dataDate: Date?
+    /// Qualcosa è cambiato dall'ultima lettura completa.
+    @ObservationIgnored var hasNews = false
     /// Cambia a ogni accesso: le risposte in ritardo di prima si buttano.
     @ObservationIgnored private(set) var visit = 0
     /// Id provvisori → id del server, per ciò che si è appena creato.
@@ -69,12 +66,16 @@ final class DataStore {
         editors = [:]
         trashedContents = [:]
         serverIDs = [:]
-        savedPrices = [:]
-        learnedPrices = []
         briefing = nil
         viewedUserID = nil
         lastLoad = .distantPast
+        dataDate = nil
+        hasNews = false
         needsReload = false
+        // La coda di prima si ferma da sola: qui si riparte da zero.
+        lastWrite = nil
+        pendingWrites = 0
+        Connection.shared.reset()
         let isDemo = !isLive
         users = isDemo ? SampleAdmin.users : []
         myUserID = isDemo ? "u1" : ""
@@ -92,9 +93,6 @@ final class DataStore {
         sessions = isDemo ? SampleAdmin.sessions : []
         audit = isDemo ? SampleAdmin.audit : []
         notifications = isDemo ? SampleNotifications.all : []
-        prices = isDemo ? SamplePrices.all : []
-        priceReport = isDemo ? SamplePrices.report : nil
-        priceRetention = 12
         company = isDemo ? .sample : CompanySettings()
         counters = isDemo ? [2026: 118] : [:]
         if isDemo { briefing = Briefing(message: SampleData.briefing) }
@@ -117,6 +115,12 @@ final class DataStore {
     /// Un preventivo appena arrivato dal server.
     func adopt(_ detail: Wire.Detail) {
         editors[detail.id] = QuoteEditorModel(detail.quote, store: self, sync: QuoteSync(detail))
+        loadedEditors += 1
+    }
+
+    /// Dalla copia su questo Mac, con le modifiche che aspettano di partire.
+    func adopt(_ kept: Shelf.Kept) {
+        editors[kept.saved.id] = QuoteEditorModel(kept.draft ?? kept.saved, store: self, sync: QuoteSync(kept))
         loadedEditors += 1
     }
 

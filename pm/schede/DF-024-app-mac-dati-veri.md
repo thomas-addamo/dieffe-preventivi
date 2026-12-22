@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Stato** | 🔧 In corso (dal 2026-12-22): fatto e provato sulla copia, Thomas deve provarlo |
+| **Stato** | 🔧 In corso (dal 2026-12-22): installata sul Mac di Thomas con i dati veri, da usare |
 | **Tipo** | ⚙️ Tecnico |
 | **Priorità** | P1 |
 | **Taglia · Rischio** | XL · alto (scrive su preventivi, SAL, utenti) |
@@ -18,7 +18,7 @@
 Thomas ha chiesto tutto insieme: questa scheda collega **tutte** le pagine (anche la parte «dati» di DF-025 → DF-029), nel progetto `mac/DieffePrototype`. Il pacchetto condiviso con l'iPhone (DieffeKit) **non** è stato fatto: l'app iPhone non è stata toccata. Resta una proposta, da decidere più avanti.
 
 ## 3. Com'è fatta
-- **Tre origini dei dati**, scelte nella pagina di accesso delle versioni di prova: *Copia di prova* (`localhost:3847`, si modifica tutto), *Dati veri* (produzione, **sola lettura**: ogni scrittura si ferma dentro l'app, `Server.respond`), *Dimostrazione* (dati inventati). L'app pubblicata userà solo i dati veri, in scrittura.
+- **App installata (Release)**: solo dati veri, in scrittura, collegata al server online (decisione di Thomas del 2026-12-22). **Versioni di prova (Debug)**: tre origini scelte all'accesso: *Copia di prova* (`localhost:3847`, si modifica tutto), *Dati veri* (produzione, **sola lettura**: ogni scrittura si ferma dentro l'app, `Server.respond`), *Dimostrazione* (dati inventati).
 - **Accesso**: email e password, password nuova obbligatoria, attesa e «server non risponde». La sessione sta nel Portachiavi, una per origine.
 - **Blocco con Touch ID** (o password del Mac), all'apertura e dopo 5 minuti: spento in partenza, si accende in Impostazioni › Profilo. Copre tutte le finestre, barra compresa.
 - **Scrivere**: la modifica si vede subito, poi parte, una alla volta e in ordine. Se il server la rifiuta un avviso lo dice e si rilegge tutto. L'editor manda solo le differenze (`QuoteSync`); senza rete tiene tutto e riprova da solo; chiudendo l'app si aspetta il salvataggio.
@@ -34,6 +34,15 @@ Thomas ha chiesto tutto insieme: questa scheda collega **tutte** le pagine (anch
 - `generateQuoteCode` salta i numeri già usati.
 
 **Sono sul ramo `dev`, non online**: finché non si pubblica, con «Dati veri» Sessioni attive e Audit log restano vuoti e l'IA dell'Aiuto usa la guida del sito.
+
+### Senza connessione (2026-12-22)
+- Una copia cifrata dei dati (elenchi, tutti i preventivi, cantieri) sta sul Mac: chiave nel Portachiavi, si cancella uscendo dall'account; niente si conserva con «Visualizza come».
+- L'app si apre lo stesso e lo dice in fondo alla barra laterale. I preventivi si salvano sul Mac anche chiudendo l'app; le altre modifiche aspettano in coda finché l'app è aperta. Al ritorno parte tutto da solo.
+- Servono per forza il server: creare un preventivo, PDF, email, IA.
+- Due persone sullo stesso preventivo: chi torna in linea manda solo ciò che ha cambiato; sullo stesso campo vince l'ultimo che salva.
+
+### Con il server online di oggi (4.16.1)
+- Una voce spostata in un'altra sezione lì resterebbe in quella vecchia: l'app se ne accorge e la rimette al posto giusto (`QuoteSync.checkSections`). Se ha foto non si può ancora spostare, e lo dice.
 
 ## 4. Analisi del database
 Nessuna colonna, tabella o migrazione. Produzione: solo letture.
@@ -54,16 +63,19 @@ Nessuna colonna, tabella o migrazione. Produzione: solo letture.
 - [x] Accesso (funzione), password sbagliata, password nuova, uscita, «Visualizza come» e ritorno. Touch ID: provato da Thomas.
 - [x] Server: `tsc` pulito, 30 test su 30.
 
-Trovati e corretti: ribloccare un preventivo chiudeva l'app; il blocco restava sotto la pagina; le ultime parole scritte si perdevano mandando subito il preventivo nel cestino.
+- [x] Senza connessione: caduta mentre si scrive, coda, chiusura forzata, riapertura senza server, ritorno. Prova di scrittura completa ripetuta con il comportamento del server online.
+- [x] Versione installata: si avvia, firma valida, raggiunge il server vero. La pagina di accesso la vede Thomas.
+
+Trovati e corretti: una rilettura già in corso poteva coprire una modifica appena fatta; ribloccare un preventivo chiudeva l'app; il blocco restava sotto la pagina; le ultime parole scritte si perdevano mandando subito il preventivo nel cestino.
 
 **Non provati**: scrivere la password nel campo (la inserisce una persona); IA, invio di foto, documenti ed email (la copia non ha le chiavi, apposta); due persone sullo stesso preventivo; lettura dei dati di produzione dall'app.
 
 ## 7. Limiti noti
 - Una voce eliminata e poi ripresa con Annulla perde le sue foto.
-- Importazione del listino: il server divide i CSV solo con la virgola.
 - Eliminare un utente che ha creato preventivi: il server risponde con un errore poco chiaro.
 
 ## 8. Registro
 | Data | Cosa |
 |---|---|
 | 2026-12-22 | Presa in carico, costruita e provata sulla copia |
+| 2026-12-22 | Senza connessione; «Dieffe» 5.0.0 installata solo sul Mac di Thomas, dati veri in scrittura |

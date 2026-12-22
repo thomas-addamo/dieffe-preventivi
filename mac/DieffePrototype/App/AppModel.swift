@@ -3,7 +3,7 @@ import SwiftUI
 /// Le sezioni della barra laterale (PROGETTO.md §3.1), nell'ordine in cui compaiono.
 enum AppSection: String, CaseIterable, Identifiable, Hashable {
     case home, preventivi, extra, clienti, cantieri
-    case listino, comunicazioni, statistiche
+    case comunicazioni, statistiche
     case utenti, sessioni, audit, notifica
     case cestino
 
@@ -18,7 +18,7 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
     var group: Group {
         switch self {
         case .home, .preventivi, .extra, .clienti, .cantieri: .lavoro
-        case .listino, .comunicazioni, .statistiche, .cestino: .strumenti
+        case .comunicazioni, .statistiche, .cestino: .strumenti
         case .utenti, .sessioni, .audit, .notifica: .admin
         }
     }
@@ -30,7 +30,6 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
         case .extra: "Lavori extra"
         case .clienti: "Clienti"
         case .cantieri: "Cantieri"
-        case .listino: "Listino"
         case .comunicazioni: "Comunicazioni"
         case .statistiche: "Statistiche"
         case .utenti: "Utenti"
@@ -60,7 +59,6 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
         case .extra: "doc.badge.plus"
         case .clienti: "person.2"
         case .cantieri: "hammer"
-        case .listino: "list.bullet.rectangle"
         case .comunicazioni: "envelope"
         case .statistiche: "chart.bar"
         case .cestino: "trash"
@@ -71,7 +69,7 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    /// ⌘1…⌘8, come nel menu dell'app Electron di oggi.
+    /// ⌘1…⌘7.
     var shortcut: KeyEquivalent? {
         switch self {
         case .home: "1"
@@ -79,9 +77,8 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
         case .extra: "3"
         case .clienti: "4"
         case .cantieri: "5"
-        case .listino: "6"
-        case .comunicazioni: "7"
-        case .statistiche: "8"
+        case .comunicazioni: "6"
+        case .statistiche: "7"
         case .cestino: nil
         default: nil
         }
@@ -152,19 +149,6 @@ final class AppModel {
     var siteTab: SiteTab = .progress
     /// Un messaggio breve che la pagina Cantieri mostra appena si apre.
     var sitesMessage: String?
-    /// Il foglio del listino: una voce, l'importazione o l'ultimo riordino.
-    var priceSheet: PriceSheet?
-    /// La voce appena salvata: l'elenco la evidenzia e la porta sullo schermo.
-    var savedPrice: String?
-    /// Un messaggio breve della pagina Listino.
-    var priceMessage: String?
-    /// Le categorie chiuse nel catalogo.
-    var collapsedPrices: Set<String> = []
-    var priceQuestion = ""
-    var priceSearch: PriceSearch?
-    var isAskingPrices = false
-    /// Chiesto dal menu Strumenti: ci pensa la pagina Listino appena c'è.
-    var priceTask: PriceTask?
     var statsPeriod = StatsPeriod.year
     /// Le comunicazioni: la lettera sul tavolo e il foglio dell'archivio.
     let letters: LetterDesk
@@ -305,18 +289,6 @@ final class AppModel {
         clientSheet = .init(start: .new)
     }
 
-    /// Dal menu File, come oggi: si va nel Listino e si apre il foglio.
-    func startNewPrice() {
-        select(.listino)
-        priceSheet = .new(category: nil)
-    }
-
-    func startPriceTask(_ task: PriceTask) {
-        select(.listino)
-        searchText = ""
-        priceTask = task
-    }
-
     func openSite(_ id: String, tab: SiteTab = .progress) {
         siteTab = tab
         selection = .site(id)
@@ -393,11 +365,6 @@ final class AppModel {
             guard !store.clients.isEmpty else { return "" }
             return Format.count(linked.count, "preventivo collegato", "preventivi collegati")
                 + " · \(Format.currencyWhole(accepted)) accettati"
-        case .listino:
-            let active = store.activePrices
-            guard !active.isEmpty else { return "" }
-            return Format.count(active.count, "voce attiva", "voci attive")
-                + " in " + Format.count(Set(active.map(\.category)).count, "categoria", "categorie")
         case .cantieri:
             let sites = store.siteEntries
             guard !sites.isEmpty else { return "" }

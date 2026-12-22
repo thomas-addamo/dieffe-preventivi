@@ -19,6 +19,22 @@ final class QuoteSync {
         places = detail.places
     }
 
+    init(_ kept: Shelf.Kept) {
+        id = kept.saved.id
+        saved = kept.saved
+        places = kept.places
+    }
+
+    /// Mette da parte su questo Mac il preventivo, con quello che non è ancora partito.
+    func keepOnMac(_ quote: EditorQuote) {
+        var draft = quote
+        // Stato e blocco hanno le loro richieste: qui contano solo i contenuti.
+        draft.status = saved.status
+        draft.isLocked = saved.isLocked
+        draft.lockOverride = saved.lockOverride
+        Shelf.shared.keep(.init(saved: saved, places: places, draft: isSaved(quote) ? nil : draft))
+    }
+
     func isSaved(_ quote: EditorQuote) -> Bool {
         header(quote, changedFrom: saved).isEmpty && quote.sections.map(Self.content) == saved.sections.map(Self.content)
     }
@@ -100,6 +116,8 @@ final class QuoteSync {
         }
         guard !changed.isEmpty else { return }
         try await upsert("items", changed.map { $0.item.json(section: $0.section, order: $0.place) })
+        let moved = changed.filter { change in known[change.item.id].map { $0.section != change.section } ?? false }
+        if !moved.isEmpty { try await checkSections(moved, in: quote) }
         let ids = Set(changed.map(\.item.id))
         for index in saved.sections.indices {
             saved.sections[index].items.removeAll { ids.contains($0.id) }
@@ -107,6 +125,27 @@ final class QuoteSync {
         }
         for change in changed { places[change.item.id] = change.place }
     }
+
+    /// Il server ha spostato davvero le voci nella nuova sezione? Le versioni fino alla
+    /// 4.16.1 le lasciano nella vecchia: lì si tolgono e si rimettono al posto giusto.
+    private func checkSections(_ moved: [(section: String, place: Int, item: EditorItem)], in quote: EditorQuote) async throws {
+        guard !Self.serverMovesItems else { return }
+        let detail = try await Server.shared.get(path, as: Wire.Detail.self)
+        let places = Dictionary(detail.sections.flatMap { section in section.items.map { ($0.id, section.id) } }, uniquingKeysWith: { a, _ in a })
+        let stuck = moved.filter { places[$0.item.id] != $0.section }
+        guard !stuck.isEmpty else { return Self.serverMovesItems = true }
+        guard stuck.allSatisfy({ $0.item.images.isEmpty }) else {
+            throw ServerError.message("Una voce con le foto non si può ancora spostare in un'altra sezione: rimettila dov'era.", status: 0)
+        }
+        // Se si interrompe a metà, qui c'è ancora tutto.
+        keepOnMac(quote)
+        for change in stuck {
+            try await delete("items/\(change.item.id)")
+            try await upsert("items", [change.item.json(section: change.section, order: change.place)])
+        }
+    }
+
+    private static var serverMovesItems = false
 
     /// Uno solo con POST, tanti insieme con PUT (al massimo 200 alla volta).
     private func upsert(_ kind: String, _ list: [JSON]) async throws {

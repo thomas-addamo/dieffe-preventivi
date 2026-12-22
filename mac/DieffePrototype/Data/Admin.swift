@@ -213,7 +213,7 @@ struct NoticeDraft: Equatable {
     /// Le pagine dell'app che una notifica può aprire, con il loro indirizzo sul server.
     static let pages: [(name: String, path: String)] = [
         ("Home", "/dashboard"), ("Preventivi", "/preventivi"), ("Lavori extra", "/lavori-extra"), ("Clienti", "/clienti"),
-        ("Cantieri", "/cantieri"), ("Listino", "/listino"), ("Comunicazioni", "/comunicazioni"),
+        ("Cantieri", "/cantieri"), ("Comunicazioni", "/comunicazioni"),
     ]
 
     var kind = NoticeKind.feature
@@ -380,7 +380,7 @@ extension AppModel {
         if sent.userID == nil || sent.userID == currentUser.id { incomingNotice = sent }
     }
 
-    /// Apre la pagina di un indirizzo del server («/listino», «/preventivi/q3», «/cantieri/…»).
+    /// Apre la pagina di un indirizzo del server («/clienti», «/preventivi/q3», «/cantieri/…»).
     func openPage(_ path: String) {
         let parts = path.split(separator: "/").map(String.init)
         if parts.count == 2, parts[0] == "preventivi", quote(parts[1]) != nil { return openQuote(parts[1]) }
@@ -448,7 +448,6 @@ enum SampleAdmin {
         func change(_ name: String, _ value: String) -> AuditRecord.Change { .init(name: name, value: value) }
         let events: [(Double, String, String?, String, [AuditRecord.Change])] = [
             (0.1, "quote.locked", "u1", "P-2026-117", [change("Motivo", "Firma del cliente in arrivo")]),
-            (0.4, "price_list.maintenance", nil, "Listino", [change("Eliminate", "1"), change("Unite", "2"), change("Catalogate", "3")]),
             (0.6, "quote.extra_created", "u2", "P-2026-116-E2", [change("Preventivo", "P-2026-116")]),
             (1.1, "quote.voice_command", "u2", "P-2026-116", [change("Comando", "Aggiungi due punti luce in cucina")]),
             (2.0, "quote.deleted", "u1", "P-2026-109", [change("Titolo", "Rifacimento tetto e coibentazione")]),
@@ -469,11 +468,7 @@ enum SampleAdmin {
             (33.2, "quote.permanently_deleted", "u1", "P-2026-088", [change("Titolo", "Bozza vuota")]),
             (47.9, "site_deleted", "u1", "Magazzino di prova", [change("Foto eliminate", "4")]),
         ]
-        // Il riordino del listino passa ogni notte: riempie il registro come succede davvero.
-        let nights = (1..<30).map { day in
-            (Double(day) + 0.4, "price_list.maintenance", String?.none, "Listino", [change("Eliminate", "\(day % 3)"), change("Unite", "\(day % 2)")])
-        }
-        return (events + nights).sorted { $0.0 < $1.0 }.enumerated().map { index, event in
+        return events.sorted { $0.0 < $1.0 }.enumerated().map { index, event in
             AuditRecord(id: "a\(index)", date: ago(event.0), action: event.1, userID: event.2, subject: event.3,
                         entityID: "ev\(String(index * 7919 + 100_003, radix: 36))", changes: event.4)
         }

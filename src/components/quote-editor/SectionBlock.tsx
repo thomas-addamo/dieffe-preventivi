@@ -33,7 +33,7 @@ import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } 
 import { CSS } from "@dnd-kit/utilities";
 import { LineItem } from "./LineItem";
 import type { SectionWithItems, ItemWithImages } from "@/types";
-import type { PriceListItem } from "@/lib/db/schema";
+import type { PastItem } from "@/lib/past-items";
 import { cn } from "@/lib/utils";
 import { usePermissions } from "@/hooks/use-permissions";
 import { askConfirm } from "@/lib/native-dialog";
@@ -42,7 +42,7 @@ interface SectionBlockProps {
   section: SectionWithItems;
   sectionIndex: number;
   quoteId: string;
-  priceListItems?: PriceListItem[];
+  pastItems?: PastItem[];
   onUpdate: (patch: Partial<SectionWithItems>) => void;
   onDelete: () => void;
   onAddItem: () => void;
@@ -56,7 +56,7 @@ export function SectionBlock({
   section,
   sectionIndex,
   quoteId,
-  priceListItems = [],
+  pastItems = [],
   onUpdate,
   onDelete,
   onAddItem,
@@ -374,7 +374,7 @@ export function SectionBlock({
                     item={item}
                     itemNumber={`${section.code}.${idx + 1}`}
                     quoteId={quoteId}
-                    priceListItems={priceListItems}
+                    pastItems={pastItems}
                     onUpdate={(patch) => onUpdateItem(item.id, patch)}
                     onDelete={() => onDeleteItem(item.id)}
                     onDuplicate={() => onDuplicateItem(item.id)}

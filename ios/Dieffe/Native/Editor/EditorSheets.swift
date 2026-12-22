@@ -114,7 +114,7 @@ struct TotalsSummaryView: View {
 }
 
 /// Assistente AI edilizia (come src/components/quote-editor/AiChatAssistant.tsx,
-/// POST /api/ai/chat): risponde con i prezzi del listino e dei preventivi
+/// POST /api/ai/chat): risponde con i prezzi dei preventivi
 /// passati, e su richiesta cerca online.
 struct AIChatView: View {
     @Environment(\.dismiss) private var dismiss
@@ -186,7 +186,7 @@ struct AIChatView: View {
 
     private var intro: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Chiedi prezzi, quantità e lavorazioni: rispondo con il tuo listino e i preventivi passati.",
+            Label("Chiedi prezzi, quantità e lavorazioni: rispondo con i preventivi passati.",
                   systemImage: "sparkles")
                 .font(.df(.subheadline))
                 .foregroundStyle(.secondary)

@@ -1,7 +1,7 @@
 import Foundation
 
-/// Da dove arrivano i dati. Nelle versioni di prova si sceglie nella schermata di
-/// accesso; l'app pubblicata userà solo quelli veri.
+/// Da dove arrivano i dati. L'app installata usa solo quelli veri; nelle versioni di
+/// prova (Debug) si sceglie nella schermata di accesso, e quelli veri si guardano e basta.
 /// Per le prove da riga di comando: `-DieffeSource demo | copy | real`.
 enum DataSource: String, CaseIterable, Identifiable {
     /// Copia del database su questo Mac: si può modificare tutto.
@@ -14,9 +14,15 @@ enum DataSource: String, CaseIterable, Identifiable {
     static let key = "DieffeSource"
     var id: String { rawValue }
 
-    static var saved: DataSource {
-        UserDefaults.standard.string(forKey: key).flatMap(DataSource.init) ?? .copy
-    }
+    #if DEBUG
+    static let canChoose = true
+    static var saved: DataSource { UserDefaults.standard.string(forKey: key).flatMap(DataSource.init) ?? .copy }
+    var isReadOnly: Bool { self == .real }
+    #else
+    static let canChoose = false
+    static var saved: DataSource { .real }
+    var isReadOnly: Bool { false }
+    #endif
 
     var label: String {
         switch self {
@@ -47,7 +53,6 @@ enum DataSource: String, CaseIterable, Identifiable {
     }
 
     var isLive: Bool { self != .demo }
-    var isReadOnly: Bool { self == .real }
 }
 
 enum AppInfo {

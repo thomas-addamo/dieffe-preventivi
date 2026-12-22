@@ -22,7 +22,7 @@ struct LoginScreen: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .overlay(alignment: .bottom) {
             HStack(spacing: 14) {
-                if account.state != .loading { SourcePicker() }
+                if DataSource.canChoose, account.state != .loading { SourcePicker() }
                 Text("Versione \(AppInfo.version)").font(.df(.footnote)).foregroundStyle(.secondary)
             }
             .padding(.bottom, 22)

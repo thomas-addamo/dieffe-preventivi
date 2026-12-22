@@ -159,7 +159,7 @@ export function ImpostazioniClient({
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [aiSuggestEnabled, setAiSuggestEnabled] = useEditorPref("aiPriceSuggestions");
-  const [listinoEnabled, setListinoEnabled] = useEditorPref("listinoAutocomplete");
+  const [similarEnabled, setSimilarEnabled] = useEditorPref("listinoAutocomplete");
   const [acTitle, setAcTitle] = useEditorPref("autoCorrectTitle");
   const [acDescriptions, setAcDescriptions] = useEditorPref("autoCorrectDescriptions");
   const [acNotes, setAcNotes] = useEditorPref("autoCorrectNotes");
@@ -371,13 +371,13 @@ export function ImpostazioniClient({
             </div>
             <div className="space-y-3">
               <SettingToggle
-                checked={listinoEnabled}
+                checked={similarEnabled}
                 onChange={(next) => {
-                  setListinoEnabled(next);
-                  toast.success(next ? "Voci del listino mostrate mentre scrivi" : "Voci del listino nascoste mentre scrivi");
+                  setSimilarEnabled(next);
+                  toast.success(next ? "Voci simili mostrate mentre scrivi" : "Voci simili nascoste mentre scrivi");
                 }}
-                title="Voci simili dal listino"
-                description="Mostra la tendina «Dal listino» sopra/sotto la descrizione mentre scrivi una voce"
+                title="Voci simili dai preventivi passati"
+                description="Mostra sotto la descrizione le voci già scritte che somigliano a quella che scrivi"
               />
               <div className="border-t" />
               <SettingToggle
@@ -393,16 +393,16 @@ export function ImpostazioniClient({
               <button
                 type="button"
                 onClick={() => {
-                  const quiet = listinoEnabled || aiSuggestEnabled;
-                  setListinoEnabled(!quiet);
+                  const quiet = similarEnabled || aiSuggestEnabled;
+                  setSimilarEnabled(!quiet);
                   setAiSuggestEnabled(!quiet);
                   toast.success(quiet ? "Modalità scrittura libera attiva: nessun suggerimento" : "Suggerimenti riattivati");
                 }}
                 className="w-full rounded-lg border border-dashed px-3 py-2 text-left text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
-                {listinoEnabled || aiSuggestEnabled
-                  ? "Scrittura libera: disattiva listino e suggerimenti in un colpo"
-                  : "Riattiva listino e suggerimenti"}
+                {similarEnabled || aiSuggestEnabled
+                  ? "Scrittura libera: disattiva voci simili e suggerimenti in un colpo"
+                  : "Riattiva voci simili e suggerimenti"}
               </button>
               <div className="border-t" />
               <div className="space-y-3">

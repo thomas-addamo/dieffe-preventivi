@@ -45,7 +45,6 @@ final class AppModel {
     var sitesEnabled: Bool { home.data?.features?.sites ?? false }
     var clientsPath = NavigationPath()
     var sitesPath = NavigationPath()
-    var priceListPath = NavigationPath()
     var altroPath = NavigationPath()
 
     /// Cresce a ogni modifica dei dati: Home e Clienti si ricaricano.
@@ -55,7 +54,7 @@ final class AppModel {
     let home = HomeStore()
     let clients = ClientsStore()
     let recents = RecentQuotes()
-    let priceList = PriceListStore()
+    let pastItems = PastItemsStore()
     let sites = SitesStore()
 
     init() {
@@ -89,7 +88,6 @@ final class AppModel {
             switch tab {
             case .clienti: clientsPath = NavigationPath()
             case .cantieri: sitesPath = NavigationPath()
-            case .listino: priceListPath = NavigationPath()
             case .altro: altroPath = NavigationPath()
             default: break
             }
@@ -257,7 +255,6 @@ final class AppModel {
         case .home: selectedTab = .home
         case .clients: selectedTab = .clienti
         case .quote(let id): openQuote(id)
-        case .priceList: selectedTab = .listino
         case .profile: showProfile = true
         case .more: sideMenuOpen = true
         case .notifications: showNotifications = true
@@ -281,14 +278,14 @@ final class AppModel {
 
 /// Pagine del sito che nell'app sono schermate native.
 enum NativeDestination: Equatable {
-    case home, clients, quote(String), priceList, profile, more, notifications
+    case home, clients, quote(String), profile, more, notifications
 
     init?(path: String) {
         let parts = path.split(separator: "/").map(String.init)
         switch parts.first {
-        case "dashboard": self = .home
+        // "listino": nelle notifiche vecchie; la pagina non c'è più.
+        case "dashboard", "listino": self = .home
         case "clienti": self = .clients
-        case "listino": self = .priceList
         case "profilo": self = .profile
         case "altro": self = .more
         case "notifiche": self = .notifications

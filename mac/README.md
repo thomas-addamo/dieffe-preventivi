@@ -12,8 +12,13 @@ mac/
   DieffePrototype/   l'app; i dati del server sono in Data/Server/
 ```
 
-Dati: nella pagina di accesso si sceglie tra copia di prova, dati veri (sola lettura) e dimostrazione.
-La copia di prova è il server di questo repository sulla porta 3847, con un `.env.local` che punta
-al ramo Neon di prova (mai alla produzione). Vedi `pm/schede/DF-024-app-mac-dati-veri.md`.
+Dati:
+- **Release** («Dieffe», `it.dieffe.preventivi.mac`): solo i dati veri, in scrittura. È quella installata sul Mac di Thomas (non pubblicata):
+  `cd mac && xcodegen && xcodebuild -project DieffeMac.xcodeproj -scheme DieffePrototype -configuration Release -derivedDataPath build build`,
+  poi si copia `build/Build/Products/Release/Dieffe.app` in Applicazioni. Non sostituisce «Dieffe Preventivi» (Electron).
+- **Debug**: all'accesso si sceglie tra copia di prova, dati veri (sola lettura) e dimostrazione. La copia di prova è il server di
+  questo repository sulla porta 3847, con un `.env.local` che punta al ramo Neon di prova (mai alla produzione).
+
+Senza connessione (`Data/Server/Connection.swift`, `Shelf.swift`): copia cifrata dei dati sul Mac, vedi `pm/schede/DF-024-app-mac-dati-veri.md`.
 
 Requisiti: Xcode 27.3 o successivo, macOS 27. L'app usa le stesse API del server dell'app iPhone.

@@ -278,7 +278,7 @@ struct EditorSectionCard: View, Equatable {
     // MARK: In fondo
 
     private var empty: some View {
-        Text(isReadOnly ? "Nessuna voce." : "Nessuna voce: aggiungine una qui sotto o prendila dal listino.")
+        Text(isReadOnly ? "Nessuna voce." : "Nessuna voce: aggiungine una qui sotto o prendila dai preventivi passati.")
             .font(.df(.callout))
             .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -294,16 +294,16 @@ struct EditorSectionCard: View, Equatable {
                     ui.pendingFocus = .item(id, .description)
                 }
             }
-            FooterButton(title: "Dal listino", symbol: "list.bullet.rectangle") { ui.priceListSection = section.id }
-                .help("Cerca nel listino (⌘L)")
-                .roundPopover(isPresented: Binding(get: { ui.priceListSection == section.id },
-                                              set: { if !$0 { ui.priceListSection = nil } })) {
-                    PriceListPicker(entries: model.priceList) { entry in
+            FooterButton(title: "Dai preventivi passati", symbol: "clock.arrow.circlepath") { ui.pastSection = section.id }
+                .help("Cerca le voci già scritte (⌘L)")
+                .roundPopover(isPresented: Binding(get: { ui.pastSection == section.id },
+                                              set: { if !$0 { ui.pastSection = nil } })) {
+                    PastItemPicker(entries: model.pastItems) { entry in
                         animate {
                             let id = model.addItem(to: section.id, after: nil,
                                                    EditorItem(id: UUID().uuidString, description: entry.description,
                                                               unit: entry.unit, quantity: 1, unitPrice: entry.price))
-                            ui.priceListSection = nil
+                            ui.pastSection = nil
                             ui.pendingFocus = .item(id, .quantity)
                         }
                     }
@@ -354,21 +354,21 @@ private extension View {
     }
 }
 
-// MARK: - Listino
+// MARK: - Preventivi passati
 
-/// Ricerca nel listino: si scrive, frecce per scegliere, Invio per aggiungere.
-struct PriceListPicker: View {
-    let entries: [PriceItem]
-    let pick: (PriceItem) -> Void
+/// Ricerca fra le voci già scritte: si scrive, frecce per scegliere, Invio per aggiungere.
+struct PastItemPicker: View {
+    let entries: [PastItem]
+    let pick: (PastItem) -> Void
     @State private var search = ""
     @State private var highlighted = 0
     @FocusState private var focused: Bool
 
-    private var matches: [PriceItem] { entries.filter { $0.matches(search) } }
+    private var matches: [PastItem] { entries.matching(search) }
 
     var body: some View {
         VStack(spacing: 0) {
-            PopoverSearchField(prompt: "Cerca nel listino", text: $search, isFocused: $focused)
+            PopoverSearchField(prompt: "Cerca una lavorazione, un cliente o un codice", text: $search, isFocused: $focused)
                 .onKeyPress(.downArrow) { highlighted = min(highlighted + 1, max(matches.count - 1, 0)); return .handled }
                 .onKeyPress(.upArrow) { highlighted = max(highlighted - 1, 0); return .handled }
                 .onSubmit { if matches.indices.contains(highlighted) { pick(matches[highlighted]) } }
@@ -379,8 +379,8 @@ struct PriceListPicker: View {
                         ForEach(Array(matches.enumerated()), id: \.element.id) { index, entry in
                             PopoverRow(isHighlighted: index == highlighted) { pick(entry) } onHover: { highlighted = index } label: {
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(entry.description).lineLimit(2).multilineTextAlignment(.leading)
-                                    Text([entry.category, entry.subcategory].compactMap(\.self).joined(separator: " › "))
+                                    Text(entry.text).lineLimit(2).multilineTextAlignment(.leading)
+                                    Text(entry.origin)
                                         .font(.df(.caption)).opacity(0.75)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -398,7 +398,7 @@ struct PriceListPicker: View {
             .clipped()
             .overlay {
                 if matches.isEmpty {
-                    Text("Nessuna voce per «\(search)»").font(.df(.callout)).foregroundStyle(.secondary)
+                    Text(entries.isEmpty ? "Le voci dei tuoi preventivi compariranno qui." : "Nessuna voce per «\(search)»").font(.df(.callout)).foregroundStyle(.secondary)
                 }
             }
         }

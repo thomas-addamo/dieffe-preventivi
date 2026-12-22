@@ -23,6 +23,7 @@ final class Account {
     func start() {
         guard state == .loading else { return }
         Server.shared.onUnauthorized = { [weak self] in self?.sessionEnded() }
+        Connection.shared.start()
         choose(source)
     }
 
@@ -33,8 +34,14 @@ final class Account {
         Server.shared.source = source
         clear()
         if !source.isLive { return enter() }
-        guard Server.shared.restoreSession() else { return state = .signedOut }
-        Task { await open() }
+        guard Server.shared.restoreSession() else {
+            Task { await Shelf.shared.open(source) }
+            return state = .signedOut
+        }
+        Task {
+            await Shelf.shared.open(source)
+            await open()
+        }
     }
 
     func login(email: String, password: String) async throws {
@@ -58,8 +65,21 @@ final class Account {
     /// Carica i dati e apre l'app.
     private func open() async {
         withAnimation(Motion.page) { state = .loading }
+        let server = Server.shared, hasCopy = Shelf.shared.hasData
+        defer {
+            server.patience = 30
+            server.readsShelf = false
+        }
         do {
-            try await DataStore.shared.loadEverything()
+            do {
+                server.patience = hasCopy ? 12 : 30
+                try await DataStore.shared.loadEverything()
+            } catch let error as ServerError where hasCopy && error.isServerDown {
+                // Il server non c'è: si apre l'app con la copia su questo Mac.
+                server.readsShelf = true
+                try await DataStore.shared.loadEverything()
+                Connection.shared.lost()
+            }
             enter()
         } catch is CancellationError {
             // Nel frattempo si è scelto altro: comanda quello.
@@ -96,7 +116,12 @@ final class Account {
     func logout() {
         Task {
             await DataStore.shared.finishWriting()
+            // Uscendo la copia su questo Mac si cancella: prima deve partire tutto.
+            if Connection.shared.isOffline, DataStore.shared.hasWorkToFinish {
+                return notice = "Ci sono modifiche che aspettano la connessione: esci quando torna, così non si perde niente."
+            }
             if isLive { await Server.shared.logout() }
+            Shelf.shared.wipe()
             clear()
             withAnimation(Motion.page) { state = .signedOut }
         }
@@ -104,6 +129,8 @@ final class Account {
 
     private func sessionEnded() {
         guard state == .ready else { return }
+        // Le ultime modifiche restano sul Mac: ripartono quando si rientra.
+        DataStore.shared.keepEditorsOnMac()
         clear()
         withAnimation(Motion.page) { state = .signedOut }
         notice = nil
@@ -114,6 +141,7 @@ final class Account {
         Task {
             await Self.reporting {
                 let store = DataStore.shared
+                if Connection.shared.isOffline { throw ServerError.offline(source) }
                 await store.finishWriting()
                 if let user { try await Server.shared.impersonate(user.id) } else { try await Server.shared.stopImpersonating() }
                 store.reset()

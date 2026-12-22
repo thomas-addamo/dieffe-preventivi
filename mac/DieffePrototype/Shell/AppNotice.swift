@@ -10,7 +10,7 @@ private struct AppNotice: ViewModifier {
         content.overlay(alignment: .bottom) {
             if let text = account.notice {
                 HStack(spacing: 12) {
-                    Image(systemName: "exclamationmark.circle.fill").foregroundStyle(Theme.extraInk)
+                    Image(systemName: Connection.shared.isOffline ? "wifi.slash" : "exclamationmark.circle.fill").foregroundStyle(Theme.extraInk)
                     Text(text).font(.df(.callout)).fixedSize(horizontal: false, vertical: true)
                     Button("Chiudi", systemImage: "xmark", action: hide).buttonStyle(RowIconButtonStyle())
                 }

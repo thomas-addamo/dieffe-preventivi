@@ -15,7 +15,7 @@ REGOLE UGUALI IN TUTTE LE APP
 - Duplicare: la copia è una bozza con un nuovo codice; non si copiano stato, firma, link, blocco e cantiere. Un extra non si duplica: se ne crea un altro.
 - Mail al cliente: parte dalla casella ufficiale dell'impresa con il PDF allegato e il pulsante per vedere e firmare online; massimo 10 destinatari; una bozza passa a Inviato. Il codice di accesso (PIN) si comunica a voce oppure si allega alla mail.
 - Cantieri: nascono da soli quando un preventivo è inviato o accettato; fasi e SAL li prepara l'IA all'accettazione.
-- Listino: ogni notte si riordina da solo, unisce i doppioni ed elimina le voci non usate da N mesi; una voce fissata non si tocca mai.
+- Il listino non c'è più: al suo posto si cercano le voci già scritte nei preventivi passati, che non vanno tenute in ordine.
 - Cestino: i preventivi si recuperano per 30 giorni; ripristinati tornano in bozza.
 - Ruoli: amministratore (tutto), editor (crea e modifica), visualizzatore (consulta soltanto).
 `.trim();
@@ -25,7 +25,7 @@ export const MAC_GUIDE = `
 DIEFFE PER MAC — guida rapida (nuova app nativa)
 
 NAVIGAZIONE
-- Barra laterale a sinistra: Home, Preventivi, Lavori extra, Clienti, Cantieri; sotto "Strumenti" Listino, Comunicazioni, Statistiche e Cestino; per l'amministratore "Amministrazione". ⌘1…⌘8 aprono le pagine.
+- Barra laterale a sinistra: Home, Preventivi, Lavori extra, Clienti, Cantieri; sotto "Strumenti" Comunicazioni, Statistiche e Cestino; per l'amministratore "Amministrazione". ⌘1…⌘7 aprono le pagine.
 - La freccia accanto a Preventivi (⇧⌘2) e a Cantieri (⇧⌘5) mostra l'elenco al posto del menu, per passare da uno all'altro senza uscire.
 - Schede come in Safari: ⌘T ne apre una nuova; un preventivo si può aprire in una scheda sua.
 - In alto a destra: la campanella con le notifiche e il pulsante dell'aspetto (chiaro, scuro, automatico).
@@ -39,7 +39,7 @@ PREVENTIVI
 EDITOR
 - Si scrive direttamente sulla pagina. In alto stato, titolo, cliente, cantiere, validità. Il salvataggio è automatico: lo stato è scritto sotto il titolo della finestra.
 - Pannello a destra (⌥⌘0): Riepilogo (sezioni opzionali, sconto, IVA, totale, condizioni di pagamento), Sopralluogo (annotazioni, foto, logistica), Assistente Edilizia.
-- Voci: "Nuova voce" (⌘Invio), "Voce dal listino…" (⌘L), duplica (⌘D), sposta (⌥⌘↑ ⌥⌘↓) o trascina; il segnalibro sulla voce la salva nel listino; il pulsante con le stelle chiede all'IA prezzo e testo; l'icona foto aggiunge immagini.
+- Voci: "Nuova voce" (⌘Invio), "Dai preventivi passati" (⌘L) cerca fra le voci già scritte per lavorazione, cliente o codice, duplica (⌘D), sposta (⌥⌘↑ ⌥⌘↓) o trascina; il pulsante con le stelle chiede all'IA prezzo e testo; l'icona foto aggiunge immagini.
 - Formattare un testo: selezionalo, oppure menu Formato: ⌘B grassetto, ⌘I corsivo, ⌘U sottolineato, elenchi ⇧⌘8 e ⇧⌘7.
 - ⌘Z annulla, ⇧⌘Z ripristina, passo per passo.
 - "Esporta": anteprima PDF (⌘E), Excel, CSV, JSON. "Condividi": link per il cliente con PIN, invio per email.
@@ -52,8 +52,7 @@ LAVORI EXTRA, CLIENTI
 CANTIERI
 - Elenco e mappa. Dentro un cantiere: avanzamento con le fasi, SAL (raggiunto, fatturato, incassato), calendario, diario con le note, foto e documenti, tempi e costi, "Concludi lavori".
 
-LISTINO, COMUNICAZIONI, STATISTICHE, CESTINO
-- Listino: categorie e sottocategorie con codici; "Nuova voce", importa ed esporta, "Riordina ora", e in alto la domanda all'IA ("quanto l'ho fatta pagare?").
+COMUNICAZIONI, STATISTICHE, CESTINO
 - Comunicazioni: lettere su carta intestata con destinatari, testo formattato, timbro; "Archivio" riapre, duplica o elimina quelle salvate.
 - Statistiche: periodo in alto, valore accettato, conversione, clienti migliori.
 - Cestino: ⇧⌘⌫; "Ripristina" o elimina per sempre.
@@ -62,7 +61,12 @@ IMPOSTAZIONI
 - Account (nome, password), Notifiche, Scrittura (suggerimenti e correzione automatica); per l'amministratore Azienda, Preventivi e PDF, Numerazione, IA.
 - Aiuto: questa chat, e "Scrivi all'amministratore" per segnalare problemi o fare richieste.
 
-SOLO SU IPHONE: sopralluogo a voce, "Modifica a voce", foto scattate al momento, blocco con Face ID.
+SENZA CONNESSIONE
+- L'app si apre lo stesso con gli ultimi dati, conservati cifrati sul Mac; in fondo alla barra laterale si legge "Senza connessione".
+- Quello che si scrive nei preventivi resta al sicuro sul Mac, anche chiudendo l'app, e si salva da solo quando torna. Le altre modifiche aspettano finché l'app resta aperta.
+- Per creare un preventivo, i PDF, le email e l'IA serve la connessione.
+
+SOLO SU IPHONE: sopralluogo a voce, "Modifica a voce", foto scattate al momento.
 `.trim();
 
 /** App nativa per iPhone (ios/). */
@@ -70,7 +74,7 @@ export const IPHONE_GUIDE = `
 DIEFFE PER IPHONE — guida rapida
 
 NAVIGAZIONE
-- Barra in basso: Home, Clienti, Cantieri, Listino.
+- Barra in basso: Home, Clienti, Cantieri.
 - Menu laterale: tocca le tre righe in alto a sinistra, oppure trascina il dito dal bordo sinistro. Contiene Recenti, Lavori extra, Statistiche, Comunicazioni, Cestino; per l'amministratore Invia notifica, Utenti, Impostazioni azienda; e poi Aiuto e "App iPhone". In basso il tuo profilo e "Nuovo preventivo".
 - Notifiche: campanella in alto nella Home.
 
@@ -80,7 +84,7 @@ PREVENTIVI
 
 EDITOR
 - "Modifica intestazione" per titolo, cliente, cantiere, validità, note. Tocca una voce per modificarla; tieni premuto o scorri di lato per duplicarla o eliminarla.
-- Sotto ogni sezione: "Voce" e "Dal listino". In fondo "Aggiungi sezione" e "Aggiungi sezione opzionale".
+- Sotto ogni sezione: "Voce" e "Dai preventivi passati". In fondo "Aggiungi sezione" e "Aggiungi sezione opzionale".
 - Il pulsante dell'Assistente AI offre "Modifica a voce" (dici cosa cambiare, es. «la posa mettila a 45 euro al metro») e "Scrivi all'assistente".
 - Dentro una voce: "Suggerisci prezzo", "Migliora testo", foto.
 - Menu ••• in alto (Azioni): Sopralluogo, Vai al cantiere, Invia per email, PDF, Link per il cliente, Excel, CSV, Riordina le voci, Ordine delle sezioni, Nuovo lavoro extra, blocca o sblocca, Duplica, Sposta nel cestino.
@@ -91,10 +95,9 @@ SOPRALLUOGO
 - Nel preventivo, ••• → "Sopralluogo: note, foto e logistica" per rivederlo. Annotazioni e foto non vanno nel PDF.
 - "Inizia sopralluogo" lo mostra anche nella Dynamic Island e sulla schermata di blocco.
 
-CLIENTI, CANTIERI, LISTINO
+CLIENTI, CANTIERI
 - Clienti: tocca un cliente per contatti, preventivi, modifica ed eliminazione.
 - Cantieri: avanzamento con le fasi, SAL, calendario, diario, foto e documenti; menu Azioni per Indicazioni, Tempi e costi, Concludi lavori.
-- Listino: catalogo per categorie, "Nuova voce", ricerca con l'IA, riordino.
 
 ALTRO
 - Comunicazioni: lettere su carta intestata. Se una lettera ha una formattazione avanzata, il testo si modifica dal sito o dal Mac.

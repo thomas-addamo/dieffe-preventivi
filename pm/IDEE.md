@@ -32,7 +32,8 @@ Formato:
 
 ### I-004 · 2026-12-22 · Il Listino non serve
 > Comunque claude, stavo pensando che il Listino non serve proprio a nulla. Non viene mai usato da nessuno e occupa solo spazio. In più ci sono mille e passa voci inutili, che mi fanno solo laggare il mac nella pagina del listino. Cosa si può fare secondo te
-- Stato: 💡 proposta fatta, aspetta la decisione di Thomas
+> **2026-12-22:** Per il listino sono d'accordo con tutto quello che hai detto quindi procedi, ma voglio proprio cancellare subito tutte le voci.
+- Stato: 📝 → DF-031 (le voci si cancellano, non si nascondono)
 - Note di Claude: controllato sulla copia del 2026-12-22. 1172 voci, **tutte** entrate da sole salvando i preventivi dal sito (`/api/ai/learn-items`), nessuna fissata; 655 mai usate, solo 24 usate più di una volta. Nei preventivi ci sono 663 voci, 29 descrizioni ripetute in più preventivi. L'IA dei prezzi cerca già anche nelle voci dei preventivi passati (`src/lib/ai/rag.ts`). Proposta: via la pagina Listino, stop al riempimento automatico, e nell'editor «Dal listino» diventa «Dai preventivi passati» (voce, prezzo, cliente, data). Le 1172 voci si conservano nascoste per un periodo, poi si decide. Prima l'app Mac nuova, poi sito e iPhone. Il riempimento automatico è nel sito: per fermarlo serve una pubblicazione.
 
 ### I-005 · 2026-12-22 · Annuncio della nuova app Mac

@@ -31,8 +31,8 @@ struct RichTextField: View {
     let formatter: RichFormatter
     var onSubmit: () -> Void = {}
     var onTab: (_ forward: Bool) -> Void = { _ in }
-    /// Tendina «Dal listino» e cosa fare a ogni lettera scritta.
-    var matches: PriceMatches?
+    /// Tendina «Dai preventivi passati» e cosa fare a ogni lettera scritta.
+    var matches: PastMatches?
     var onType: (NSTextView) -> Void = { _ in }
 
     var body: some View {
@@ -56,7 +56,7 @@ private struct RichTextRepresentable: NSViewRepresentable {
     let isReadOnly: Bool
     let isFocused: Bool
     let formatter: RichFormatter
-    let matches: PriceMatches?
+    let matches: PastMatches?
     let onType: (NSTextView) -> Void
     let onSubmit: () -> Void
     let onTab: (Bool) -> Void
@@ -79,7 +79,7 @@ private struct RichTextRepresentable: NSViewRepresentable {
         view.onType = onType
         view.setAccessibilityLabel(label)
         if view.isEditable == isReadOnly { view.isEditable = !isReadOnly }
-        // Cambiato da fuori (Annulla, listino, assistente), non da chi scrive.
+        // Cambiato da fuori (Annulla, preventivi passati, assistente), non da chi scrive.
         if view.source != text { view.load(text) }
         if isFocused, !isReadOnly, let window = view.window, window.firstResponder !== view {
             Task { if view.window?.firstResponder !== view { window.makeFirstResponder(view) } }
@@ -104,7 +104,7 @@ final class RichTextView: NSTextView, NSTextViewDelegate {
     fileprivate var onTab: (Bool) -> Void = { _ in }
     fileprivate var onFocus: (Bool) -> Void = { _ in }
     fileprivate weak var formatter: RichFormatter?
-    fileprivate weak var matches: PriceMatches?
+    fileprivate weak var matches: PastMatches?
     fileprivate var onType: (NSTextView) -> Void = { _ in }
     /// L'ultimo testo caricato o mandato fuori.
     fileprivate private(set) var source = ""

@@ -182,7 +182,7 @@ struct HelpView: View {
     private let suggestions = [
         "Come creo un lavoro extra?",
         "Come mando il preventivo al cliente da firmare?",
-        "Come funziona il riordino del listino?",
+        "Come ritrovo una voce già scritta?",
         "Come preparo una lettera per i condòmini?",
     ]
     private let topics = [("problema", "Problema"), ("domanda", "Domanda"), ("funzione", "Nuova funzione"), ("altro", "Altro")]

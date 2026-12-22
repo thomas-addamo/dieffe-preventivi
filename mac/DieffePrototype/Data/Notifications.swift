@@ -71,8 +71,6 @@ enum SampleNotifications {
         .init(userID: "u1", kind: .rejected, title: "P-2026-113 rifiutato", body: "Studio Marini ha rifiutato il preventivo.",
               link: "/preventivi/q7", date: ago(265), isRead: true),
         .init(userID: "u1", kind: .deleted, title: "P-2026-106 nel cestino", body: "Spostato da Davide.", link: "/cestino", date: ago(264), isRead: true),
-        .init(userID: "u1", kind: .maintenance, title: "Manutenzione completata", body: "Il listino è stato riordinato: 2 voci unite, 1 eliminata.",
-              link: "/listino", date: ago(340), isRead: true),
         .init(userID: "u2", kind: .assigned, title: "Preventivo assegnato a te", body: "Thomas ti ha passato P-2026-099.", link: "/preventivi/q12", date: ago(5)),
     ].sorted { $0.date > $1.date }
 }

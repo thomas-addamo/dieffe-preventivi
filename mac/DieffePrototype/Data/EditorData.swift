@@ -4,7 +4,7 @@ import Foundation
 // ios/Dieffe/Data/QuoteModels.swift (QuoteDetail, QuoteSection, QuoteItem,
 // QuoteTotals). Arriva dal server (`QuoteWire.swift`) o dai dati inventati.
 
-struct EditorQuote: Identifiable, Equatable {
+struct EditorQuote: Identifiable, Equatable, Codable, Sendable {
     let id: String
     let code: String
     var title: String
@@ -54,7 +54,7 @@ struct EditorQuote: Identifiable, Equatable {
     var lock: QuoteLockReason? { QuoteLockReason(self) }
 }
 
-struct EditorSignature: Equatable {
+struct EditorSignature: Equatable, Codable, Sendable {
     let signerName: String
     let date: Date
     let accepted: Bool
@@ -109,13 +109,13 @@ struct SiteLogistics: Identifiable {
     ]
 }
 
-enum DiscountType: String, CaseIterable, Identifiable {
+enum DiscountType: String, Codable, Sendable, CaseIterable, Identifiable {
     case percent, fixed
     var id: String { rawValue }
     var label: String { self == .percent ? "Percentuale" : "Importo fisso" }
 }
 
-struct EditorSection: Identifiable, Equatable {
+struct EditorSection: Identifiable, Equatable, Codable, Sendable {
     let id: String
     var code: String
     var title: String
@@ -146,7 +146,7 @@ struct EditorSection: Identifiable, Equatable {
     }
 }
 
-struct EditorItem: Identifiable, Equatable {
+struct EditorItem: Identifiable, Equatable, Codable, Sendable {
     let id: String
     var description: String
     var unit: String
@@ -175,14 +175,14 @@ struct EditorItem: Identifiable, Equatable {
 }
 
 /// Una foto di una voce o del sopralluogo. Senza indirizzo è un segnaposto della dimostrazione.
-struct ItemImage: Identifiable, Equatable {
+struct ItemImage: Identifiable, Equatable, Codable, Sendable {
     var id = newID()
     var url: URL?
 
     static func placeholders(_ count: Int) -> [ItemImage] { (0..<count).map { _ in ItemImage() } }
 }
 
-struct SurveyNote: Identifiable, Equatable {
+struct SurveyNote: Identifiable, Equatable, Codable, Sendable {
     let id: String
     var text: String
     var author: String
@@ -343,6 +343,6 @@ enum AssistantSamples {
     ]
 
     static func answer(to question: String) -> String {
-        (answers[question] ?? "Con i dati veri cercherò la risposta nei tuoi preventivi e nel listino.") + "\n*Risposta di prova della dimostrazione.*"
+        (answers[question] ?? "Con i dati veri cercherò la risposta nei tuoi preventivi.") + "\n*Risposta di prova della dimostrazione.*"
     }
 }

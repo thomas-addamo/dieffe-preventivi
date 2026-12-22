@@ -47,7 +47,7 @@ struct QuoteEditorScreen: View {
                         ui.awaitedItem = nil
                     }
                 }
-                .onChange(of: ui.priceListSection) { _, id in if let id { proxy.scrollTo("footer-\(id)") } }
+                .onChange(of: ui.pastSection) { _, id in if let id { proxy.scrollTo("footer-\(id)") } }
         }
         .background(Theme.pageFill)
         .onGeometryChange(for: EditorMetrics.self) { EditorMetrics(pageWidth: $0.size.width) } action: { metrics = $0 }
@@ -112,6 +112,7 @@ struct QuoteEditorScreen: View {
         case .saved: "Salvato"
         case .saving: "Salvataggio…"
         case .failed: "Non salvato"
+        case .kept: "Salvato su questo Mac"
         }
     }
 
@@ -335,10 +336,10 @@ struct QuoteEditorScreen: View {
                     ui.pendingFocus = .item(id, .description)
                 }
             },
-            priceList: {
+            pastItems: {
                 guard let section else { return }
                 ui.collapsedSections.remove(section)
-                ui.priceListSection = section
+                ui.pastSection = section
             },
             duplicateItem: {
                 guard let item else { return }
@@ -451,7 +452,7 @@ struct EditorCommands {
     let hasItem: Bool
     let hasSection: Bool
     let addItem: () -> Void
-    let priceList: () -> Void
+    let pastItems: () -> Void
     let duplicateItem: () -> Void
     let deleteItem: () -> Void
     let moveItem: (Int) -> Void
@@ -545,7 +546,7 @@ struct EditorMenu: Commands {
             Button("Nuova voce", systemImage: "plus") { editor?.addItem() }
                 .keyboardShortcut(.return)
                 .disabled(!canEdit || editor?.hasSection != true)
-            Button("Voce dal listino…", systemImage: "list.bullet.rectangle") { editor?.priceList() }
+            Button("Voce dai preventivi passati…", systemImage: "clock.arrow.circlepath") { editor?.pastItems() }
                 .keyboardShortcut("l")
                 .disabled(!canEdit || editor?.hasSection != true)
             Button("Duplica voce", systemImage: "plus.square.on.square") { editor?.duplicateItem() }

@@ -47,7 +47,11 @@ struct ChatMessage: Identifiable, Equatable {
 @Observable
 @MainActor
 final class QuoteEditorModel {
-    enum SaveState: Equatable { case saved, saving, failed(String) }
+    enum SaveState: Equatable {
+        case saved, saving, failed(String)
+        /// Senza connessione: è al sicuro su questo Mac, parte quando torna.
+        case kept
+    }
 
     /// Tutto il preventivo. Chi lo legge si ridisegna a ogni lettera: solo la
     /// pagina e il riepilogo; gli altri leggono `head`, `isReadOnly`, `hasSections`.
@@ -89,6 +93,7 @@ final class QuoteEditorModel {
         isReadOnly = quote.lock != nil || store.isReadOnly
         hasSections = !quote.sections.isEmpty
         isLong = Self.isLong(quote)
+        if hasUnsavedChanges { saveState = .kept }
     }
 
     private static func isLong(_ quote: EditorQuote) -> Bool { quote.sections.reduce(0) { $0 + $1.items.count } > 30 }
@@ -242,7 +247,22 @@ final class QuoteEditorModel {
     func saveNow() {
         saveTask?.cancel()
         store.updateSummary(from: quote)
-        if sync == nil { saveState = .saved } else { push() }
+        if sync == nil { return saveState = .saved }
+        if Connection.shared.isOffline { keepOnMac() } else { push() }
+    }
+
+    /// Salva su questo Mac quello che il server non ha ancora.
+    func keepOnMac() {
+        guard let sync else { return }
+        sync.keepOnMac(quote)
+        // Tornati com'era salvato (⌘Z): non resta niente in attesa.
+        guard hasUnsavedChanges else {
+            if saveState != .saved { saveState = .saved }
+            return
+        }
+        // «Visualizza come» non lascia niente sul Mac.
+        saveState = Shelf.shared.hasDraft(quote.id) ? .kept : .failed("Sei senza connessione: riprovo da solo.")
+        retryLater()
     }
 
     var hasUnsavedChanges: Bool { sync.map { !$0.isSaved(quote) } ?? false }
@@ -256,11 +276,12 @@ final class QuoteEditorModel {
             do {
                 try await sync.save(quote)
                 saving = nil
+                store.hasNews = true
+                sync.keepOnMac(quote)
                 push(evenIfBusy: evenIfBusy)
             } catch {
                 saving = nil
-                saveState = .failed(error.localizedDescription)
-                if case ServerError.offline = error { retryLater() }
+                if case ServerError.offline = error { keepOnMac() } else { saveState = .failed(error.localizedDescription) }
                 throw error
             }
         }
@@ -271,8 +292,9 @@ final class QuoteEditorModel {
         saveTask?.cancel()
         saveTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(10))
-            guard !Task.isCancelled else { return }
-            self?.push()
+            guard !Task.isCancelled, let self else { return }
+            // Con la connessione che manca ci pensa `DataStore.backOnline`.
+            if !Connection.shared.isOffline { push() }
         }
     }
 
@@ -283,7 +305,9 @@ final class QuoteEditorModel {
         saveTask?.cancel()
         while saving != nil || hasUnsavedChanges {
             push(evenIfBusy: true)
-            try await saving?.value
+            do { try await saving?.value } catch ServerError.offline where Connection.waits {
+                try await Connection.shared.wait()
+            }
         }
         saveState = .saved
     }
@@ -304,6 +328,7 @@ final class QuoteEditorModel {
             redoSteps.removeAll()
         }
         sync.replace(with: detail)
+        sync.keepOnMac(new)
         if new != quote { withAnimation(Motion.smooth) { quote = new } }
         saveState = .saved
         store.updateSummary(from: quote)
@@ -495,37 +520,10 @@ final class QuoteEditorModel {
         return try await Server.shared.download("/api/export/\(format)/\(quote.id)")
     }
 
-    // MARK: Listino
+    // MARK: Preventivi passati
 
-    func isInPriceList(_ itemID: String) -> Bool { store.savedPrices[itemID] != nil }
-
-    /// Il segnalibro della voce: la mette nel listino, nella categoria giusta, o
-    /// la toglie. La voce del preventivo resta com'è. Torna `true` se ora è nel listino.
-    @discardableResult
-    func togglePriceList(_ item: EditorItem) -> Bool {
-        if let saved = store.savedPrices[item.id] {
-            // Se era già nel listino (o ormai è usata altrove) si toglie solo il segnalibro.
-            // Dal listino elimina solo l'amministratore.
-            store.savedPrices[item.id] = nil
-            if store.learnedPrices.contains(saved), isAdmin, !store.savedPrices.values.contains(saved) { store.deletePrices([saved]) }
-            return false
-        }
-        let text = RichText.plain(item.description).trimmingCharacters(in: .whitespacesAndNewlines)
-        if let twin = store.prices.first(where: { $0.unit == item.unit && $0.price == item.unitPrice && $0.description == text }) {
-            store.savedPrices[item.id] = twin.id
-            return true
-        }
-        let price = PriceItem(id: newID(), description: text, unit: item.unit, price: item.unitPrice,
-                              category: PriceCategory.canonical(nil, description: text), source: .learned,
-                              lastUsedAt: .now, usageCount: 1)
-        guard store.savePrice(price) else { return false }
-        store.savedPrices[item.id] = price.id
-        store.learnedPrices.insert(price.id)
-        return true
-    }
-
-    /// Nell'editor si scelgono solo le voci attive.
-    var priceList: [PriceItem] { store.activePrices }
+    /// Le voci già scritte negli altri preventivi.
+    var pastItems: [PastItem] { store.pastItems.filter { $0.quoteID != quote.id } }
 
     // MARK: Sezioni
 

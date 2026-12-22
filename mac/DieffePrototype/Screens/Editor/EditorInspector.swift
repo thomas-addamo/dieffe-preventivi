@@ -532,7 +532,7 @@ private struct AssistantPanel: View {
             VStack(alignment: .leading, spacing: 10) {
                 AssistantOrb(size: 34)
                 Text("Assistente Edilizia").font(.df(.title3))
-                Text("Conosco i tuoi preventivi passati e il listino. Chiedimi un prezzo, una quantità o come scrivere una voce.")
+                Text("Conosco i tuoi preventivi passati. Chiedimi un prezzo, una quantità o come scrivere una voce.")
                     .font(.df(.callout))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

@@ -26,20 +26,4 @@ enum Assistant {
     static func suggestion(for description: String) async throws -> Suggestion {
         try await Server.shared.send("POST", "/api/ai/suggest-price", ["description": String(description.prefix(500))], as: Suggestion.self)
     }
-
-    /// Una domanda sul listino e sui preventivi passati.
-    struct Found: Decodable, Sendable {
-        struct Quoted: Decodable, Sendable {
-            let description: String, unitOfMeasure: String?, unitPrice: Wire.Value?, quoteCode: String?, quoteId: String?, quantity: Wire.Value?, clientName: String?
-        }
-        struct Listed: Decodable, Sendable { let description: String, unitOfMeasure: String? }
-        let quoteItems: [Quoted], listinoItems: [Listed], summary: String
-    }
-
-    static func search(_ question: String) async throws -> Found {
-        var parts = URLComponents()
-        parts.path = "/api/ai/search"
-        parts.queryItems = [URLQueryItem(name: "q", value: question)]
-        return try await Server.shared.get(parts.string ?? "/api/ai/search", as: Found.self)
-    }
 }

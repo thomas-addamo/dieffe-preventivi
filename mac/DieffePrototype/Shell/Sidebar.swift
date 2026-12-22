@@ -76,7 +76,12 @@ struct Sidebar: View {
         .animation(Motion.resolve(Motion.smooth, reduceMotion: reduceMotion), value: model.sideList)
         .clipShape(ColumnClip())
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        .safeAreaBar(edge: .bottom, spacing: 0) { SidebarBottom() }
+        .safeAreaBar(edge: .bottom, spacing: 0) {
+            VStack(spacing: 0) {
+                ConnectionRow()
+                SidebarBottom()
+            }
+        }
         .navigationSplitViewColumnWidth(min: Theme.sidebarWidth.min,
                                         ideal: Theme.sidebarWidth.ideal,
                                         max: Theme.sidebarWidth.max)
@@ -475,10 +480,10 @@ private struct SidebarBottom: View {
                     Text(model.userName)
                         .font(.df(.body).weight(.medium))
                         .lineLimit(1)
-                    // Finché si prova: si deve sempre sapere quali dati si hanno davanti.
-                    Text(Account.shared.source.label)
+                    // Nelle versioni di prova si deve sempre sapere quali dati si hanno davanti.
+                    Text(DataSource.canChoose ? Account.shared.source.label : model.userRole)
                         .font(.df(size: 12, relativeTo: .caption))
-                        .foregroundStyle(Account.shared.source == .real ? AnyShapeStyle(.green) : AnyShapeStyle(Theme.extraInk))
+                        .foregroundStyle(DataSource.canChoose ? AnyShapeStyle(Theme.extraInk) : AnyShapeStyle(.secondary))
                         .lineLimit(1)
                 }
                 Spacer(minLength: 4)

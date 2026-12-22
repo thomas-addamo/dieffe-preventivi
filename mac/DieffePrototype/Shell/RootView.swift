@@ -44,13 +44,11 @@ struct RootView: View {
             }
         }
         .sheet(isPresented: $model.showNewExtra) { NewExtraSheet() }
-        .sheet(item: $model.priceSheet) { PriceSheetView(sheet: $0) }
         .sheet(item: $model.clientSheet) { ClientSheet(start: $0.start) }
     }
 
     private var searchPrompt: String {
         switch model.currentSection {
-        case .listino: "Cerca nel listino"
         case .cestino: "Cerca nel cestino"
         case .utenti: "Cerca un utente"
         case .sessioni: "Cerca una sessione"
@@ -98,8 +96,6 @@ struct SectionScreen: View {
             ClientsScreen()
         } else if section == .cantieri {
             SitesScreen()
-        } else if item == .section(.listino) {
-            PricesScreen()
         } else if item == .section(.comunicazioni) {
             LettersScreen()
         } else if item == .section(.statistiche) {

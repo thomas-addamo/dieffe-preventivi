@@ -3,7 +3,7 @@ import SwiftUI
 // Modelli dell'app: stessa forma di ios/Dieffe/Data/Models.swift. Li riempie il
 // server (`Data/Server`) o, nella dimostrazione, i dati inventati.
 
-enum QuoteStatus: String, CaseIterable, Identifiable, Hashable, Sendable {
+enum QuoteStatus: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
     case draft, sent, accepted, rejected, archived
 
     var id: String { rawValue }
@@ -100,5 +100,20 @@ enum Format {
 
     static func date(_ date: Date) -> String {
         date.formatted(.dateTime.day().month(.abbreviated).year().locale(Locale(identifier: "it_IT")))
+    }
+}
+
+extension Format {
+    /// «oggi», «ieri», «3 settimane fa».
+    static func daysAgo(_ date: Date) -> String {
+        if Calendar.current.isDateInToday(date) { return "oggi" }
+        if Calendar.current.isDateInYesterday(date) { return "ieri" }
+        return ago(date)
+    }
+
+    static func ago(_ date: Date) -> String {
+        // «22 secondi fa» cambierebbe a ogni sguardo.
+        guard date < .now.addingTimeInterval(-60) else { return "adesso" }
+        return date.formatted(.relative(presentation: .numeric, unitsStyle: .wide).locale(Locale(identifier: "it_IT")))
     }
 }

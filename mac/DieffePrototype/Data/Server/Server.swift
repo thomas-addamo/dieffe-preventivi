@@ -4,6 +4,8 @@ enum ServerError: LocalizedError, Equatable {
     case unauthorized
     case readOnly
     case offline(DataSource)
+    /// È caduta la connessione mentre il server lavorava: può averlo fatto o no.
+    case interrupted
     case message(String, status: Int)
 
     var errorDescription: String? {
@@ -11,8 +13,20 @@ enum ServerError: LocalizedError, Equatable {
         case .unauthorized: "Sessione scaduta: accedi di nuovo."
         case .readOnly: "Con i dati veri per ora si può solo guardare. Per provare a modificare usa la copia di prova."
         case .offline(.copy): "La copia di prova è spenta: chiedi a Claude di riaccenderla."
-        case .offline: "Non riesco a collegarmi. Controlla la connessione e riprova."
+        case .offline: "Sei senza connessione: per questo serve il server. Riprova quando torna."
+        case .interrupted: "La connessione è caduta a metà: controlla com'è andata prima di rifarlo."
         case .message(let text, _): text
+        }
+    }
+}
+
+extension ServerError {
+    /// Non dipende da quello che si è chiesto: il server non c'è o non sta bene.
+    var isServerDown: Bool {
+        switch self {
+        case .offline, .interrupted: true
+        case .message(_, let status): status >= 500
+        default: false
         }
     }
 }
@@ -31,6 +45,11 @@ final class Server {
     private(set) var session: SessionStore.Session?
     /// «Visualizza come»: la sessione dell'amministratore, per tornare indietro.
     private var adminToken: String?
+    var isViewingAs: Bool { adminToken != nil }
+    /// Si sta aprendo l'app senza connessione: le letture arrivano dalla copia sul Mac.
+    var readsShelf = false
+    /// All'apertura, se c'è una copia da mostrare, non si aspetta troppo.
+    var patience: TimeInterval = 30
 
     private let network: URLSession = {
         let config = URLSessionConfiguration.ephemeral
@@ -107,11 +126,29 @@ final class Server {
     // MARK: Richieste
 
     func get<T: Decodable & Sendable>(_ path: String, as type: T.Type = T.self) async throws -> T {
-        try await Self.decode(try await perform(request("GET", path)))
+        try await Self.decode(try await data(path))
     }
 
     /// La risposta così com'è, senza una forma fissa.
-    func data(_ path: String) async throws -> Data { try await perform(request("GET", path)) }
+    func data(_ path: String) async throws -> Data {
+        if readsShelf {
+            guard let kept = Shelf.shared.recall(path) else { throw ServerError.offline(source) }
+            return kept
+        }
+        let data = try await perform(request("GET", path))
+        Shelf.shared.remember(data, for: path)
+        return data
+    }
+
+    /// Il server risponde? Basta una risposta qualsiasi, anche «non sei entrato».
+    func answers() async -> Bool {
+        var request = request("GET", "/api/notifications?limit=1")
+        request.timeoutInterval = 8
+        guard let (_, response) = try? await network.data(for: request) as? (Data, HTTPURLResponse) else { return false }
+        return !Self.isDown(response.statusCode)
+    }
+
+    private static func isDown(_ status: Int) -> Bool { (502...504).contains(status) }
 
     @discardableResult
     func send(_ method: String, _ path: String, _ json: JSON = [:]) async throws -> Data {
@@ -167,6 +204,7 @@ final class Server {
         request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue(AppInfo.userAgent, forHTTPHeaderField: "User-Agent")
+        request.timeoutInterval = patience
         return request
     }
 
@@ -184,6 +222,17 @@ final class Server {
     private func perform(_ request: URLRequest) async throws -> Data { try await respond(request).0 }
 
     private func respond(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        var refusals = 0
+        while true {
+            do { return try await respondOnce(request) } catch ServerError.offline where Connection.waits && refusals < 4 {
+                // Dalla coda delle modifiche: si riparte da questa stessa richiesta.
+                if !Connection.shared.isOffline { refusals += 1 }
+                try await Connection.shared.wait()
+            }
+        }
+    }
+
+    private func respondOnce(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         let path = request.url?.path() ?? "", isRead = request.httpMethod == "GET"
         // Rete di sicurezza: finché si prova, i dati veri non si possono modificare da qui.
         if source.isReadOnly, !isRead, !Self.isHarmless(path) { throw ServerError.readOnly }
@@ -216,10 +265,25 @@ final class Server {
         do {
             let (data, response) = try await network.data(for: request)
             guard let response = response as? HTTPURLResponse else { throw ServerError.message("Risposta non valida.", status: 0) }
+            // Il server è spento o sovraccarico. L'IA e i documenti hanno i loro tempi: lì è un errore normale.
+            let path = request.url?.path() ?? ""
+            if Self.isDown(response.statusCode), !path.hasPrefix("/api/ai/"), !path.hasPrefix("/api/export/") {
+                Task { await Connection.shared.check() }
+                throw Self.isRepeatable(request) ? ServerError.offline(source) : .interrupted
+            }
             return (data, response)
         } catch let error as URLError where error.code != .cancelled {
-            throw ServerError.offline(source)
+            // Tempo scaduto: forse è solo una richiesta lunga.
+            if error.code == .timedOut { Task { await Connection.shared.check() } } else { Connection.shared.lost() }
+            let mayHaveArrived = [.timedOut, .networkConnectionLost, .badServerResponse, .cannotParseResponse].contains(error.code)
+            throw mayHaveArrived && !Self.isRepeatable(request) ? ServerError.interrupted : .offline(source)
         }
+    }
+
+    /// Rifarla non crea doppioni. Sezioni e voci portano il loro id: anche con POST è lo stesso.
+    private static func isRepeatable(_ request: URLRequest) -> Bool {
+        let path = request.url?.path() ?? ""
+        return request.httpMethod != "POST" || path.hasSuffix("/items") || path.hasSuffix("/sections")
     }
 
     private static func error(_ data: Data, _ status: Int) -> ServerError {
@@ -228,7 +292,7 @@ final class Server {
                         status: status)
     }
 
-    /// Fuori dal filo principale: il listino ha più di mille voci.
+    /// Fuori dal filo principale: gli elenchi possono essere lunghi.
     @concurrent
     nonisolated private static func decode<T: Decodable & Sendable>(_ data: Data) async throws -> T {
         do { return try JSONDecoder().decode(T.self, from: data) } catch {

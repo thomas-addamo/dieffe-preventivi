@@ -251,7 +251,7 @@ struct WritingPage: View {
         SettingsForm {
             Section("Mentre scrivi una voce") {
                 Toggle(isOn: $prefs.showsPriceMatches) {
-                    Text("Voci simili dal listino")
+                    Text("Voci simili dai preventivi passati")
                     Text("Sotto la descrizione compaiono le voci che le somigliano: si scelgono con un clic o con la freccia giù.").font(.df(.caption2))
                 }
                 Toggle(isOn: $prefs.suggestsPrices) {
@@ -262,7 +262,7 @@ struct WritingPage: View {
                     Button(prefs.isFree ? "Riattiva" : "Disattiva entrambi") { withAnimation(Motion.smooth) { prefs.isFree.toggle() } }.buttonStyle(.glass)
                 } label: {
                     Text("Scrittura libera")
-                    Text(prefs.isFree ? "Attiva: nessun suggerimento mentre scrivi." : "Spegne listino e suggerimenti in un colpo.").font(.df(.caption2))
+                    Text(prefs.isFree ? "Attiva: nessun suggerimento mentre scrivi." : "Spegne le voci simili e i suggerimenti in un colpo.").font(.df(.caption2))
                 }
             }
             Section {

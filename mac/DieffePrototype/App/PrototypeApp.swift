@@ -123,7 +123,6 @@ struct AppCommands: Commands {
             Button("Nuovo lavoro extra…") { model?.startNewExtra() }
                 .keyboardShortcut("n", modifiers: [.command, .shift])
             Button("Nuovo cliente…") { model?.startNewClient() }
-            Button("Nuova voce di listino…") { model?.startNewPrice() }
             Button("Nuova comunicazione") { model?.startNewLetter() }
                 .keyboardShortcut("n", modifiers: [.command, .option])
             Button("Nuovo utente…") { model?.startNewUser() }.disabled(model?.isAdmin != true)
@@ -173,9 +172,6 @@ struct AppCommands: Commands {
             .disabled(model?.isAdmin != true)
         }
         CommandMenu("Strumenti") {
-            Button("Riordina il listino ora") { model?.startPriceTask(.tidy) }
-            Button("Ricerca IA nel listino") { model?.startPriceTask(.ask) }
-            Divider()
             Button("Statistiche") { model?.select(.statistiche) }
             Button("Archivio comunicazioni") {
                 model?.select(.comunicazioni)

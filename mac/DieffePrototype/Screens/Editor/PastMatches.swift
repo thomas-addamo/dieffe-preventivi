@@ -1,44 +1,28 @@
 import AppKit
 import SwiftUI
 
-/// «Dal listino»: le voci simili sotto la descrizione mentre si scrive, come
+/// «Dai preventivi passati»: le voci simili sotto la descrizione mentre si scrive, come
 /// oggi. Sta in una finestrella sua: non viene mai tagliata dalla sezione e non
 /// toglie il cursore al testo. Si sceglie con un clic, o con ↓ e poi Invio.
 @Observable
 @MainActor
-final class PriceMatches {
-    fileprivate(set) var items: [PriceItem] = []
+final class PastMatches {
+    fileprivate(set) var items: [PastItem] = []
     fileprivate(set) var highlighted: Int?
-    @ObservationIgnored fileprivate var pick: (PriceItem) -> Void = { _ in }
+    @ObservationIgnored fileprivate var pick: (PastItem) -> Void = { _ in }
     @ObservationIgnored fileprivate var disable: () -> Void = {}
     @ObservationIgnored private var panel: NSPanel?
     @ObservationIgnored private var scrolling: NSObjectProtocol?
-    /// Le descrizioni del listino senza accenti e maiuscole: non si rifanno a ogni lettera.
-    @ObservationIgnored private var plain: [String: String] = [:]
 
-    static let rowHeight: CGFloat = 40
+    static let rowHeight: CGFloat = 54
     static let headerHeight: CGFloat = 38
-    private static let skipped: Set<String> = ["con", "del", "della", "dei", "delle", "dal", "dalla", "per", "sul", "sulla", "alla", "gli", "una", "uno"]
 
     var isOpen: Bool { panel?.isVisible == true }
 
     /// Chiamata a ogni modifica fatta scrivendo.
-    func update(under view: NSTextView, prices: [PriceItem], pick: @escaping (PriceItem) -> Void, disable: @escaping () -> Void) {
-        let text = PriceText.plain(view.string)
-        let words = Set(text.split { !$0.isLetter && !$0.isNumber }.map(String.init).filter { $0.count > 2 && !Self.skipped.contains($0) })
-        guard WritingPrefs.shared.showsPriceMatches, !words.isEmpty else { return close() }
-        let scored = prices.compactMap { item -> (PriceItem, Int)? in
-            let description = plain[item.description] ?? {
-                let value = PriceText.plain(item.description)
-                plain[item.description] = value
-                return value
-            }()
-            let count = words.count { description.contains($0) }
-            return count > 0 && description != text ? (item, count) : nil
-        }
-        let best = scored.map(\.1).max() ?? 0
-        // Chi ha solo una parola in comune su tante non somiglia davvero.
-        let found = scored.filter { $0.1 * 2 >= best }.sorted { ($0.1, $0.0.usageCount) > ($1.1, $1.0.usageCount) }.prefix(5).map(\.0)
+    func update(under view: NSTextView, items list: @autoclosure () -> [PastItem], pick: @escaping (PastItem) -> Void, disable: @escaping () -> Void) {
+        guard WritingPrefs.shared.showsPriceMatches, view.string.count > 2 else { return close() }
+        let found = list().similar(to: view.string, limit: 5)
         guard !found.isEmpty else { return close() }
         if found != items { highlighted = nil }
         items = found
@@ -70,7 +54,7 @@ final class PriceMatches {
         return true
     }
 
-    fileprivate func choose(_ item: PriceItem) {
+    fileprivate func choose(_ item: PastItem) {
         close()
         pick(item)
     }
@@ -103,7 +87,7 @@ final class PriceMatches {
         panel.isReleasedWhenClosed = false
         let glass = NSGlassEffectView()
         glass.cornerRadius = 18
-        glass.contentView = FirstClickView(rootView: PriceMatchesList(matches: self))
+        glass.contentView = FirstClickView(rootView: PastMatchesList(matches: self))
         panel.contentView = glass
         return panel
     }
@@ -114,13 +98,13 @@ private final class FirstClickView<Content: View>: NSHostingView<Content> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
-private struct PriceMatchesList: View {
-    let matches: PriceMatches
+private struct PastMatchesList: View {
+    let matches: PastMatches
 
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Dal listino").font(.df(.footnote).weight(.semibold)).foregroundStyle(.secondary)
+                Text("Dai preventivi passati").font(.df(.footnote).weight(.semibold)).foregroundStyle(.secondary)
                 Spacer()
                 Button("Non mostrare più") { matches.disable() }
                     .buttonStyle(.link)
@@ -128,18 +112,24 @@ private struct PriceMatchesList: View {
                     .help("Si riattiva da Impostazioni, Assistenza alla scrittura")
             }
             .padding(.horizontal, 20)
-            .frame(height: PriceMatches.headerHeight)
+            .frame(height: PastMatches.headerHeight)
             ForEach(Array(matches.items.enumerated()), id: \.element.id) { index, item in
                 PopoverRow(isHighlighted: index == matches.highlighted) { matches.choose(item) } onHover: { matches.highlighted = index } label: {
-                    Text(item.description).lineLimit(1).truncationMode(.tail).frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.text)
+                        Text(item.origin).font(.df(.caption)).opacity(0.75)
+                    }
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     Text("\(Format.currency(item.price)) / \(item.unit)").monospacedDigit().fixedSize()
                 }
-                .frame(height: PriceMatches.rowHeight)
+                .frame(height: PastMatches.rowHeight)
             }
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 8)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Voci simili dal listino")
+        .accessibilityLabel("Voci simili dai preventivi passati")
     }
 }

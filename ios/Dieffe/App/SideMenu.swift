@@ -105,7 +105,6 @@ private struct SideMenuContainer: ViewModifier {
         switch model.selectedTab {
         case .clienti: return model.clientsPath.isEmpty
         case .cantieri: return model.sitesPath.isEmpty
-        case .listino: return model.priceListPath.isEmpty
         default: return true
         }
     }

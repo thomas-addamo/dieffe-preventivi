@@ -28,13 +28,13 @@ final class EditorUI {
     /// Grassetto, corsivo, elenchi: agisce sulla descrizione in cui si scrive.
     let formatter = RichFormatter()
     let drag = EditorDrag()
-    let priceMatches = PriceMatches()
+    let pastMatches = PastMatches()
     /// Dove mettere il cursore appena la voce o la sezione nuova è sullo schermo.
     var pendingFocus: EditorField?
     /// La voce che sta per ricevere il cursore: va costruita anche se è lontana.
     var awaitedItem: String?
-    /// Sezione con la ricerca nel listino aperta (⌘L).
-    var priceListSection: String?
+    /// Sezione con la ricerca nei preventivi passati aperta (⌘L).
+    var pastSection: String?
     /// Ultima voce e sezione in cui si è lavorato: ci agiscono menu e scorciatoie.
     var activeItem: String?
     var activeSection: String?

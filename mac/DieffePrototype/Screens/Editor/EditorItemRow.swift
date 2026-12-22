@@ -115,19 +115,19 @@ struct EditorItemRow: View, Equatable {
         RichTextField(label: "Descrizione della voce \(number)", placeholder: "Descrizione del lavoro",
                       text: model.binding(item: item, \.description),
                       field: .item(item.id, .description), focus: focus, isReadOnly: isReadOnly,
-                      formatter: ui.formatter, onSubmit: addBelow, onTab: tab, matches: ui.priceMatches) { view in
-            ui.priceMatches.update(under: view, prices: model.priceList, pick: use) {
-                ui.priceMatches.close()
+                      formatter: ui.formatter, onSubmit: addBelow, onTab: tab, matches: ui.pastMatches) { view in
+            ui.pastMatches.update(under: view, items: model.pastItems, pick: use) {
+                ui.pastMatches.close()
                 WritingPrefs.shared.showsPriceMatches = false
-                ui.toast = "Listino nascosto mentre scrivi. Si riattiva dalle Impostazioni"
+                ui.toast = "Suggerimenti nascosti. Si riattivano dalle Impostazioni"
             }
         }
         .font(.df(.body))
     }
 
-    /// Voce scelta «Dal listino»: testo, unità e prezzo; il cursore passa alla quantità.
-    private func use(_ entry: PriceItem) {
-        model.updateItem(item.id, "Voce dal listino") {
+    /// Voce scelta dai preventivi passati: testo, unità e prezzo; il cursore passa alla quantità.
+    private func use(_ entry: PastItem) {
+        model.updateItem(item.id, "Voce dai preventivi passati") {
             $0.description = entry.description
             $0.unit = entry.unit
             $0.unitPrice = entry.price
@@ -212,15 +212,6 @@ struct EditorItemRow: View, Equatable {
                 tool(always: item.images.count > 0) { photos }
             }
             if !isReadOnly {
-                tool(always: isInPriceList) {
-                    Button { togglePriceList() } label: {
-                        Label(priceListTitle, systemImage: isInPriceList ? "bookmark.fill" : "bookmark")
-                            .contentTransition(.symbolEffect(.replace))
-                    }
-                    .buttonStyle(RowIconButtonStyle(tint: isInPriceList ? .accentColor : .secondary))
-                    .disabled(item.description.isEmpty)
-                    .help(isInPriceList ? "È nel listino: clicca per toglierla" : "Salva nel listino")
-                }
                 tool {
                     Button { duplicate() } label: { Label("Duplica voce", systemImage: "plus.square.on.square") }
                         .buttonStyle(RowIconButtonStyle())
@@ -273,8 +264,6 @@ struct EditorItemRow: View, Equatable {
         if !isReadOnly {
             Button("Nuova voce sotto", systemImage: "plus") { addBelow() }
             Button("Duplica", systemImage: "plus.square.on.square") { duplicate() }
-            Button(priceListTitle, systemImage: isInPriceList ? "bookmark.slash" : "bookmark") { togglePriceList() }
-                .disabled(item.description.isEmpty)
             Divider()
             Button("Sposta su", systemImage: "arrow.up") { animate { model.nudgeItem(item.id, by: -1) } }
             Button("Sposta giù", systemImage: "arrow.down") { animate { model.nudgeItem(item.id, by: 1) } }
@@ -285,19 +274,6 @@ struct EditorItemRow: View, Equatable {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(RichText.plain(item.description), forType: .string)
             }
-        }
-    }
-
-    private var isInPriceList: Bool { model.isInPriceList(item.id) }
-    private var priceListTitle: String { isInPriceList ? "Togli dal listino" : "Salva nel listino" }
-
-    /// Il segnalibro si accende e si spegne: la voce del preventivo non cambia.
-    private func togglePriceList() {
-        animate {
-            let was = isInPriceList, saved = model.togglePriceList(item)
-            // Non si può scrivere: il motivo lo dice già l'avviso.
-            guard saved != was else { return }
-            ui.toast = saved ? "Voce \(number) salvata nel listino" : "Voce \(number) tolta dal listino"
         }
     }
 
@@ -507,7 +483,7 @@ private struct ItemAssistant: View {
     private var improved: String { suggestion?.improvedDescription ?? sample }
     private var price: (value: Double, unit: String, reason: String)? {
         if let suggestion { return suggestion.unitPrice > 0 ? (suggestion.unitPrice, suggestion.unitOfMeasure, suggestion.reasoning) : nil }
-        return match.map { ($0.price, $0.unit, "Dal tuo listino: «\($0.description)».") }
+        return match.map { ($0.price, $0.unit, "L'hai già scritta per \($0.client ?? $0.code): «\($0.text)».") }
     }
     private var sample: String {
         let text = RichText.plain(item.description).trimmingCharacters(in: .whitespacesAndNewlines)
@@ -515,14 +491,7 @@ private struct ItemAssistant: View {
         let suffix = "materiali di consumo, pulizia e smaltimento compresi"
         return sentence.contains(suffix) ? sentence : "\(sentence), \(suffix)"
     }
-    /// La voce del listino con più parole in comune.
-    private var match: PriceItem? {
-        let words = Set(RichText.plain(item.description).lowercased().split(whereSeparator: { !$0.isLetter }).filter { $0.count > 3 })
-        let scored = model.priceList.map { entry in
-            (entry, words.intersection(entry.description.lowercased().split(whereSeparator: { !$0.isLetter })).count)
-        }
-        return scored.max { $0.1 < $1.1 }.flatMap { $0.1 > 0 ? $0.0 : nil }
-    }
+    private var match: PastItem? { model.pastItems.similar(to: RichText.plain(item.description), limit: 1).first }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {

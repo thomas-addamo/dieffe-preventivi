@@ -154,14 +154,14 @@ private enum HelpAnswers {
     static let questions = [
         "Come creo un lavoro extra?",
         "Come mando il preventivo al cliente da firmare?",
-        "Come funziona il riordino del listino?",
+        "Come ritrovo una voce già scritta?",
         "Come preparo una lettera per i condòmini?",
     ]
 
     private static let answers: [(words: [String], text: String)] = [
         (["extra"], "1. Apri la pagina Lavori extra e premi «Nuovo lavoro extra».\n2. Scegli il preventivo a cui collegarlo.\n3. Compilalo come un preventivo normale: ha il suo importo e un codice che finisce con E1, E2…"),
         (["firm", "mando", "inviar", "condivid", "link"], "1. Apri il preventivo e premi Condividi.\n2. Attiva il link per il cliente, con un codice di accesso se vuoi.\n3. Il cliente lo apre, lo accetta e firma. Tu ricevi una notifica nella campanella."),
-        (["listino", "riordin"], "Ogni notte il listino unisce i doppioni ed elimina le voci che non usi da mesi. Per farlo subito apri Listino e premi «Riordina». Le voci fissate non vengono mai toccate."),
+        (["ritrov", "gia scritt", "voce", "passat"], "Nell'editor premi «Dai preventivi passati» sotto una sezione (o ⌘L) e scrivi una lavorazione, un cliente o un codice: scegli la voce e arriva con unità e prezzo. Le voci simili compaiono anche da sole mentre scrivi."),
         (["letter", "condomin", "comunicazion"], "1. Apri Comunicazioni e premi «Nuova comunicazione».\n2. Aggiungi i destinatari e l'oggetto, poi scrivi il testo.\n3. Dall'anteprima salvi il PDF su carta intestata. Le lettere salvate restano nell'Archivio."),
         (["duplic", "copia"], "Tasto destro sul preventivo, poi «Duplica…». Scegli se la copia è per lo stesso cliente o per un altro: nasce una bozza con un nuovo codice."),
         (["import", "file", "word", "excel"], "Nella pagina Preventivi premi il tasto «Importa da file» accanto a «Nuovo preventivo», oppure ⌘O. Trascina il documento, controlla cosa ha letto l'assistente e crea il preventivo."),
@@ -170,7 +170,7 @@ private enum HelpAnswers {
     ]
 
     static func answer(to question: String) -> String {
-        let text = PriceText.plain(question)
+        let text = PlainText.make(question)
         return answers.first { $0.words.contains { text.contains($0) } }?.text
             ?? "Nella dimostrazione so rispondere solo a qualche domanda: con i tuoi dati risponde l'assistente vero. Intanto puoi scrivere all'amministratore dalla linguetta qui sopra."
     }

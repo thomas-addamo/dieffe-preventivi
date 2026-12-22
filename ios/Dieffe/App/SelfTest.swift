@@ -155,8 +155,8 @@ enum SelfTest {
         _ = await step("notifica di prova inviata", {
             try await APIClient.shared.send("POST", "/api/admin/notifications",
                                             json: ["type": "announcement", "title": title,
-                                                   "body": "Prova dell'app iPhone: tocca per aprire il listino.",
-                                                   "link": "/listino", "target": user.id], as: Empty.self)
+                                                   "body": "Prova dell'app iPhone: tocca per aprire i clienti.",
+                                                   "link": "/clienti", "target": user.id], as: Empty.self)
         })
         await LocalNotifier.shared.check()
         try? await Task.sleep(for: .seconds(1))
@@ -273,10 +273,10 @@ enum SelfTest {
                     check(editor.item(item1)?.images.isEmpty == true, "elimina la foto")
                 }
             }
-            await app.priceList.loadIfNeeded()
-            if let template = app.priceList.items?.first(where: \.isActive) {
+            await app.pastItems.load()
+            if let template = app.pastItems.items?.first {
                 let item2 = await editor.addItem(to: sectionA, from: template.asQuoteItem)
-                check(item2 != nil, "aggiunge voce dal listino (\(template.code ?? template.description.prefix(20).description))")
+                check(item2 != nil, "aggiunge voce dai preventivi passati (\(template.text.prefix(20)))")
                 if let item2 {
                     await editor.duplicateItem(item2)
                     let count = editor.quote?.sections.first { $0.id == sectionA }?.items.count ?? 0
@@ -373,18 +373,6 @@ enum SelfTest {
             let updated = await step("modifica cliente", { try await app.clients.save(draft, editing: saved.id) })
             check(updated?.phone == "+39 011 000000", "telefono cliente salvato")
             _ = await step("elimina cliente", { try await app.clients.delete(saved) })
-        }
-
-        // 10. Listino.
-        var price = PriceListDraft(category: PriceCatalog.defaultCategory)
-        price.description = "TEST voce listino app – da eliminare"
-        price.unitPrice = 12.5
-        price.unitOfMeasure = "ml"
-        if await step("crea voce listino", { try await app.priceList.save(price, editing: nil) }) != nil,
-           let item = app.priceList.items?.first(where: { $0.description == price.description }) {
-            check(item.unitPrice == 12.5 && item.unitOfMeasure == "ml", "prezzo e unità voce listino (\(item.code ?? "-"))")
-            _ = await step("fissa voce listino", { try await app.priceList.setFlags(item, pinned: true) })
-            _ = await step("elimina voce listino", { try await app.priceList.delete(item) })
         }
 
         await moreTests(app: app, user: user, mainID: quoteID, createdQuotes: &createdQuotes)
@@ -507,7 +495,7 @@ enum SelfTest {
             let title = "TEST app iPhone \(Int.random(in: 1000...9999))"
             _ = await step("notifiche: invia a me stesso", {
                 try await api.send("POST", "/api/admin/notifications",
-                                   json: ["type": "announcement", "title": title, "body": "Prova", "link": "/listino", "target": user.id],
+                                   json: ["type": "announcement", "title": title, "body": "Prova", "link": "/clienti", "target": user.id],
                                    as: Empty.self)
             })
             let list = (try? await api.getRaw("/api/notifications?limit=20"))?["notifications"] as? [[String: Any]] ?? []

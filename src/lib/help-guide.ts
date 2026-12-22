@@ -20,7 +20,7 @@ DASHBOARD
 EDITOR PREVENTIVO
 - Intestazione: titolo, cliente, cantiere, validità, IVA, note.
 - Sezioni (A, B, C…) trascinabili; sezioni opzionali (incluse o no nel totale); prezzo "a corpo" di sezione.
-- Voci: descrizione formattabile (grassetto, elenchi…), U.M., quantità, prezzo, sconto %, immagini. Scrivendo la descrizione compaiono le voci del listino; l'AI suggerisce il prezzo spiegando da dove viene (listino, storico, mercato) e può migliorare il testo. "Salva nel listino" aggiunge la voce al listino.
+- Voci: descrizione formattabile (grassetto, elenchi…), U.M., quantità, prezzo, sconto %, immagini. Scrivendo la descrizione compaiono le voci simili dei preventivi passati, con cliente, data e prezzo: con un clic si riusano; l'AI suggerisce il prezzo spiegando da dove viene (preventivi passati o mercato) e può migliorare il testo.
 - Pannello Riepilogo: sconto generale, IVA, condizioni di pagamento (con modelli pronti), totale.
 - Esporta: PDF (anteprima o scarica), Excel, CSV, backup JSON. Da telefono il PDF si condivide o si salva su File.
 - Condividi: link pubblico per il cliente (con PIN facoltativo e scadenza); il cliente può accettare e firmare online, e tu ricevi una notifica.
@@ -49,11 +49,6 @@ CLIENTI
 
 CREA COMUNICAZIONE
 - Lettere su carta intestata a clienti, condòmini, amministratori, architetti: destinatari, oggetto, testo formattato (dimensione, colori, allineamento, elenchi…), luogo/data, firmatario e timbro Dieffe. Salva, anteprima e PDF; l'Archivio conserva quelle salvate (riapri, duplica, elimina).
-
-LISTINO
-- Catalogo per categorie e sottocategorie con codici gerarchici (es. PAV.02.05) e uso nei preventivi.
-- Riordino automatico ogni notte (o "Riordina ora"): unisce i doppioni con l'AI ed elimina le voci non usate da N mesi; "Fissa" una voce per non perderla mai.
-- Ricerca AI nel listino e nello storico; importa/esporta Excel.
 
 ALTRO
 - Statistiche: andamento, conversione e valore dei preventivi.

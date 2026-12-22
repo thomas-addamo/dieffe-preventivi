@@ -321,7 +321,9 @@ Disposizione di oggi, non mappa a tutta finestra (scelta di Thomas: «come è se
 - Riuso: `SiteDetailView.swift`, `SiteSections.swift`, `SitePhotos.swift`, `SiteDocuments.swift`, `SiteModels.swift`.
 - API: `/api/sites/*`.
 
-### 7.8 Listino (fatto il 2026-12-22)
+### 7.8 Listino (tolto il 2026-12-22, vedi DF-031)
+> Non c'è più: al suo posto «Dai preventivi passati» (⌘L) nell'editor. Quello che segue, e gli altri cenni al listino in questo documento, valgono solo come storia.
+
 Impianto di oggi (sito ed Electron), non a tre colonne.
 - **Barra**: filtri Attive · Fissate · Mai usate · Disattivate · Tutte con i numeri; tendina Categoria; «…» con Importa, Esporta, Apri e Chiudi tutte le categorie; «Nuova voce» in alto a destra.
 - **Riordino automatico**: esito dell'ultima notte, Dettagli, voci da eliminare entro un mese (con «Fissa»), mesi di conservazione, «Riordina ora», spiegazione nella «i».

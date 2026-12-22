@@ -13,20 +13,16 @@ export async function GET(req: NextRequest) {
 
   const q = new URL(req.url).searchParams.get('q') ?? '';
   if (q.trim().length < 2) {
-    return NextResponse.json({ quoteItems: [], listinoItems: [], summary: '' });
+    return NextResponse.json({ quoteItems: [], summary: '' });
   }
 
-  const { quoteItems, listinoItems } = await searchAll(q).catch(() => ({
+  const { quoteItems } = await searchAll(q).catch(() => ({
     quoteItems: [],
-    listinoItems: [],
   }));
 
   let summary = '';
-  if (isAiConfigured() && (quoteItems.length > 0 || listinoItems.length > 0)) {
+  if (isAiConfigured() && quoteItems.length > 0) {
     const ctx = [
-      listinoItems.length > 0
-        ? `Listino prezzi:\n${listinoItems.map((i) => `- "${i.description}" | ${i.unitOfMeasure} | €${i.unitPrice}`).join('\n')}`
-        : '',
       quoteItems.length > 0
         ? `Preventivi storici (più recenti prima):\n${quoteItems
             .slice(0, 8)
@@ -46,5 +42,5 @@ export async function GET(req: NextRequest) {
     summary = await generateAI(prompt, 8000).catch(() => '');
   }
 
-  return NextResponse.json({ quoteItems, listinoItems, summary });
+  return NextResponse.json({ quoteItems, summary });
 }

@@ -177,7 +177,7 @@ struct NumberField: View {
             if clamped != value { value = clamped }
         }
         .onChange(of: value) {
-            // Cambiato da fuori (Annulla, listino, assistente), non da chi scrive.
+            // Cambiato da fuori (Annulla, preventivi passati, assistente), non da chi scrive.
             if !isFocused || ItalianNumber.parse(text) != value { text = ItalianNumber.string(value) }
         }
         .onChange(of: isFocused) { if !isFocused { text = ItalianNumber.string(value) } }
