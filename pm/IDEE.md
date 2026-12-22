@@ -39,7 +39,7 @@ Formato:
 ### I-005 · 2026-12-22 · Annuncio della nuova app Mac
 > Ti dico già che l'app in Electron verrà ritirata anche tempo dopo il rilascio della nuova app per Mac. Inoltre ti dico già che per la nuova app per Mac ci dovrà essere un importante pubblicità rilasciata anche sul sito e sulla recente app Electron. Dovrà essere annunciata in maniera pazzesca ma questo lo vedremo poi.
 > **2026-12-22:** Inoltre è il momento di annunciare con un grosso annuncio e pazzesco il programma che a breve uscirà. Segnamolo in rollout per il 24 dicembre alle 12:00. Devi fare pubblicità sul sito e sull'app electron. Se puoi crea una grafica animata che si riempie a schermo intero (intendo a pagina intera visibile) per 10 secondi all'apertura. Non si può togliere. Dopo i 10 secondi sparisce, e si riduce a icona in alto con un countdown. Sarà quella la versione 5 di tutto il programma (compreso per iPhone). E da quel momento l'app electron scaricherà l'app nuova vera e proprio e l'app electron si autocancellerà dal mac (ma tranquillamente scaricabile da github). […] Prima concentriamoci sull'app mac e iPhone il resto viene dopo
-- Stato: 💡 prossimo lavoro, dopo i ritocchi di Mac e iPhone (DF-030). Uscita: **24 dicembre 2026, ore 12:00**, versione 5 per tutti.
+- Stato: 📝 → DF-032. Uscita: **24 dicembre 2026, ore 12:00**, versione 5 per tutti.
 - Note di Claude: due posti (sito e app Electron), con il tasto per scaricarla. Da mostrare solo a chi ha un Mac con macOS 27.
 - Da decidere prima di costruire (2026-12-22):
   - l'annuncio è una pubblicazione: serve il «Sì, pubblica» e, per avere un senso, va online prima del 24;

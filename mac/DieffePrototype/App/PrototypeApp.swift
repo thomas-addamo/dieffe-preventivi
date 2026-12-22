@@ -129,6 +129,10 @@ struct AppCommands: Commands {
         CommandGroup(replacing: .appInfo) {
             Button("Informazioni su Dieffe") { openSettings(.about) }
             Button("Novità di questa versione") { openSettings(.news) }
+            Button("Controlla aggiornamenti…") {
+                openSettings(.about)
+                Task { await Updater.shared.check() }
+            }
         }
         CommandGroup(replacing: .appSettings) {
             Button("Impostazioni…") { openWindow(id: SettingsState.windowID) }

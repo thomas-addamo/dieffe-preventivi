@@ -144,6 +144,8 @@ struct PageToolbar: ToolbarContent {
             }
 
             AppearanceMenu()
+
+            UpdateButton()
         }
         .visibilityPriority(.high)
     }

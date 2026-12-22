@@ -92,6 +92,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         AppLock.shared.start()
+        Updater.shared.start()
         // Bloccata già all'apertura, appena i dati sono pronti.
         Task {
             while Account.shared.state == .loading { try? await Task.sleep(for: .milliseconds(50)) }
@@ -101,6 +102,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Si torna sull'app: intanto qualcuno può aver cambiato qualcosa dal sito o dall'iPhone.
     func applicationDidBecomeActive(_ notification: Notification) {
+        Handoff.signalIfReady()
         if AppLock.shared.isLocked { return AppLock.shared.unlock() }
         guard Account.shared.state == .ready else { return }
         Task { await DataStore.shared.refresh() }
@@ -117,8 +119,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             alert.informativeText = "Alcune modifiche aspettano la connessione. Se chiudi adesso vanno perse; quelle ai preventivi sono al sicuro su questo Mac."
             alert.addButton(withTitle: "Resta")
             alert.addButton(withTitle: "Chiudi comunque").hasDestructiveAction = true
-            sender.reply(toApplicationShouldTerminate: alert.runModal() == .alertSecondButtonReturn)
+            let closes = alert.runModal() == .alertSecondButtonReturn
+            if !closes { Updater.shared.cancelRestart() }
+            sender.reply(toApplicationShouldTerminate: closes)
         }
         return .terminateLater
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        Updater.shared.installOnQuit()
     }
 }

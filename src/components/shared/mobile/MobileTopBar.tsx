@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { NotificationBell } from "@/components/shared/NotificationBell";
+import { LaunchPill } from "@/components/shared/launch/LaunchPill";
 
 /** Titolo contestuale derivato dalla rotta corrente */
 function titleFor(path: string): string {
@@ -75,6 +76,7 @@ export function MobileTopBar({ userName }: MobileTopBarProps) {
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
+          <LaunchPill className="ios:hidden" />
           <NotificationBell />
           <Link
             href="/profilo"

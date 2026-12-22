@@ -13,6 +13,7 @@ import { WhatsNewBanner } from "./WhatsNewBanner";
 import { DesktopBridge } from "./DesktopBridge";
 import { MenuActions } from "./MenuActions";
 import { FeatureTips } from "./FeatureTips";
+import { LaunchShow } from "./launch/LaunchShow";
 import type { UserRole } from "@/lib/permissions/types";
 import { cn } from "@/lib/utils";
 
@@ -66,6 +67,8 @@ export function AppShell({ children, userRole, userName, userEmail, trashCount =
       <DesktopBridge />
       <MenuActions />
       <FeatureTips user={userEmail} />
+      {/* Annuncio di Dieffe 5 e passaggio alla nuova app Mac (DF-032) */}
+      <LaunchShow />
       <div className="lg:flex lg:h-screen lg:overflow-hidden">
         {/* Sidebar desktop — invariata */}
         <div className="hidden lg:block">

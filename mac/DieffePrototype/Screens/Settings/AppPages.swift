@@ -12,6 +12,8 @@ struct NewsPage: View {
         .init(symbol: "square.on.square", title: "Preventivi nelle schede", text: "Tieni aperti più preventivi e cantieri uno accanto all'altro."),
         .init(symbol: "bolt", title: "Tutto più veloce", text: "Elenchi lunghi, ricerca e pannelli si muovono senza attese."),
         .init(symbol: "circle.lefthalf.filled", title: "Chiaro, scuro o automatico", text: "Si cambia accanto alla campanella."),
+        .init(symbol: "wifi.slash", title: "Anche senza connessione", text: "I dati restano a portata di mano e le modifiche partono quando torna la rete."),
+        .init(symbol: "arrow.down.circle", title: "Si aggiorna da sola", text: "Le versioni nuove arrivano in silenzio e si installano quando chiudi l'app."),
     ]
 
     var body: some View {
@@ -49,6 +51,7 @@ struct AboutPage: View {
                 Text("Dieffe Preventivi").font(.dfSerif(size: 22))
                 Text("Versione \(AppInfo.version)").font(.df(.caption2)).foregroundStyle(.secondary)
                 Text(AppInfo.copyright).font(.df(.caption2)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                UpdateStatusRow().padding(.top, 14)
                 Button("Licenza dei caratteri") { showsLicence = true }.buttonStyle(.glass).padding(.top, 14)
                 ThoaddSignature().padding(.top, 10)
             }

@@ -24,6 +24,7 @@ import {
   cn,
 } from "@/lib/utils";
 import { APP_VERSION } from "@/lib/version";
+import { LaunchLanding } from "@/components/shared/launch/LaunchLanding";
 
 const GITHUB_URL = "https://github.com/thomas-addamo/dieffe-preventivi";
 const RELEASES_URL = `${GITHUB_URL}/releases/latest`;
@@ -188,6 +189,8 @@ export function LandingClient() {
             Realizzato per Dieffe Ristrutturazioni Moncalieri
           </p>
         </div>
+
+        <LaunchLanding />
 
         {/* ── APP PREVIEW (riproduce fedelmente la dashboard) ─────────────── */}
         <div id="anteprima" className="relative mx-auto max-w-5xl px-4 pb-20 sm:px-6">

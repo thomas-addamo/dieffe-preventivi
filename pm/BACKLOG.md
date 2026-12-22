@@ -12,6 +12,7 @@
 ## 🧪 Da pubblicare · 🚀 Online da verificare
 | ID | Titolo | Stato | Cosa manca |
 |---|---|---|---|
+| DF-032 | **Dieffe 5**: annuncio, countdown, passaggio da Electron (24/12 ore 12:00) | 🧪 4.18.0 | «Sì, pubblica»; poi 5.0.0 il 24 |
 | DF-031 | Via il Listino, al suo posto i preventivi passati | 🚀 4.17.0 | da vedere: editor del sito dopo l'accesso, iPhone veri |
 | DF-022 | App Mac più nativa (a tutta finestra, tasto destro, conferme) | 🚀 4.16.0 | da verificare nell'app Mac aggiornata (vedi `RILASCI.md`) |
 | D1 | Sopralluogo con IA vocale (iPhone) | 🚀 4.10–4.13 | prova su iPhone vero (vedi `RILASCI.md`) |
@@ -31,12 +32,12 @@
 | DF-027 | App Mac Swift · Cantieri | ✨ | idem |
 | DF-028 | App Mac Swift · Comunicazioni, Statistiche, Cestino | ✨ | idem |
 | DF-029 | App Mac Swift · Impostazioni, Profilo, Amministrazione, Novità | ✨ | idem |
-| DF-030 | App Mac Swift · cose da Mac, firma, aggiornamenti, ritiro Electron, uscita 5.0.0 | ⚙️ | idem; domanda aperta: Apple Developer Program |
+| DF-030 | App Mac Swift · cose da Mac, firma, aggiornamenti, ritiro Electron, uscita 5.0.0 | ⚙️ | aggiornamenti e ritiro di Electron fatti in DF-032 |
 
 > Il progetto Swift vive sul ramo **`dev`** (PR in bozza `dev → main`). Esce tutto insieme con la 5.0.0.
 
 ## 💡 Idee in attesa
-- **I-005** Annuncio «pazzesco» su sito ed Electron, uscita della versione 5 il **24 dicembre 2026 alle 12:00**, ritiro di Electron: è il prossimo lavoro
+- Nessuna
 
 Le idee nuove vanno in `pm/IDEE.md` (con `/pm idea …`).
 
@@ -57,4 +58,4 @@ Le idee nuove vanno in `pm/IDEE.md` (con `/pm idea …`).
 Storia completa delle voci A–D: `pm/archivio/2026-11-roadmap-A-D.md`.
 
 ---
-**Prossimo numero libero:** `DF-032` · **Prossima idea:** `I-006`
+**Prossimo numero libero:** `DF-033` · **Prossima idea:** `I-006`

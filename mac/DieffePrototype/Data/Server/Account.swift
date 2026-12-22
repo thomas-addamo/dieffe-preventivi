@@ -97,6 +97,7 @@ final class Account {
         visit += 1
         withAnimation(Motion.page) { state = .ready }
         guard isLive else { return }
+        Handoff.signalIfReady()
         // Le notifiche si guardano ogni due minuti, finché l'app è davanti.
         let visit = visit
         Task {
