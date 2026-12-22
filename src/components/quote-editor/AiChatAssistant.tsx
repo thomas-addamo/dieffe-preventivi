@@ -137,7 +137,7 @@ export function AiChatAssistant() {
                     <Bot className="w-3.5 h-3.5 text-violet-600" />
                   </div>
                   <div className="bg-muted/60 rounded-2xl rounded-tl-xs px-3 py-2 text-sm md:text-xs text-foreground max-w-[85%] break-words">
-                    Ciao! Sono il tuo assistente specializzato in edilizia. Ho accesso ai tuoi <strong>preventivi storici</strong> e al <strong>listino prezzi aziendale</strong>.
+                    Ciao! Sono il tuo assistente specializzato in edilizia. Ho accesso ai tuoi <strong>preventivi storici</strong>.
                     <br /><br />
                     Puoi chiedermi: &quot;quanto hai fatto pagare l&apos;ultimo cappotto termico?&quot;, &quot;che prezzo hai usato per la posa del parquet?&quot;, o qualsiasi domanda tecnica sull&apos;edilizia.
                   </div>

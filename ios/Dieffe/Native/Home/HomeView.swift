@@ -298,7 +298,7 @@ struct HomeView: View {
 
 // MARK: - Profilo
 
-/// Tasto profilo in alto a sinistra: profilo, impostazioni, listino, esci.
+/// Tasto profilo in alto a sinistra: profilo, impostazioni, esci.
 private struct ProfileMenu: View {
     @Environment(AppModel.self) private var model
     @Binding var confirmLogout: Bool
@@ -311,7 +311,6 @@ private struct ProfileMenu: View {
                 }
             }
             Section {
-                Button("Listino prezzi", systemImage: "list.bullet.rectangle") { model.select(.listino) }
                 Button("Impostazioni app", systemImage: "gearshape") { model.showSettings = true }
                 if model.currentUser?.role == "admin" {
                     Button("Impostazioni azienda", systemImage: "building.2") {

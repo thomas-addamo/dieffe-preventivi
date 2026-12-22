@@ -17,7 +17,6 @@ import {
   BarChart2,
   Activity,
   ScrollText,
-  List,
   BellRing,
   PanelLeftClose,
   PanelLeftOpen,
@@ -59,7 +58,6 @@ const navItems: { href: string; label: string; icon: typeof LayoutDashboard; sit
   // Gestione Cantieri: visibile secondo l'interruttore in lib/features (per ruolo).
   { href: "/cantieri", label: "Gestione Cantieri", icon: HardHat, sites: true },
   { href: "/comunicazioni", label: "Crea comunicazione", icon: Mail },
-  { href: "/listino", label: "Listino", icon: List },
   { href: "/statistiche", label: "Statistiche", icon: BarChart2 },
 ];
 

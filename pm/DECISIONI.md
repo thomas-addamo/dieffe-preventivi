@@ -5,6 +5,16 @@
 
 ## Dal 2026-12-12 (project management)
 - 2026-12-22 — DF-021, decisione di Thomas: **via Dieffe Sans, i testi tornano in SF Pro** (font di sistema) su sito, app Mac e iPhone, cifre comprese. **Dieffe Serif resta com'è**, solo nei titoli. Sostituisce le decisioni su Dieffe Sans qui sotto: non riproporlo.
+- 2026-12-22 — DF-023, Thomas: **la generazione dei documenti non si tocca.** PDF del preventivo, Excel, CSV, email, pagina del cliente e lettere restano quelli di oggi, stessa impaginazione: li fa il server (`src/lib/exporters/`, `src/components/pdf-templates/`). L'app Mac li chiede e li mostra, non li ridisegna. La pagina PDF del prototipo (`mac/DieffePrototype/Screens/Editor/QuotePDF.swift`) è solo un segnaposto e non va portata nell'app vera.
+- 2026-12-21 — DF-023: **nuova app Mac nativa in SwiftUI, solo macOS 27**, con Liquid Glass sullo strato di comando (barre, pulsanti, tendine, barre d'azione) e contenuti su fondo pieno. Progetto: `pm/schede/allegati/DF-023/PROGETTO.md`.
+- 2026-12-21 — DF-023: si costruisce sul ramo **`dev`** ed esce **tutta insieme** (5.0.0), niente beta sui Mac di lavoro. Fino ad allora resta l'app Electron.
+- 2026-12-21 — DF-023: a fine progetto **l'app Electron si ritira** (anche Windows); da Windows si usa il sito.
+- 2026-12-21 — DF-023: grafica decisa con un **prototipo vero in Swift** con dati finti, prima di costruire le schermate vere.
+- 2026-12-21 — DF-023: **stessa anima dell'app iPhone, impaginata da Mac** (barra laterale, più colonne, tastiera); codice dei dati condiviso con l'iPhone (pacchetto DieffeKit).
+- 2026-12-21 — DF-023, Thomas: **nell'app Mac tutto il testo è in SF Pro** (il carattere del Mac), in corpi 1,5–2 pt sopra quelli di sistema (testo 15, note 13, piccolo 12–12,5). Dieffe Sans sembrava schiacciato e piccolo, e il grassetto rendeva i testi poco leggibili. **Dieffe Serif resta solo per i titoli grandi.** ~~Vale per l'app Mac; sito e iPhone restano in Dieffe Sans~~ (dal 2026-12-22, con la 4.16.1, SF Pro è anche su sito e iPhone).
+- 2026-12-21 — DF-023, Thomas: **i preventivi in elenco a righe come sempre** (con lo stile nuovo), non in griglia di schede.
+- 2026-12-21 — DF-023, Thomas: **l'editor del preventivo sul Mac si fa come nell'app Mac di oggi (Electron/sito)**, non come sull'iPhone, rifatto in Liquid Glass.
+- 2026-12-21 — DF-023, Thomas, sull'editor Mac: preventivi aperti nelle **schede vere del Mac**; voci **come oggi** (descrizione sopra, numeri sotto); **Sopralluogo e Assistente IA nel pannello di destra** insieme al Riepilogo; **IVA scelta solo nel riepilogo**.
 - 2026-12-12 — DF-021, correzione di Thomas: **Dieffe Serif solo nei titoli** (titoli delle pagine, titoli grandi delle barre su iPhone, nome del cantiere/cliente nella scheda). **Le cifre restano in Dieffe Sans**, anche quelle grandi. Sostituisce la parte «cifre grandi isolate» della decisione DF-020 qui sotto.
 - 2026-12-12 — DF-020: app Mac in **stile B · Ibrido**, con **pagine a tutta finestra** come nell'app di Claude (niente pannello staccato col trasparente intorno); barra laterale trasparente come nel mockup, con il **logo Dieffe** in cima sotto i semafori. Mockup: `pm/schede/allegati/DF-020/mockup.html` (DF-022).
 - 2026-12-12 — DF-020: **l'editor del preventivo e la sua impaginazione restano come oggi**; le tabelle dei preventivi non si stravolgono (cambia al massimo il font) (DF-022).
@@ -44,3 +54,7 @@
 - 2026-11-22 — Dashboard corretta a pagina stretta (le colonne uscivano dallo schermo).
 - 2026-11-24 — D3: annotazioni e foto del sopralluogo nelle tabelle del cantiere legate al preventivo (nessuna copia); logistica sul preventivo principale (1–4); le annotazioni si scrivono anche a preventivo bloccato (non sono parte del preventivo e non vanno nel PDF). 4.14.0 **non** `important`.
 - 2026-12-12 — DF-022: **le liste restano a schede (card) anche sul Mac**. La tabella a righe sottili del mockup B, provata sull'elenco preventivi, è stata rifiutata da Thomas («mi piacevano com'erano prima»): non riproporla per preventivi, clienti, cantieri.
+- 2026-12-22 — **La nuova app Mac non esce ancora**, e l'app Electron si ritira solo **tempo dopo** la sua uscita: per un periodo convivono, con aggiornamenti separati (DF-024 §5).
+- 2026-12-22 — App Mac nuova: finché si prova, i dati veri sono in **sola lettura**; si scrive solo sulla copia di prova.
+- 2026-12-22 — **Il Listino si toglie ovunque** e le sue voci si **cancellano subito** (non si nascondono); al suo posto le voci dei preventivi passati (DF-031).
+- 2026-12-22 — La nuova app Mac («Dieffe») è installata **solo sul Mac di Thomas**, collegata al server vero, **in scrittura** e senza versioni di prova. Supera la regola della sola lettura, che resta per le build di prova. Per gli altri non esce ancora.

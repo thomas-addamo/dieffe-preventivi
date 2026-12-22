@@ -34,7 +34,6 @@ const GO_TO: { label: string; path: string; key: string }[] = [
   // Chi non ha ancora accesso (src/lib/features.ts) vede l'avviso nella pagina.
   { label: 'Gestione Cantieri', path: '/cantieri', key: 'Shift+CmdOrCtrl+G' },
   { label: 'Crea comunicazione', path: '/comunicazioni', key: '5' },
-  { label: 'Listino', path: '/listino', key: '6' },
   { label: 'Statistiche', path: '/statistiche', key: '7' },
   { label: 'Cestino', path: '/cestino', key: '8' },
   { label: 'Profilo', path: '/profilo', key: '9' },
@@ -121,7 +120,6 @@ export function buildAppMenu(getWindow: GetWindow) {
       },
       { label: 'Nuova comunicazione', accelerator: 'Alt+CmdOrCtrl+N', click: goWith('/comunicazioni', 'nuova') },
       { label: 'Nuovo cliente', click: goWith('/clienti', 'nuovo') },
-      { label: 'Nuova voce di listino', click: goWith('/listino', 'nuovo') },
       { type: 'separator' },
       { label: 'Importa preventivo da file…', accelerator: 'CmdOrCtrl+O', click: goWith('/preventivi', 'importa') },
       { type: 'separator' },
@@ -222,9 +220,6 @@ export function buildAppMenu(getWindow: GetWindow) {
   const toolsMenu: MenuItemConstructorOptions = {
     label: 'Strumenti',
     submenu: [
-      { label: 'Riordina il listino ora', click: goWith('/listino', 'riordina') },
-      { label: 'Ricerca AI nel listino', click: go('/listino') },
-      { type: 'separator' },
       { label: 'Statistiche', click: go('/statistiche') },
       { label: 'Archivio comunicazioni', click: go('/comunicazioni') },
     ],
@@ -291,7 +286,6 @@ export function buildAppMenu(getWindow: GetWindow) {
         { label: 'Clienti', click: go('/clienti') },
         { label: 'Lavori extra', click: go('/lavori-extra') },
         { label: 'Gestione Cantieri', click: go('/cantieri') },
-        { label: 'Listino', click: go('/listino') },
       ])
     );
   }

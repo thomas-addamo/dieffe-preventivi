@@ -13,7 +13,6 @@ function titleFor(path: string): string {
   if (path.startsWith("/clienti")) return "Clienti";
   if (path.startsWith("/profilo")) return "Profilo";
   if (path.startsWith("/altro")) return "Altro";
-  if (path.startsWith("/listino")) return "Listino";
   if (path.startsWith("/statistiche")) return "Statistiche";
   if (path.startsWith("/comunicazioni")) return "Comunicazioni";
   if (path.startsWith("/lavori-extra")) return "Lavori extra";

@@ -8,7 +8,7 @@ struct QuoteEditorView: View {
     @State private var editor: QuoteEditorModel
     @State private var editingItem: String?
     @State private var editingSection: String?
-    @State private var addingFromList: String?
+    @State private var addingFromPast: String?
     @State private var showHeader = false
     @State private var showLink = false
     /// Cantiere collegato, aperto in un foglio sopra l'editor ("Fine" torna qui).
@@ -103,8 +103,8 @@ struct QuoteEditorView: View {
         .sheet(item: Binding(get: { editingSection.map(IDBox.init) }, set: { editingSection = $0?.id })) { box in
             SectionEditView(editor: editor, sectionID: box.id)
         }
-        .sheet(item: Binding(get: { addingFromList.map(IDBox.init) }, set: { addingFromList = $0?.id })) { box in
-            PriceListPicker { picked in
+        .sheet(item: Binding(get: { addingFromPast.map(IDBox.init) }, set: { addingFromPast = $0?.id })) { box in
+            PastItemPicker { picked in
                 Task {
                     if let id = await editor.addItem(to: box.id, from: picked) { editingItem = id }
                 }
@@ -410,7 +410,7 @@ struct QuoteEditorView: View {
                         Task { if let id = await editor.addItem(to: section.id) { editingItem = id } }
                     }
                     Spacer()
-                    Button("Dal listino", systemImage: "list.bullet.rectangle") { addingFromList = section.id }
+                    Button("Dai preventivi passati", systemImage: "clock.arrow.circlepath") { addingFromPast = section.id }
                 }
                 .buttonStyle(.borderless)
                 .font(.df(.subheadline).weight(.medium))

@@ -16,6 +16,8 @@ export async function GET() {
       title: quotes.title,
       status: quotes.status,
       deletedAt: quotes.deletedAt,
+      kind: quotes.kind,
+      parentQuoteId: quotes.parentQuoteId,
       clientName: clients.name,
       authorName: users.name,
       deletedByName: users.name,

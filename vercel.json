@@ -25,17 +25,8 @@
     "src/app/api/ai/improve-description/route.ts": {
       "maxDuration": 45
     },
-    "src/app/api/ai/learn-items/route.ts": {
-      "maxDuration": 45
-    },
     "src/app/api/ai/search/route.ts": {
       "maxDuration": 45
-    },
-    "src/app/api/price-list/maintenance/route.ts": {
-      "maxDuration": 60
-    },
-    "src/app/api/cron/price-list/route.ts": {
-      "maxDuration": 60
     },
     "src/app/api/cron/cleanup-trash/route.ts": {
       "maxDuration": 60
@@ -51,10 +42,6 @@
     {
       "path": "/api/cron/cleanup-trash",
       "schedule": "0 2 * * *"
-    },
-    {
-      "path": "/api/cron/price-list",
-      "schedule": "30 3 * * *"
     }
   ]
 }

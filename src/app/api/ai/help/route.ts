@@ -3,7 +3,7 @@ import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { aiDisabledResponse } from "@/lib/ai/guard";
 import { generateAI, isAiConfigured } from "@/lib/ai/client";
-import { APP_GUIDE } from "@/lib/help-guide";
+import { guideFor, helpPlatform } from "@/lib/help-platform";
 
 // Assistente del pulsante Aiuto: risponde su come si usa l'app.
 
@@ -29,10 +29,13 @@ export async function POST(req: NextRequest) {
     .map((m) => `${m.role === "user" ? "Utente" : "Assistente"}: ${m.content}`)
     .join("\n");
 
-  const prompt = `Sei l'assistente di supporto di Dieffe Preventivi. Rispondi in italiano, in modo breve e pratico (max 6 righe, passi numerati se servono), SOLO su come usare l'app, basandoti sulla guida qui sotto. Se la funzione non esiste o non sei sicuro, dillo e suggerisci di scrivere all'amministratore dalla scheda "Scrivi all'amministratore". L'utente è ${session.user.name} (ruolo: ${session.user.role}).
+  // Ogni app ha i suoi pulsanti: si risponde con la guida di quella da cui arriva la domanda.
+  const guide = guideFor(helpPlatform(req.headers.get("user-agent")));
+
+  const prompt = `Sei l'assistente di supporto di Dieffe Preventivi. Rispondi in italiano, in modo breve e pratico (max 6 righe, passi numerati se servono), SOLO su come usare l'app, basandoti sulla guida qui sotto. Se la funzione non esiste o non sei sicuro, dillo e suggerisci di scrivere all'amministratore dalla scheda "Scrivi all'amministratore". Sta usando ${guide.name}: descrivi SOLO i passaggi di quella, a meno che chieda espressamente di un'altra app. L'utente è ${session.user.name} (ruolo: ${session.user.role}).
 
 === GUIDA ===
-${APP_GUIDE}
+${guide.text}
 
 === CONVERSAZIONE ===
 ${history}

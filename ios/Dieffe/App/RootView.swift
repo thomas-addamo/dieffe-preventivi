@@ -2,7 +2,7 @@ import QuickLook
 import SwiftUI
 import WebKit
 
-/// Tab bar nativa (Liquid Glass): Home, Clienti, Cantieri (se attiva), Listino; il resto è nel
+/// Tab bar nativa (Liquid Glass): Home, Clienti, Cantieri (se attiva); il resto è nel
 /// menu laterale (D2, SideMenu.swift). Il nuovo
 /// preventivo si crea dal ＋ blu in alto nella Home.
 /// L'editor dei preventivi si apre a tutto schermo; il Profilo in un foglio.
@@ -24,9 +24,6 @@ struct RootView: View {
                 Tab(AppTab.cantieri.title, systemImage: AppTab.cantieri.symbol, value: AppTab.cantieri) {
                     SitesTab()
                 }
-            }
-            Tab(AppTab.listino.title, systemImage: AppTab.listino.symbol, value: AppTab.listino) {
-                PriceListHome()
             }
         }
         .tabBarMinimizeBehavior(.never)

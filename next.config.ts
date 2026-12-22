@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "res.cloudinary.com" },
     ],
   },
+  // Il listino non c'è più (I-004): segnalibri, notifiche vecchie e menu dell'app desktop.
+  async redirects() {
+    return [{ source: "/listino", destination: "/preventivi", permanent: false }];
+  },
   serverExternalPackages: [
     "argon2",
     "pino",

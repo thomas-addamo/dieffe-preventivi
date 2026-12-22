@@ -37,7 +37,6 @@ const SECTIONS: Record<string, { label: string; href: string }> = {
   "lavori-extra": { label: "Lavori extra", href: "/lavori-extra" },
   cantieri: { label: "Gestione Cantieri", href: "/cantieri" },
   comunicazioni: { label: "Comunicazioni", href: "/comunicazioni" },
-  listino: { label: "Listino", href: "/listino" },
   statistiche: { label: "Statistiche", href: "/statistiche" },
   cestino: { label: "Cestino", href: "/cestino" },
   profilo: { label: "Profilo", href: "/profilo" },

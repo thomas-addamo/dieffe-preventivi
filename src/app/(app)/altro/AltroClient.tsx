@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { HelpDialog } from "@/components/shared/HelpDialog";
 import {
-  List,
   Mail,
   FilePlus2,
   CircleHelp,
@@ -101,13 +100,6 @@ export function AltroClient({ userRole, trashCount }: AltroClientProps) {
       description: "Lavorazioni aggiuntive di un preventivo",
       icon: FilePlus2,
       iconClass: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
-    },
-    {
-      href: "/listino",
-      label: "Listino",
-      description: "Prezzi e voci ricorrenti",
-      icon: List,
-      iconClass: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
     },
     {
       href: "/statistiche",

@@ -56,7 +56,7 @@ struct SendNotificationView: View {
                 TextField("Titolo", text: $title, prompt: Text("Titolo (obbligatorio)"))
                 TextField("Messaggio", text: $text, prompt: Text("Messaggio (facoltativo)"), axis: .vertical)
                     .lineLimit(3...8)
-                TextField("Link", text: $link, prompt: Text("Link interno, es. /listino (facoltativo)"))
+                TextField("Link", text: $link, prompt: Text("Link interno, es. /clienti (facoltativo)"))
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .font(.body.monospaced())

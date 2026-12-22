@@ -58,8 +58,8 @@ con il PDF allegato e torna firmato dal cliente, tutto nello stesso posto.
 
 | Funzione | Cosa fa |
 |---|---|
-| **Prezzi spiegati** | Suggerimenti di prezzo motivati da listino, storico dei preventivi e mercato. |
-| **Listino che impara** | Catalogo a categorie con codici gerarchici (es. `PAV.02.05`), alimentato dai preventivi e riordinato ogni notte: doppioni uniti, voci inutilizzate rimosse. |
+| **Prezzi spiegati** | Suggerimenti di prezzo motivati dai preventivi passati e dal mercato. |
+| **Voci già scritte** | Mentre si scrive una voce compaiono quelle simili dei preventivi passati, con cliente, data e prezzo. |
 | **Testi** | Miglioramento delle descrizioni e controllo ortografico e grammaticale delle note per il cliente. |
 | **Dashboard personale** | Lavori in sospeso e consigli del giorno per ogni utente. |
 
