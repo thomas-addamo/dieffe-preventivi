@@ -22,6 +22,8 @@ import {
   startUpdateChecks,
 } from './updates';
 
+import { getHandoffStatus, openPrivacySettings, postponeHandoff, startHandoff, startHandoffChecks } from './handoff';
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Dieffe Preventivi — app desktop (macOS / Windows)
 //
@@ -122,6 +124,7 @@ function createWindow() {
   win.webContents.on('did-finish-load', () => {
     const update = getUpdateStatus();
     if (update.state !== 'idle') win.webContents.send('update-status', update);
+    win.webContents.send('handoff-status', getHandoffStatus());
   });
 
   // Navigazione: dentro l'app solo la web app; tutto il resto nel browser.
@@ -208,6 +211,7 @@ app.whenReady().then(() => {
   buildAppMenu(getWindow);
   createWindow();
   if (!isDev) startUpdateChecks(getWindow);
+  if (!isDev || process.env.DIEFFE_HANDOFF) startHandoffChecks(getWindow);
 
   app.on('activate', () => {
     if (!getWindow()) createWindow();
@@ -248,6 +252,11 @@ ipcMain.on('set-badge-count', (_e, count: unknown) => {
 ipcMain.handle('check-for-updates', () => checkForUpdatesInteractive(getWindow()));
 ipcMain.handle('get-update-status', () => getUpdateStatus());
 ipcMain.on('install-update', () => quitAndInstall());
+// Passaggio a Dieffe 5 (handoff.ts)
+ipcMain.handle('get-handoff-status', () => getHandoffStatus());
+ipcMain.on('start-handoff', () => void startHandoff());
+ipcMain.on('postpone-handoff', () => postponeHandoff());
+ipcMain.on('open-privacy-settings', () => openPrivacySettings());
 ipcMain.on('open-releases', () => shell.openExternal(RELEASES_URL));
 
 // Usato dai menu quando la pagina chiede di aprire una sezione.

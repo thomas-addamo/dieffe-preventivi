@@ -13,6 +13,12 @@ interface UpdateStatus {
   error?: string;
 }
 
+interface HandoffStatus {
+  state: 'idle' | 'unsupported' | 'downloading' | 'ready' | 'opening' | 'waiting' | 'blocked' | 'error';
+  progress?: number;
+  error?: string;
+}
+
 function on<T extends unknown[]>(channel: string, callback: (...args: T) => void) {
   const listener = (_e: IpcRendererEvent, ...args: unknown[]) => callback(...(args as T));
   ipcRenderer.on(channel, listener);
@@ -44,6 +50,13 @@ contextBridge.exposeInMainWorld('electron', {
   // Compatibilità con la web app pubblicata prima di questa versione
   onUpdateAvailable: (callback: (info: unknown) => void) => on('update-available', callback),
   openReleases: () => ipcRenderer.send('open-releases'),
+
+  // Passaggio alla nuova app Mac, Dieffe 5 (DF-032)
+  onHandoffStatus: (callback: (status: HandoffStatus) => void) => on('handoff-status', callback),
+  getHandoffStatus: () => ipcRenderer.invoke('get-handoff-status') as Promise<HandoffStatus>,
+  startHandoff: () => ipcRenderer.send('start-handoff'),
+  postponeHandoff: () => ipcRenderer.send('postpone-handoff'),
+  openPrivacySettings: () => ipcRenderer.send('open-privacy-settings'),
 
   // Integrazione sistema
   setTheme: (theme: 'light' | 'dark' | 'system') => ipcRenderer.send('set-theme', theme),

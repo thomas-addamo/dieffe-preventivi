@@ -22,6 +22,14 @@ export interface DesktopUpdateStatus {
   error?: string;
 }
 
+/** Passaggio alla nuova app Mac, Dieffe 5 (wrapper ≥ 4.18, electron/handoff.ts). */
+export interface DesktopHandoffStatus {
+  /** unsupported: questo computer resta con l'app Electron. */
+  state: "idle" | "unsupported" | "downloading" | "ready" | "opening" | "waiting" | "blocked" | "error";
+  progress?: number;
+  error?: string;
+}
+
 export interface ElectronBridge {
   isElectron: boolean;
   shellVersion?: string | null;
@@ -42,6 +50,11 @@ export interface ElectronBridge {
   onNavigate?: (callback: (path: string) => void) => () => void;
   /** Menu nativo del tasto destro (app desktop con DF-022): id della voce scelta o null. */
   showContextMenu?: (items: NativeMenuItem[]) => Promise<string | null>;
+  onHandoffStatus?: (callback: (status: DesktopHandoffStatus) => void) => () => void;
+  getHandoffStatus?: () => Promise<DesktopHandoffStatus>;
+  startHandoff?: () => void;
+  postponeHandoff?: () => void;
+  openPrivacySettings?: () => void;
   /** Finestra di conferma nativa (app desktop con DF-022): true se si conferma. */
   showConfirm?: (options: NativeConfirmOptions) => Promise<boolean>;
 }

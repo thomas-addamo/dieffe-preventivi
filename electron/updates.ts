@@ -40,7 +40,7 @@ export interface UpdateStatus {
   error?: string;
 }
 
-interface GithubAsset {
+export interface GithubAsset {
   name: string;
   size: number;
   digest?: string | null;
@@ -81,7 +81,7 @@ export function isNewer(a: string, b: string): boolean {
 }
 
 /** Registro in ~/Library/Application Support/Dieffe Preventivi/updates.log (assistenza). */
-function log(message: string) {
+export function log(message: string) {
   try {
     appendFileSync(join(app.getPath('userData'), 'updates.log'), `${new Date().toISOString()} ${message}\n`);
   } catch {
@@ -103,7 +103,7 @@ export function getUpdateStatus(): UpdateStatus {
 }
 
 /** Percorso del bundle .app in esecuzione (macOS). */
-function currentAppBundle(): string | null {
+export function currentAppBundle(): string | null {
   const m = process.execPath.match(/^(.*?\.app)\//);
   return m ? m[1] : null;
 }
@@ -159,7 +159,7 @@ async function fetchLatestRelease(): Promise<Release | null> {
 
 // ─── Download + verifica ────────────────────────────────────────────────────
 
-async function download(asset: GithubAsset, dest: string, version: string) {
+export async function download(asset: GithubAsset, dest: string, onProgress: (percent: number) => void) {
   const res = await net.fetch(asset.browser_download_url, { headers: { 'User-Agent': 'DieffePreventivi-Desktop' } });
   if (!res.ok || !res.body) throw new Error(`download HTTP ${res.status}`);
 
@@ -180,7 +180,7 @@ async function download(asset: GithubAsset, dest: string, version: string) {
       const pct = total ? Math.min(99, Math.floor((received / total) * 100)) : 0;
       if (pct !== lastPct) {
         lastPct = pct;
-        setStatus({ ...status, state: 'downloading', version, progress: pct });
+        onProgress(pct);
       }
     }
   } finally {
@@ -213,7 +213,7 @@ async function downloadAndPrepare(release: Release) {
     workDir = mkdtempSync(join(tmpdir(), 'dieffe-update-'));
     const file = join(workDir, release.asset.name);
     setStatus({ state: 'downloading', version: release.version, progress: 0, canAutoInstall: true, pageUrl: release.pageUrl, downloadUrl: release.manualUrl });
-    await download(release.asset, file, release.version);
+    await download(release.asset, file, (progress) => setStatus({ ...status, state: 'downloading', version: release.version, progress }));
     readyPayload = isMac ? await prepareMacBundle(file, workDir) : file;
     installOnQuit = true;
     setStatus({ state: 'ready', version: release.version, progress: 100, canAutoInstall: true, pageUrl: release.pageUrl, downloadUrl: release.manualUrl });
@@ -301,6 +301,11 @@ function startInstall(relaunch: boolean): boolean {
 /** "Riavvia per aggiornare". */
 export function quitAndInstall() {
   if (startInstall(true)) app.quit();
+}
+
+/** Si passa alla nuova app: un aggiornamento di questa non serve più. */
+export function forgetUpdate() {
+  cleanup();
 }
 
 /** Chiamato all'uscita: se l'aggiornamento è pronto lo installa senza riaprire. */

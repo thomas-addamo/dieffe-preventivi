@@ -43,6 +43,23 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.18.0",
+    date: "2026-12-22",
+    headline: "Il 24 dicembre arriva Dieffe 5.",
+    highlights: [
+      {
+        icon: "sparkles",
+        title: "Dieffe 5, conto alla rovescia",
+        description: "All'apertura c'è l'annuncio della nuova app per Mac. Poi resta un'icona in alto con il tempo che manca: toccala per rivederlo.",
+      },
+      {
+        icon: "desktop",
+        title: "Il passaggio lo fa l'app",
+        description: "Sui Mac con macOS 27 la nuova app si scarica da sola. Quella di oggi va nel Cestino solo dopo che sei entrato nella nuova.",
+      },
+    ],
+  },
+  {
     version: "4.17.1",
     date: "2026-12-22",
     headline: "Impostazioni a portata di dito su iPhone",

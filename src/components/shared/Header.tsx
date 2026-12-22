@@ -9,6 +9,7 @@ import { usePageCrumbStore } from "@/lib/stores/page-crumb";
 import { QUOTE_STATUS_COLORS, QUOTE_STATUS_LABELS, cn } from "@/lib/utils";
 import { useTheme } from "@/components/shared/ThemeProvider";
 import { NotificationBell } from "@/components/shared/NotificationBell";
+import { LaunchPill } from "@/components/shared/launch/LaunchPill";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -132,6 +133,7 @@ export function Header({ userName, userEmail, title, onMenuClick }: HeaderProps)
       </div>
 
       <div className="flex flex-1 basis-0 items-center justify-end gap-2 mac:flex-none mac:gap-1">
+        <LaunchPill />
         <NotificationBell />
 
         <DropdownMenu>
