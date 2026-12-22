@@ -29,6 +29,7 @@ Dettagli delle versioni fino alla 4.14.1: `pm/archivio/2026-11-roadmap-A-D.md`.
 > Cose pubblicate ma non ancora provate fino in fondo. Si tolgono da qui quando sono provate.
 
 - **D1 / D3 su iPhone vero:** qualità dell'IA nel sopralluogo (in locale manca la chiave Groq), trascrizione col microfono, caricamento foto (in locale manca Cloudinary), salvataggio di un sopralluogo vero con annotazioni.
+- **DF-031, 4.17.0:** tendina «Dai preventivi passati» sul sito vero dopo l'accesso, nell'app Mac Electron e sugli iPhone veri (vista solo sulla copia di prova e nel simulatore).
 - **DF-021, 4.16.1:** testi in SF Pro nelle pagine del sito dopo l'accesso, nell'app Mac vera e sull'iPhone 17 pro (non raggiungibile il 22/12).
 - **DF-021 (fino alla 4.15.3; Dieffe Sans tolto con la 4.16.1):** titoli in Serif e testi in Dieffe Sans sul sito vero e nell'app Mac vera (in locale visti solo su pagina di prova); iPhone 17 pro non raggiungibile il 12/12. 4.15.1 (757ec2a): leggibilità da vedere nell'editor vero del sito, del Mac e dell'iPhone (in locale visto solo su ramo di prova). Ramo Neon `prova-df021-font` cancellato il 12/12. 4.15.2: editor iPhone da provare sull'iPhone vero (preventivo inviato: scorrere, sbloccare, cambiare un prezzo).
 - **D5:** firma vista nelle Impostazioni vere (dopo l'accesso) su sito, Mac e iPhone 17 pro (non era raggiungibile il 04/12).
