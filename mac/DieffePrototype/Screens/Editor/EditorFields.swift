@@ -5,14 +5,27 @@ typealias EditorFocus = FocusState<EditorField?>.Binding
 /// Misure della tabella delle voci: intestazioni, campi e totali leggono da
 /// qui, così le colonne sono allineate per costruzione.
 struct EditorMetrics: Equatable {
-    /// Larghezza della scheda di una sezione.
-    var width: CGFloat = 800
-
+    /// Cambiano a scatti, non a ogni punto di larghezza: mentre si ridimensiona o
+    /// si apre un pannello le righe si allargano senza essere ridisegnate.
+    let margin: CGFloat
     /// Stessa regola del sito: da 1024 pt in su la voce sta su una riga sola,
     /// sotto la descrizione sta sopra e i numeri vanno a capo, in colonna.
-    var oneLine: Bool { width >= 1024 }
+    let oneLine: Bool
     /// Finestra piccola con barra e pannello aperti.
-    var tight: Bool { width < 620 }
+    let tight: Bool
+    /// I quattro riquadri dell'intestazione in fila, se c'è posto.
+    let fourAcross: Bool
+    /// La barretta di formattazione sta a sinistra dei numeri.
+    private(set) var formatBarFits = false
+
+    init(pageWidth: CGFloat = 850) {
+        margin = pageWidth < 640 ? 16 : Theme.pageMargin
+        let width = min(pageWidth, 1400) - margin * 2
+        oneLine = width >= 1024
+        tight = width < 620
+        fourAcross = width >= 820
+        formatBarFits = width - edge * 2 - number - gap * 6 - numbersWidth >= FormatBar.width
+    }
 
     let edge: CGFloat = 14
     let gap: CGFloat = 6
@@ -20,17 +33,14 @@ struct EditorMetrics: Equatable {
     /// Spazio tra il bordo di un campo e il suo testo.
     static let inset: CGFloat = 8
 
-    var number: CGFloat { 48 }
+    let number: CGFloat = 48
     var unit: CGFloat { tight ? 92 : 108 }
     var quantity: CGFloat { tight ? 64 : 80 }
     var price: CGFloat { tight ? 80 : 100 }
     var discount: CGFloat { tight ? 52 : 64 }
     var total: CGFloat { tight ? 100 : 118 }
     let actions: CGFloat = 138
-    /// Spazio libero a sinistra dei numeri, quando stanno sotto la descrizione.
-    var freeUnderText: CGFloat {
-        width - edge * 2 - number - unit - quantity - price - discount - total - gap * 6
-    }
+    var numbersWidth: CGFloat { unit + quantity + price + discount + total }
     /// Dove comincia la descrizione (e il titolo della sezione).
     var textLeading: CGFloat { edge + number + gap }
 }
@@ -58,12 +68,10 @@ struct FieldBox: ViewModifier {
                     .fill(isFocused ? AnyShapeStyle(Color(nsColor: .textBackgroundColor)) : AnyShapeStyle(.primary.opacity(fill)))
             }
             .overlay {
-                RoundedRectangle(cornerRadius: 7)
-                    .strokeBorder(Color.accentColor, lineWidth: 1.5)
-                    .opacity(isFocused ? 1 : 0)
+                if isFocused { RoundedRectangle(cornerRadius: 7).strokeBorder(Color.accentColor, lineWidth: 1.5) }
             }
             .contentShape(.rect(cornerRadius: 7))
-            .onHover { hovering = $0 }
+            .calmHover($hovering)
             .animation(Motion.resolve(Motion.snappy, reduceMotion: reduceMotion), value: isFocused)
             .animation(Motion.resolve(Motion.snappy, reduceMotion: reduceMotion), value: hovering)
     }

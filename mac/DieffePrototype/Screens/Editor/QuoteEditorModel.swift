@@ -49,7 +49,15 @@ struct ChatMessage: Identifiable, Equatable {
 final class QuoteEditorModel {
     enum SaveState { case saved, saving }
 
-    private(set) var quote: EditorQuote
+    /// Tutto il preventivo. Chi lo legge si ridisegna a ogni lettera: solo la
+    /// pagina e il riepilogo; gli altri leggono `head`, `isReadOnly`, `hasSections`.
+    private(set) var quote: EditorQuote { didSet { quoteChanged() } }
+    /// Il preventivo senza le sezioni: cambia solo quando cambia l'intestazione.
+    private(set) var head: EditorQuote
+    private(set) var isReadOnly: Bool
+    private(set) var hasSections: Bool
+    /// Oltre 30 voci le righe lontane dallo schermo si smontano.
+    private(set) var isLong: Bool
     private(set) var saveState: SaveState = .saved
 
     /// La chiacchierata con l'assistente: resta quando si cambia linguetta.
@@ -59,18 +67,42 @@ final class QuoteEditorModel {
     @ObservationIgnored private unowned let store: DataStore
     /// Storia di Annulla e Ripristina: è dell'editor, non della finestra, così
     /// ⌘Z vale per i campi, le voci e il pannello allo stesso modo.
-    private var undoSteps: [UndoStep] = []
-    private var redoSteps: [UndoStep] = []
-    private var editing: (field: EditorField?, before: EditorQuote)?
+    @ObservationIgnored private var undoSteps: [UndoStep] = [] { didSet { historyChanged() } }
+    @ObservationIgnored private var redoSteps: [UndoStep] = [] { didSet { historyChanged() } }
+    @ObservationIgnored private var editing: (field: EditorField?, before: EditorQuote)? { didSet { historyChanged() } }
+    /// Il nome del passo da annullare o ripristinare; `nil` = niente da fare.
+    private(set) var undoName: String?
+    private(set) var redoName: String?
     @ObservationIgnored private var typingTask: Task<Void, Never>?
     @ObservationIgnored private var saveTask: Task<Void, Never>?
 
     init(_ quote: EditorQuote, store: DataStore) {
         self.quote = quote
         self.store = store
+        head = Self.head(quote)
+        isReadOnly = quote.lock != nil
+        hasSections = !quote.sections.isEmpty
+        isLong = Self.isLong(quote)
     }
 
-    var isReadOnly: Bool { quote.lock != nil }
+    private static func isLong(_ quote: EditorQuote) -> Bool { quote.sections.reduce(0) { $0 + $1.items.count } > 30 }
+
+    private static func head(_ quote: EditorQuote) -> EditorQuote {
+        var head = quote
+        head.sections = []
+        return head
+    }
+
+    /// Scrive solo ciò che è cambiato davvero: chi guarda il resto non si ridisegna.
+    private func quoteChanged() {
+        let head = Self.head(quote)
+        if head != self.head { self.head = head }
+        let isReadOnly = quote.lock != nil
+        if isReadOnly != self.isReadOnly { self.isReadOnly = isReadOnly }
+        if hasSections == quote.sections.isEmpty { hasSections.toggle() }
+        if isLong != Self.isLong(quote) { isLong.toggle() }
+        historyChanged()
+    }
 
     /// Si può ribloccare a mano un blocco automatico tolto prima.
     var canRelock: Bool { quote.lockOverride && (quote.status == .sent || quote.status == .rejected) }
@@ -94,7 +126,7 @@ final class QuoteEditorModel {
         change(&quote)
         guard quote != before else { return }
         if editing == nil { editing = (nil, before) }
-        redoSteps.removeAll()
+        if !redoSteps.isEmpty { redoSteps.removeAll() }
         scheduleSave()
         typingTask?.cancel()
         typingTask = Task { [weak self] in
@@ -124,11 +156,16 @@ final class QuoteEditorModel {
         let quote: EditorQuote
     }
 
-    private var hasPendingTyping: Bool { editing.map { $0.before != quote } ?? false }
-    var canUndo: Bool { !undoSteps.isEmpty || hasPendingTyping }
-    var canRedo: Bool { !redoSteps.isEmpty && !hasPendingTyping }
-    var undoName: String { hasPendingTyping ? (editing?.field?.undoName ?? "Modifica") : (undoSteps.last?.name ?? "") }
-    var redoName: String { redoSteps.last?.name ?? "" }
+    var canUndo: Bool { undoName != nil }
+    var canRedo: Bool { redoName != nil }
+
+    private func historyChanged() {
+        let isTyping = editing.map { $0.before != quote } ?? false
+        let undo = isTyping ? (editing?.field?.undoName ?? "Modifica") : undoSteps.last?.name
+        let redo = isTyping ? nil : redoSteps.last?.name
+        if undo != undoName { undoName = undo }
+        if redo != redoName { redoName = redo }
+    }
 
     func undo() { step(from: \.undoSteps, to: \.redoSteps) }
     func redo() { step(from: \.redoSteps, to: \.undoSteps) }
@@ -173,7 +210,7 @@ final class QuoteEditorModel {
     // MARK: Salvataggio (finto: nel prototipo aggiorna l'elenco)
 
     private func scheduleSave() {
-        saveState = .saving
+        if saveState != .saving { saveState = .saving }
         saveTask?.cancel()
         saveTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(700))
@@ -215,6 +252,27 @@ final class QuoteEditorModel {
         perform("Blocca") {
             if $0.lockOverride, $0.status == .sent || $0.status == .rejected { $0.lockOverride = false } else { $0.isLocked = true }
         }
+    }
+
+    // MARK: Listino
+
+    func isInPriceList(_ itemID: String) -> Bool { store.savedPrices[itemID] != nil }
+
+    /// Il segnalibro della voce: la mette nel listino o la toglie. La voce del
+    /// preventivo resta com'è. Torna `true` se ora è nel listino.
+    @discardableResult
+    func togglePriceList(_ item: EditorItem) -> Bool {
+        if store.savedPrices[item.id] != nil {
+            store.savedPrices[item.id] = nil
+            return false
+        }
+        store.savedPrices[item.id] = PriceListEntry(id: "voce-\(item.id)", category: "Salvate dai preventivi",
+                                                    description: RichText.plain(item.description), unit: item.unit, price: item.unitPrice)
+        return true
+    }
+
+    var priceList: [PriceListEntry] {
+        store.savedPrices.values.sorted { $0.description < $1.description } + SamplePriceList.entries
     }
 
     // MARK: Sezioni
@@ -339,12 +397,16 @@ final class QuoteEditorModel {
 
     // MARK: Collegamenti per i campi (scrittura diretta, senza passo di Annulla)
 
+    // Sezioni e voci leggono il valore che hanno già in mano, non il preventivo:
+    // così una lettera ridisegna solo la sua riga.
+
     func binding<Value>(_ keyPath: WritableKeyPath<EditorQuote, Value>) -> Binding<Value> {
-        Binding { self.quote[keyPath: keyPath] } set: { value in self.type { $0[keyPath: keyPath] = value } }
+        Binding { self.head[keyPath: keyPath] } set: { value in self.type { $0[keyPath: keyPath] = value } }
     }
 
-    func binding<Value>(section id: String, _ keyPath: WritableKeyPath<EditorSection, Value>, default fallback: Value) -> Binding<Value> {
-        Binding { self.section(id)?[keyPath: keyPath] ?? fallback } set: { value in
+    func binding<Value>(section: EditorSection, _ keyPath: WritableKeyPath<EditorSection, Value>) -> Binding<Value> {
+        let id = section.id
+        return Binding { section[keyPath: keyPath] } set: { value in
             self.type { quote in
                 guard let index = quote.sections.firstIndex(where: { $0.id == id }) else { return }
                 quote.sections[index][keyPath: keyPath] = value
@@ -352,8 +414,9 @@ final class QuoteEditorModel {
         }
     }
 
-    func binding<Value>(item id: String, _ keyPath: WritableKeyPath<EditorItem, Value>, default fallback: Value) -> Binding<Value> {
-        Binding { self.locate(id)?.item[keyPath: keyPath] ?? fallback } set: { value in
+    func binding<Value>(item: EditorItem, _ keyPath: WritableKeyPath<EditorItem, Value>) -> Binding<Value> {
+        let id = item.id
+        return Binding { item[keyPath: keyPath] } set: { value in
             self.type { Self.withItem(id, in: &$0) { $0[keyPath: keyPath] = value } }
         }
     }

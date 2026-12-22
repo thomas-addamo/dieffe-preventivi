@@ -12,6 +12,8 @@ enum InspectorTab: String, CaseIterable, Identifiable {
         case .assistant: "Assistente"
         }
     }
+
+    var index: Int { Self.allCases.firstIndex(of: self) ?? 0 }
 }
 
 /// Stato della schermata, non del preventivo: cosa è aperto, dove va il cursore.
@@ -20,8 +22,11 @@ enum InspectorTab: String, CaseIterable, Identifiable {
 final class EditorUI {
     /// Grassetto, corsivo, elenchi: agisce sulla descrizione in cui si scrive.
     let formatter = RichFormatter()
+    let drag = EditorDrag()
     /// Dove mettere il cursore appena la voce o la sezione nuova è sullo schermo.
     var pendingFocus: EditorField?
+    /// La voce che sta per ricevere il cursore: va costruita anche se è lontana.
+    var awaitedItem: String?
     /// Sezione con la ricerca nel listino aperta (⌘L).
     var priceListSection: String?
     /// Ultima voce e sezione in cui si è lavorato: ci agiscono menu e scorciatoie.

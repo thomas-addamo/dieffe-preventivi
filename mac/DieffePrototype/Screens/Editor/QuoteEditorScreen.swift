@@ -15,24 +15,25 @@ struct QuoteEditorScreen: View {
     let model: QuoteEditorModel
 
     @State private var ui = EditorUI()
-    @State private var width: CGFloat = 850
+    @State private var metrics = EditorMetrics()
     @AppStorage("editor.inspector") private var showInspector = true
     @AppStorage("editor.inspectorTab") private var tab: InspectorTab = .summary
     @FocusState private var focus: EditorField?
 
-    private var quote: EditorQuote { model.quote }
-    private var metrics: EditorMetrics { EditorMetrics(width: width - margin * 2) }
-    private var margin: CGFloat { width < 640 ? 16 : Theme.pageMargin }
+    /// Senza le sezioni: così scrivere una voce non ridisegna barra, avvisi e menu.
+    private var quote: EditorQuote { model.head }
 
     var body: some View {
         ScrollViewReader { proxy in
-            ScrollView { page }
+            ScrollView { EditorPage(model: model, ui: ui, focus: $focus, focused: model.isReadOnly ? nil : focus, metrics: metrics) }
+                .onScrollPhaseChange { _, phase in HoverGate.shared.isScrolling = phase != .idle }
                 .scrollEdgeEffectStyle(.soft, for: .top)
                 .safeAreaBar(edge: .top, spacing: 0) { notices }
                 .overlay(alignment: .bottom) { toast }
                 .onChange(of: ui.pendingFocus) { _, target in
                     guard let target else { return }
                     ui.pendingFocus = nil
+                    ui.awaitedItem = target.itemID
                     Task {
                         // Un attimo perché la riga nuova sia sullo schermo.
                         try? await Task.sleep(for: .milliseconds(60))
@@ -40,12 +41,13 @@ struct QuoteEditorScreen: View {
                             withAnimation(Motion.resolve(Motion.smooth, reduceMotion: reduceMotion)) { proxy.scrollTo(id) }
                         }
                         focus = target
+                        ui.awaitedItem = nil
                     }
                 }
                 .onChange(of: ui.priceListSection) { _, id in if let id { proxy.scrollTo("footer-\(id)") } }
         }
         .background(Theme.pageFill)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .onGeometryChange(for: EditorMetrics.self) { EditorMetrics(pageWidth: $0.size.width) } action: { metrics = $0 }
         .inspector(isPresented: $showInspector) {
             EditorInspector(model: model, ui: ui, focus: $focus, tab: $tab)
                 .inspectorColumnWidth(min: 318, ideal: 318, max: 420)
@@ -59,11 +61,14 @@ struct QuoteEditorScreen: View {
             try? await Task.sleep(for: .milliseconds(50))
             if focus == .title, ui.pendingFocus == nil { focus = nil }
         }
-        .onDisappear { model.close() }
+        .onDisappear {
+            HoverGate.shared.isScrolling = false
+            model.close()
+        }
         .onChange(of: focus) { _, field in focusChanged(field) }
         .onChange(of: model.isReadOnly) { _, readOnly in if readOnly { focus = nil } }
         .focusedSceneValue(\.editorCommands, commands)
-        .sheet(isPresented: $ui.showPDF) { PDFPreviewSheet(quote: quote) }
+        .sheet(isPresented: $ui.showPDF) { PDFPreviewSheet(quote: model.quote) }
         .alert("Spostare «\(quote.code)» nel cestino?", isPresented: $ui.confirmTrash) {
             Button("Sposta nel cestino", role: .destructive) { app.moveToTrash([quote.id]) }
             Button("Annulla", role: .cancel) {}
@@ -104,61 +109,6 @@ struct QuoteEditorScreen: View {
         }
     }
 
-    // MARK: Pagina
-
-    private var page: some View {
-        VStack(spacing: 16) {
-            EditorHeader(model: model, focus: $focus, width: metrics.width)
-            ForEach(quote.sections) { section in
-                VStack(spacing: 16) {
-                    if section.id == firstOptional { optionalDivider }
-                    EditorSectionCard(section: section, model: model, ui: ui, focus: $focus, metrics: metrics)
-                }
-                .transition(.opacity.combined(with: .scale(0.98, anchor: .top)))
-            }
-            .reorderable()
-            if !model.isReadOnly { addSectionButtons }
-            SignatureCard(signature: quote.signature)
-        }
-        .reorderContainer(for: EditorSection.self, isEnabled: !model.isReadOnly) { move in
-            let target: String? = if case .before(let id) = move.destination.position { id } else { nil }
-            animate { model.moveSections(move.sources, before: target) }
-        }
-        .reorderContainer(for: EditorItem.self, in: String.self, isEnabled: !model.isReadOnly) { move in
-            let target: String? = if case .before(let id) = move.destination.position { id } else { nil }
-            animate { model.moveItems(move.sources, toSection: move.destination.collectionID, before: target) }
-        }
-        .padding(.horizontal, margin)
-        .padding(.top, 12)
-        .padding(.bottom, 40)
-        .frame(maxWidth: 1400)
-        .frame(maxWidth: .infinity)
-        // Un clic sul vuoto chiude il campo aperto.
-        .background { Color.clear.contentShape(.rect).onTapGesture { focus = nil } }
-    }
-
-    /// La prima sezione opzionale, se prima ce ne sono di normali.
-    private var firstOptional: String? {
-        guard quote.sections.first?.isOptional == false else { return nil }
-        return quote.sections.first(where: \.isOptional)?.id
-    }
-
-    private var optionalDivider: some View {
-        HStack(spacing: 12) {
-            Hairline()
-            Text("Sezioni opzionali").font(.df(.footnote).weight(.medium)).foregroundStyle(.secondary).fixedSize()
-            Hairline()
-        }
-        .padding(.vertical, 2)
-    }
-
-    private var addSectionButtons: some View {
-        HStack(spacing: 10) {
-            DashedButton(title: "Aggiungi sezione", tint: .secondary) { addSection(optional: false) }
-            DashedButton(title: "Aggiungi sezione opzionale", tint: .purple) { addSection(optional: true) }
-        }
-    }
-
     private func addSection(optional: Bool) {
         animate {
             let id = model.addSection(optional: optional)
@@ -175,7 +125,7 @@ struct QuoteEditorScreen: View {
             VStack(spacing: 8) {
                 if let lock = quote.lock {
                     NoticeBar(symbol: "lock.fill", tint: .orange) {
-                        (Text("\(lock.title). ").fontWeight(.semibold) + Text(lock.message)).lineLimit(2)
+                        (Text("\(lock.title). ").fontWeight(.semibold) + Text(lock.message)).lineLimit(3)
                     } trailing: {
                         Button("Sblocca", systemImage: "lock.open") { animate { model.unlock() } }
                     }
@@ -208,7 +158,7 @@ struct QuoteEditorScreen: View {
                 }
             }
         }
-        .padding(.horizontal, margin)
+        .padding(.horizontal, metrics.margin)
         .padding(.top, hasNotices(extras) ? 8 : 0)
         .padding(.bottom, hasNotices(extras) ? 4 : 0)
         .frame(maxWidth: 1400)
@@ -312,15 +262,17 @@ struct QuoteEditorScreen: View {
     // MARK: Menu «Preventivo»
 
     private var commands: EditorCommands {
-        let section = ui.activeSection ?? quote.sections.first?.id
-        let item = ui.activeItem.flatMap { model.locate($0) }?.item.id
+        // Si cercano quando si usa il comando: qui non si legge il preventivo intero.
+        var section: String? { ui.activeSection.flatMap { model.section($0) }?.id ?? model.quote.sections.first?.id }
+        var item: String? { ui.activeItem.flatMap { model.locate($0) }?.item.id }
         return EditorCommands(
             model: model, formatter: ui.formatter, isTyping: focus != nil,
-            isReadOnly: model.isReadOnly, hasItem: item != nil, hasSection: section != nil,
+            isReadOnly: model.isReadOnly, hasItem: ui.activeItem != nil, hasSection: model.hasSections,
             addItem: {
                 guard let section else { return }
                 animate {
                     let id = model.addItem(to: section, after: item)
+                    ui.collapsedSections.remove(section)
                     ui.pendingFocus = .item(id, .description)
                 }
             },
@@ -344,6 +296,90 @@ struct QuoteEditorScreen: View {
             showPDF: { ui.showPDF = true },
             show: { open($0) },
             toggleInspector: { showInspector.toggle() })
+    }
+}
+
+/// Al massimo 1400 punti, al centro.
+private struct Centered: ViewModifier {
+    func body(content: Content) -> some View { Column(maxWidth: 1400) { content } }
+}
+
+// MARK: - Pagina
+
+/// Il foglio che scorre: intestazione, sezioni, firma. È l'unica parte, col
+/// riepilogo, che guarda tutto il preventivo; ogni sezione si ridisegna da sola.
+private struct EditorPage: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let model: QuoteEditorModel
+    let ui: EditorUI
+    let focus: EditorFocus
+    let focused: EditorField?
+    let metrics: EditorMetrics
+
+    private var sections: [EditorSection] { model.quote.sections }
+
+    var body: some View {
+        Column(spacing: 16) {
+            EditorHeader(model: model, focus: focus, fourAcross: metrics.fourAcross)
+            ForEach(sections) { section in
+                Column(spacing: 16) {
+                    if section.id == firstOptional { optionalDivider.makesRoom("divider", ui.drag) }
+                    EditorSectionCard(section: section, isReadOnly: model.isReadOnly, focused: focusedField(in: section),
+                                      model: model, ui: ui, focus: focus, metrics: metrics)
+                        .equatable()
+                }
+                .transition(.opacity.combined(with: .scale(0.98, anchor: .top)))
+            }
+            if !model.isReadOnly { addSectionButtons }
+            SignatureCard(signature: model.head.signature)
+        }
+        .background { DragAnchor(drag: ui.drag) }
+        .overlay(alignment: .topLeading) { DragLayer(model: model, ui: ui, metrics: metrics, focus: focus) }
+        .coordinateSpace(.named(EditorDrag.space))
+        .padding(.horizontal, metrics.margin)
+        .padding(.top, 12)
+        .padding(.bottom, 40)
+        .modifier(Centered())
+        // Un clic sul vuoto chiude il campo aperto.
+        .background { Color.clear.contentShape(.rect).onTapGesture { focus.wrappedValue = nil } }
+    }
+
+    /// Alle altre sezioni non si dice nulla: non si devono ridisegnare.
+    private func focusedField(in section: EditorSection) -> EditorField? {
+        switch focused {
+        case .item(let id, _): section.items.contains { $0.id == id } ? focused : nil
+        case .sectionCode(section.id), .sectionTitle(section.id), .sectionNote(section.id), .lumpSum(section.id): focused
+        default: nil
+        }
+    }
+
+    /// La prima sezione opzionale, se prima ce ne sono di normali.
+    private var firstOptional: String? {
+        guard sections.first?.isOptional == false else { return nil }
+        return sections.first(where: \.isOptional)?.id
+    }
+
+    private var optionalDivider: some View {
+        HStack(spacing: 12) {
+            Hairline()
+            Text("Sezioni opzionali").font(.df(.footnote).weight(.medium)).foregroundStyle(.secondary).fixedSize()
+            Hairline()
+        }
+        .padding(.vertical, 2)
+    }
+
+    private var addSectionButtons: some View {
+        HStack(spacing: 10) {
+            DashedButton(title: "Aggiungi sezione", tint: .secondary) { addSection(optional: false) }
+            DashedButton(title: "Aggiungi sezione opzionale", tint: .purple) { addSection(optional: true) }
+        }
+    }
+
+    private func addSection(optional: Bool) {
+        withAnimation(Motion.resolve(Motion.smooth, reduceMotion: reduceMotion)) {
+            let id = model.addSection(optional: optional)
+            ui.pendingFocus = .sectionTitle(id)
+        }
     }
 }
 
@@ -618,7 +654,7 @@ private struct ShareButton: View {
     @State private var isOpen = false
     @State private var days = 30
 
-    private var quote: EditorQuote { model.quote }
+    private var quote: EditorQuote { model.head }
     private var isClosed: Bool { quote.status == .accepted || quote.status == .rejected }
 
     var body: some View {

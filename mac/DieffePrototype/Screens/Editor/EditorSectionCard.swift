@@ -1,48 +1,69 @@
 import SwiftUI
 
 /// Una sezione: testata con lettera, titolo e totale; nota; tabella delle voci.
-struct EditorSectionCard: View {
+struct EditorSectionCard: View, Equatable {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let section: EditorSection
+    let isReadOnly: Bool
+    /// Il campo in cui si sta scrivendo, se è di questa sezione.
+    let focused: EditorField?
     let model: QuoteEditorModel
     let ui: EditorUI
     let focus: EditorFocus
     let metrics: EditorMetrics
 
-    private var isReadOnly: Bool { model.isReadOnly }
+    nonisolated static func == (a: Self, b: Self) -> Bool {
+        a.section == b.section && a.isReadOnly == b.isReadOnly && a.focused == b.focused && a.metrics == b.metrics
+    }
+
     private var collapsed: Bool { ui.collapsedSections.contains(section.id) }
     /// Blu come sul sito, viola per le opzionali.
     private var tint: Color { section.isOptional ? .purple : .accentColor }
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
+        Column() {
+            Column() {
+                header
+                if !collapsed {
+                    Column() {
+                        note
+                        if section.lumpSum { lumpSum }
+                        if !section.items.isEmpty { columnTitles }
+                    }
+                    .transition(.opacity)
+                }
+            }
+            .makesRoom("top:\(section.id)", ui.drag)
             if !collapsed {
-                VStack(spacing: 0) {
-                    note
-                    if section.lumpSum { lumpSum }
-                    if !section.items.isEmpty { columnTitles }
+                Column() {
                     ForEach(section.items) { item in
-                        EditorItemRow(item: item, number: number(of: item), sectionID: section.id,
-                                      countsInTotal: !section.lumpSum, model: model, ui: ui, focus: focus, metrics: metrics)
+                        NearbyRow(item: item, isFocused: focusedField(of: item) != nil, isReadOnly: isReadOnly,
+                                  model: model, ui: ui, metrics: metrics) {
+                            EditorItemRow(item: item, number: section.number(of: item), sectionID: section.id,
+                                      countsInTotal: !section.lumpSum, isReadOnly: isReadOnly, focused: focusedField(of: item),
+                                      model: model, ui: ui, focus: focus, metrics: metrics)
+                                .equatable()
+                        }
+                            .makesRoom("row:\(item.id)", ui.drag)
+                            .id(item.id)
                             .transition(.opacity.combined(with: .move(edge: .top)))
                     }
-                    .reorderable(collectionID: section.id)
-                    if section.items.isEmpty { empty }
-                    if !isReadOnly { footer }
+                    Column() {
+                        if section.items.isEmpty { empty }
+                        if !isReadOnly { footer }
+                    }
+                    .makesRoom("foot:\(section.id)", ui.drag)
                 }
                 .transition(.opacity)
             }
         }
-        .background(Theme.cardFill)
-        .clipShape(.rect(cornerRadius: Theme.cardRadius))
-        .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).strokeBorder(Theme.hairline, lineWidth: 0.5))
+        .sectionCard(section.id, ui.drag)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Sezione \(section.code), \(section.title)")
     }
 
-    private func number(of item: EditorItem) -> String {
-        "\(section.code).\((section.items.firstIndex { $0.id == item.id } ?? 0) + 1)"
+    private func focusedField(of item: EditorItem) -> EditorField.ItemField? {
+        if case .item(item.id, let field) = focused { field } else { nil }
     }
 
     private func animate(_ change: () -> Void) {
@@ -59,6 +80,11 @@ struct EditorSectionCard: View {
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(.tertiary)
                         .frame(width: 14)
+                        .frame(maxHeight: .infinity)
+                        .contentShape(.rect)
+                        .pointerStyle(.grabIdle)
+                        .dragHandle(.section, section.id, model: model, ui: ui)
+                        .help("Trascina per spostare la sezione")
                         .accessibilityHidden(true)
                 }
                 InlineTextField(label: "Codice della sezione", placeholder: "A", text: code, field: .sectionCode(section.id),
@@ -70,7 +96,7 @@ struct EditorSectionCard: View {
             .frame(width: metrics.number)
 
             InlineTextField(label: "Titolo della sezione", placeholder: "Titolo della sezione",
-                            text: model.binding(section: section.id, \.title, default: ""),
+                            text: model.binding(section: section, \.title),
                             field: .sectionTitle(section.id), focus: focus, isReadOnly: isReadOnly)
                 .font(.df(.headline))
 
@@ -110,14 +136,22 @@ struct EditorSectionCard: View {
         .padding(.leading, metrics.edge)
         .padding(.trailing, 8)
         .frame(minHeight: 46)
-        .background(tint.opacity(0.075))
+        .background {
+            // La testata si prende dove non c'è un campo.
+            // Gli angoli sono suoi: una maschera su tutta la sezione rallentava lo scorrimento.
+            let radius = Theme.cardRadius, bottom = collapsed ? radius : 0
+            let empty = UnevenRoundedRectangle(topLeadingRadius: radius, bottomLeadingRadius: bottom,
+                                               bottomTrailingRadius: bottom, topTrailingRadius: radius, style: .continuous)
+                .fill(tint.opacity(0.075)).contentShape(.rect)
+            if isReadOnly { empty } else { empty.dragHandle(.section, section.id, model: model, ui: ui) }
+        }
         .overlay(alignment: .bottom) { if !collapsed { Hairline() } }
         .contextMenu { if !isReadOnly { menuItems } }
     }
 
     /// Massimo tre lettere maiuscole, come sul sito.
     private var code: Binding<String> {
-        let raw = model.binding(section: section.id, \.code, default: "")
+        let raw = model.binding(section: section, \.code)
         return Binding { raw.wrappedValue } set: { raw.wrappedValue = String($0.uppercased().prefix(3)) }
     }
 
@@ -173,7 +207,7 @@ struct EditorSectionCard: View {
     private var note: some View {
         if !isReadOnly || !section.note.isEmpty {
             InlineTextField(label: "Nota della sezione", placeholder: "Aggiungi una nota alla sezione",
-                            text: model.binding(section: section.id, \.note, default: ""),
+                            text: model.binding(section: section, \.note),
                             field: .sectionNote(section.id), focus: focus, isReadOnly: isReadOnly,
                             multiline: true, returnBreaksLine: true)
                 .font(.df(.callout).italic(!section.note.isEmpty))
@@ -192,7 +226,7 @@ struct EditorSectionCard: View {
                 .foregroundStyle(.orange)
                 .fixedSize()
             NumberField(label: "Prezzo a corpo della sezione",
-                        value: model.binding(section: section.id, \.lumpSumPrice, default: 0),
+                        value: model.binding(section: section, \.lumpSumPrice),
                         field: .lumpSum(section.id), focus: focus, isReadOnly: isReadOnly)
                 .font(.df(.body))
                 .frame(width: 120)
@@ -260,7 +294,7 @@ struct EditorSectionCard: View {
                 .help("Cerca nel listino (⌘L)")
                 .popover(isPresented: Binding(get: { ui.priceListSection == section.id },
                                               set: { if !$0 { ui.priceListSection = nil } }), arrowEdge: .bottom) {
-                    PriceListPicker { entry in
+                    PriceListPicker(entries: model.priceList) { entry in
                         animate {
                             let id = model.addItem(to: section.id, after: nil,
                                                    EditorItem(id: UUID().uuidString, description: entry.description,
@@ -320,6 +354,7 @@ private extension View {
 
 /// Ricerca nel listino: si scrive, frecce per scegliere, Invio per aggiungere.
 struct PriceListPicker: View {
+    let entries: [PriceListEntry]
     let pick: (PriceListEntry) -> Void
     @State private var search = ""
     @State private var highlighted = 0
@@ -327,7 +362,7 @@ struct PriceListPicker: View {
 
     private var matches: [PriceListEntry] {
         let words = search.split(separator: " ")
-        return SamplePriceList.entries.filter { entry in
+        return entries.filter { entry in
             words.allSatisfy { (entry.description + " " + entry.category).localizedStandardContains($0) }
         }
     }

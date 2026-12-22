@@ -104,6 +104,8 @@ final class DataStore {
     var quotes: [QuoteSummary] = SampleData.quotes
     var recentIDs: [String] = SampleData.recentIDs
     var trashCount = SampleData.trashCount
+    /// Voci salvate nel listino da un preventivo, per id della voce.
+    var savedPrices: [String: PriceListEntry] = [:]
     /// Gli editor aperti almeno una volta. Uno per preventivo e per tutta l'app:
     /// lo stesso preventivo in due schede è sempre lo stesso contenuto.
     @ObservationIgnored private var editors: [String: QuoteEditorModel] = [:]

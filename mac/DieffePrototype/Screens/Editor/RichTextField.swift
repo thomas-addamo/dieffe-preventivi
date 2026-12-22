@@ -43,7 +43,7 @@ struct RichTextField: View {
                 Text(placeholder).foregroundStyle(.tertiary).allowsHitTesting(false).accessibilityHidden(true)
             }
         }
-        .modifier(FieldBox(isFocused: focus.wrappedValue == field, isReadOnly: isReadOnly))
+        .modifier(FieldBox(isFocused: !isReadOnly && focus.wrappedValue == field, isReadOnly: isReadOnly))
     }
 }
 
@@ -58,7 +58,7 @@ private struct RichTextRepresentable: NSViewRepresentable {
     let onFocus: (Bool) -> Void
 
     func makeNSView(context: Context) -> RichTextView {
-        let view = RichTextView(usingTextLayoutManager: true)
+        let view = RichTextView(usingTextLayoutManager: false)
         view.configure()
         view.load(text)
         return view
@@ -100,6 +100,8 @@ final class RichTextView: NSTextView, NSTextViewDelegate {
     /// L'ultimo testo caricato o mandato fuori.
     fileprivate private(set) var source = ""
     private var isLoading = false
+    /// Altezze già calcolate per larghezza: durante un'animazione la stessa si chiede più volte.
+    private var heights: [CGFloat: CGFloat] = [:]
 
     fileprivate func configure() {
         delegate = self
@@ -164,11 +166,40 @@ final class RichTextView: NSTextView, NSTextViewDelegate {
     }
 
     fileprivate func height(forWidth width: CGFloat) -> CGFloat {
-        let text = NSMutableAttributedString(attributedString: attributedString())
-        // Una riga vuota in fondo occupa posto anche lei.
-        if text.length == 0 || text.string.hasSuffix("\n") { text.append(NSAttributedString(string: "x", attributes: Self.attributes([], .plain))) }
-        let box = text.boundingRect(with: CGSize(width: width, height: .greatestFiniteMagnitude), options: [.usesLineFragmentOrigin, .usesFontLeading])
-        return ceil(box.height)
+        if let height = heights[width] { return height }
+        if heights.count > 40 { heights.removeAll(keepingCapacity: true) }
+        let height = Self.height(attributedString(), width)
+        heights[width] = height
+        return height
+    }
+
+    private static func height(_ content: NSAttributedString, _ width: CGFloat) -> CGFloat {
+        ceil(measurable(content).boundingRect(with: CGSize(width: width, height: .greatestFiniteMagnitude),
+                                              options: [.usesLineFragmentOrigin, .usesFontLeading]).height)
+    }
+
+    /// Una riga vuota in fondo occupa posto anche lei.
+    private static func measurable(_ content: NSAttributedString) -> NSAttributedString {
+        guard content.length == 0 || content.string.hasSuffix("\n") else { return content }
+        let text = NSMutableAttributedString(attributedString: content)
+        text.append(NSAttributedString(string: "x", attributes: attributes([], .plain)))
+        return text
+    }
+
+    /// Descrizioni già lette: chi misura mentre si ridimensiona non le rilegge ogni volta.
+    private static let rendered: NSCache<NSString, NSAttributedString> = {
+        let cache = NSCache<NSString, NSAttributedString>()
+        cache.countLimit = 600
+        return cache
+    }()
+
+    /// L'altezza che avrà una descrizione, senza creare il campo.
+    static func height(of source: String, width: CGFloat) -> CGFloat {
+        let key = source as NSString
+        if let text = rendered.object(forKey: key) { return height(text, width) }
+        let text = NSAttributedString(attributedString: render(RichText.lines(source)))
+        rendered.setObject(text, forKey: key)
+        return height(text, width)
     }
 
     // MARK: Testo ↔ righe

@@ -180,7 +180,7 @@ Con **Riduci movimento** (`accessibilityReduceMotion`) ogni movimento diventa un
 - **Vetro che si trasforma:** selezionando più preventivi, la barra in alto «si divide» e compare la barra d'azione galleggiante (`glassEffectID` + `glassEffectTransition(.matchedGeometry)`), che torna a fondersi quando si deseleziona.
 - **Cifre che scorrono:** ogni totale (imponibile, IVA, totale, SAL, KPI della Home) cambia con `numericText` — si vede la cifra rotolare, come nell'app Borsa.
 - **Icone vive:** `symbolEffect(.bounce)` quando si salva o si copia, `.replace` quando cambia lo stato (lucchetto aperto/chiuso), `.pulse` sulla campanella con notifiche nuove, `.wiggle` sul cestino quando ci finisce qualcosa.
-- **Righe e schede:** entrano e escono con `.transition(.blurReplace)` e la molla `smooth`; riordino di sezioni e voci con il trascinamento nativo **macOS 27** (`.reorderable()` + `.reorderContainer`), che sposta le altre voci con la molla di sistema.
+- **Righe e schede:** entrano e escono con `.transition(.blurReplace)` e la molla `smooth`; riordino di sezioni e voci con il trascinamento nostro (§7.4), che sposta le altre voci con la molla.
 - **Scorrimento a due dita** sulle schede (macOS 27 `swipeActionsContainer()`): a sinistra «Duplica», a destra «Cestino», come sull'iPhone.
 - **Tirare per aggiornare** anche sul Mac (novità macOS 27, `NSRefreshController` / `.refreshable`) — **[prototipo]** da verificare che sia bello col trackpad.
 - **Hover:** le schede si sollevano di 1 pt e prendono un bordo un po' più scuro (`.onHover` + `snappy`); il puntatore diventa la manina sui link.
@@ -249,7 +249,10 @@ Stessa anima dell'iPhone (`ios/Dieffe/Native/Home/`), impaginata da Mac. **Una s
 - **Voci come oggi** (scelta di Thomas): descrizione sopra, a tutta larghezza; sotto, U.M., Qtà, Prezzo, Sc.% e Totale, allineati alle colonne delle intestazioni.
 - **Modifica sul posto**: clic sul campo → bordo blu; **Tab / ⇧Tab** tra i campi; **Invio** voce nuova sotto; ⌘D duplica; ⌫ elimina; **Annulla/Ripeti veri** (⌘Z / ⇧⌘Z), che il sito non ha.
 - **Dal listino** ⌘L: popover con ricerca. **IA**: popover accanto alla voce (testo, prezzo, correzione).
-- **Trascinamento** nativo di sezioni e voci; menu col tasto destro su voci e sezioni.
+- **Trascinamento** di voci e sezioni **nostro** (`EditorDrag`, 2026-12-22): quello nativo (`.reorderable`) spostava le voci a fatica e solo dentro la propria sezione. Si prende la voce dalla colonna del numero o da un punto vuoto della riga; la riga si solleva, le altre le fanno posto, si passa da una sezione all'altra, vicino ai bordi la pagina scorre da sola, Esc annulla. Per le sezioni si solleva la testata e una linea blu mostra dove andrà. Menu col tasto destro su voci e sezioni.
+- **Segnalibro della voce**: si accende e si spegne («Salva nel listino» / «Togli dal listino»); il cestino toglie la voce dal preventivo e non tocca il listino.
+- **Linguette del pannello**: una capsula di vetro bassa (24 pt), solo testo, con la pillola che scivola; ⌥⌘1–3. Thomas ha scartato la versione più grande con le icone.
+- **Velocità** (da tenere nell'app vera): le righe dipendono solo dalla propria voce, non da tutto il preventivo; la larghezza cambia le righe solo a scatti; altezze dei testi in memoria; le righe lontane si costruiscono una alla volta; la sfera dell'assistente la fa girare il sistema.
 - **Anteprima PDF** in un foglio grande (PDFKit) con Condividi, Stampa, Mail. Mostra il **PDF fatto dal server, identico a oggi**: la generazione non si tocca (Thomas, 2026-12-22). La pagina disegnata nel prototipo è un segnaposto.
 - **Scelte di Thomas (2026-12-21):**
   - preventivi aperti nelle **schede vere del Mac** (come Safari e Finder): la fila compare con due o più preventivi aperti, le schede si trascinano e si staccano in una finestra;

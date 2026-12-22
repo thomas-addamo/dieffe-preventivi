@@ -7,24 +7,81 @@ struct EditorInspector: View {
     let focus: EditorFocus
     @Binding var tab: InspectorTab
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// La pagina nuova entra dal lato del tasto premuto.
+    @State private var goesForward = true
+
     var body: some View {
-        Group {
-            switch tab {
-            case .summary: SummaryPanel(model: model, focus: focus)
-            case .survey: SurveyPanel(model: model)
-            case .assistant: AssistantPanel(model: model)
+        ZStack {
+            Group {
+                switch tab {
+                case .summary: SummaryPanel(model: model, focus: focus)
+                case .survey: SurveyPanel(model: model)
+                case .assistant: AssistantPanel(model: model)
+                }
             }
+            .transition(reduceMotion ? .opacity : .asymmetric(
+                insertion: .opacity.combined(with: .offset(x: goesForward ? 28 : -28)),
+                removal: .opacity.combined(with: .offset(x: goesForward ? -28 : 28))))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipped()
         .safeAreaBar(edge: .top, spacing: 0) {
-            Picker("Pannello", selection: $tab) {
-                ForEach(InspectorTab.allCases) { Text($0.title).tag($0) }
+            PanelTabs(tab: tab) { new in
+                goesForward = new.index > tab.index
+                withAnimation(Motion.resolve(Motion.smooth, reduceMotion: reduceMotion)) { tab = new }
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
             .padding(.horizontal, 14)
-            .padding(.vertical, 10)
+            .padding(.top, 8)
+            .padding(.bottom, 10)
         }
+    }
+}
+
+/// I tre tasti in vetro che scambiano le pagine del pannello: la pastiglia
+/// scivola sul tasto scelto. Da tastiera ⌥⌘1, ⌥⌘2, ⌥⌘3.
+private struct PanelTabs: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var scheme
+    @Namespace private var glass
+    let tab: InspectorTab
+    let select: (InspectorTab) -> Void
+    @State private var hovered: InspectorTab?
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(InspectorTab.allCases) { item in button(item) }
+        }
+        .padding(3)
+        .glassEffect(.regular.interactive(), in: .capsule)
+        .animation(Motion.resolve(Motion.snappy, reduceMotion: reduceMotion), value: tab)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Pagine del pannello")
+    }
+
+    private func button(_ item: InspectorTab) -> some View {
+        let isOn = item == tab
+        return Button { if !isOn { select(item) } } label: {
+            Text(item.title)
+                .font(.system(size: 13, weight: isOn ? .semibold : .regular))
+                .lineLimit(1)
+                // Al buio il blu sul blu si legge male: testo bianco su una pillola più accesa.
+                .foregroundStyle(isOn && scheme == .light ? Color.accentColor : .primary)
+                .frame(maxWidth: .infinity)
+                .frame(height: 24)
+                .background {
+                    if isOn {
+                        Capsule().fill(Color.accentColor.opacity(scheme == .light ? 0.16 : 0.55)).matchedGeometryEffect(id: "scelto", in: glass)
+                    } else if hovered == item {
+                        Capsule().fill(.primary.opacity(0.06))
+                    }
+                }
+                .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovered = $0 ? item : hovered == item ? nil : hovered }
+        .help("\(item.title) (⌥⌘\(item.index + 1))")
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 
@@ -269,7 +326,7 @@ private struct SurveyPanel: View {
     let model: QuoteEditorModel
     @State private var draft = ""
 
-    private var quote: EditorQuote { model.quote }
+    private var quote: EditorQuote { model.head }
 
     var body: some View {
         ScrollView {

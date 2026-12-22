@@ -8,14 +8,12 @@ struct EditorHeader: View {
     @AppStorage("editor.headerCollapsed") private var collapsed = false
     let model: QuoteEditorModel
     let focus: EditorFocus
-    let width: CGFloat
+    let fourAcross: Bool
 
-    private var quote: EditorQuote { model.quote }
-    /// Quattro in fila se c'è posto, altrimenti due e due come sul sito.
-    private var fourAcross: Bool { width >= 820 }
+    private var quote: EditorQuote { model.head }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        Column {
             top
             title
             if collapsed {
@@ -301,7 +299,7 @@ struct StatusMenu<LabelContent: View>: View {
 
     var body: some View {
         Menu {
-            Picker("Stato", selection: Binding(get: { model.quote.status }, set: { status in
+            Picker("Stato", selection: Binding(get: { model.head.status }, set: { status in
                 withAnimation(Motion.resolve(Motion.smooth, reduceMotion: reduceMotion)) { model.setStatus(status) }
             })) {
                 ForEach(QuoteStatus.allCases) { status in
@@ -316,7 +314,7 @@ struct StatusMenu<LabelContent: View>: View {
         .menuStyle(.button)
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
-        .accessibilityLabel("Stato: \(model.quote.status.label)")
+        .accessibilityLabel("Stato: \(model.head.status.label)")
     }
 }
 
@@ -331,7 +329,7 @@ private struct ClientPicker: View {
     @FocusState private var searchFocused: Bool
 
     private var matches: [String] {
-        let all = Set(QuoteOptions.clients + [model.quote.clientName].compactMap { $0 })
+        let all = Set(QuoteOptions.clients + [model.head.clientName].compactMap { $0 })
             .sorted { $0.localizedCompare($1) == .orderedAscending }
         return search.isEmpty ? all : all.filter { $0.localizedStandardContains(search) }
     }
@@ -342,7 +340,7 @@ private struct ClientPicker: View {
     private var rowCount: Int { matches.count + (canCreate ? 1 : 0) }
 
     var body: some View {
-        let name = model.quote.clientName
+        let name = model.head.clientName
         if model.isReadOnly {
             TilePickerLabel(text: name ?? "Nessun cliente", isPlaceholder: name == nil, isReadOnly: true)
         } else {
@@ -369,7 +367,7 @@ private struct ClientPicker: View {
                             PopoverRow(isHighlighted: index == highlighted) { pick(index) } onHover: { highlighted = index } label: {
                                 Text(name)
                                 Spacer(minLength: 8)
-                                if name == model.quote.clientName { Image(systemName: "checkmark").fontWeight(.semibold) }
+                                if name == model.head.clientName { Image(systemName: "checkmark").fontWeight(.semibold) }
                             }
                             .id(index)
                         }
@@ -391,7 +389,7 @@ private struct ClientPicker: View {
         .frame(width: 290)
         .onAppear {
             search = ""
-            highlighted = matches.firstIndex(of: model.quote.clientName ?? "") ?? 0
+            highlighted = matches.firstIndex(of: model.head.clientName ?? "") ?? 0
             searchFocused = true
         }
         .onChange(of: search) { highlighted = 0 }
@@ -413,7 +411,7 @@ private struct ValidityPicker: View {
     @State private var isOpen = false
 
     var body: some View {
-        let date = model.quote.validUntil
+        let date = model.head.validUntil
         let text = date.map(Format.date) ?? "Non impostata"
         if model.isReadOnly {
             TilePickerLabel(text: text, isReadOnly: true)
@@ -433,12 +431,12 @@ private struct ValidityPicker: View {
                 quick("90 giorni", days: 90)
             }
             DatePicker("Valido fino al", selection: Binding(
-                get: { model.quote.validUntil ?? .now },
+                get: { model.head.validUntil ?? .now },
                 set: { date in model.perform("Validità") { $0.validUntil = date } }), displayedComponents: .date)
                 .datePickerStyle(.graphical)
                 .labelsHidden()
                 .environment(\.locale, Locale(identifier: "it_IT"))
-            if model.quote.validUntil != nil {
+            if model.head.validUntil != nil {
                 Button("Togli la validità", role: .destructive) {
                     model.perform("Validità") { $0.validUntil = nil }
                     isOpen = false

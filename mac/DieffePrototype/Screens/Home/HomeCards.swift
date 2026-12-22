@@ -233,21 +233,72 @@ struct AssistantOrb: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(paused: reduceMotion)) { context in
-            let angle = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 12) / 12 * 360
-            Circle()
-                .fill(AngularGradient(colors: [.init(hex: 0x38BDF8), .init(hex: 0x6366F1), .init(hex: 0xA855F7),
-                                               .init(hex: 0xEC4899), .init(hex: 0x38BDF8)],
-                                      center: .center, angle: .degrees(angle)))
-                .overlay {
-                    Circle().fill(RadialGradient(colors: [.white.opacity(0.75), .clear], center: UnitPoint(x: 0.35, y: 0.3),
-                                                 startRadius: 0, endRadius: size * 0.55))
-                }
-                .overlay(Circle().strokeBorder(.white.opacity(0.35), lineWidth: 0.5))
-                .shadow(color: Color(hex: 0x7C3AED).opacity(0.35), radius: size * 0.3)
+        SpinningColors(isStill: reduceMotion)
+            .clipShape(.circle)
+            .overlay {
+                Circle().fill(RadialGradient(colors: [.white.opacity(0.75), .clear], center: UnitPoint(x: 0.35, y: 0.3),
+                                             startRadius: 0, endRadius: size * 0.55))
+            }
+            .overlay(Circle().strokeBorder(.white.opacity(0.35), lineWidth: 0.5))
+            .background { Circle().fill(Color(hex: 0x7C3AED)).shadow(color: Color(hex: 0x7C3AED).opacity(0.35), radius: size * 0.3) }
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+}
+
+/// I colori che girano. Li fa girare il sistema (Core Animation), non l'app:
+/// disegnarli a ogni fotogramma rallentava tutta la finestra anche da ferma.
+private struct SpinningColors: NSViewRepresentable {
+    let isStill: Bool
+
+    func makeNSView(context: Context) -> Disc { Disc() }
+    func updateNSView(_ view: Disc, context: Context) { view.isStill = isStill }
+
+    final class Disc: NSView {
+        private let colors = CAGradientLayer()
+        var isStill = false { didSet { if isStill != oldValue { spin() } } }
+
+        init() {
+            super.init(frame: .zero)
+            wantsLayer = true
+            colors.type = .conic
+            colors.startPoint = CGPoint(x: 0.5, y: 0.5)
+            colors.endPoint = CGPoint(x: 1, y: 0.5)
+            colors.colors = [0x38BDF8, 0x6366F1, 0xA855F7, 0xEC4899, 0x38BDF8].map { NSColor(Color(hex: $0)).cgColor }
+            layer?.addSublayer(colors)
         }
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
+
+        required init?(coder: NSCoder) { nil }
+
+        override func layout() {
+            super.layout()
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            colors.bounds = CGRect(origin: .zero, size: bounds.size)
+            colors.position = CGPoint(x: bounds.midX, y: bounds.midY)
+            colors.cornerRadius = bounds.width / 2
+            CATransaction.commit()
+        }
+
+        // Uscendo dalla finestra il sistema toglie l'animazione: si rimette quando torna.
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            spin()
+        }
+
+        private func spin() {
+            colors.removeAnimation(forKey: "spin")
+            guard !isStill, window != nil else { return }
+            let turn = CABasicAnimation(keyPath: "transform.rotation.z")
+            turn.fromValue = 0
+            turn.toValue = -2 * Double.pi
+            turn.duration = 12
+            turn.repeatCount = .infinity
+            turn.isRemovedOnCompletion = false
+            colors.add(turn, forKey: "spin")
+        }
+
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
     }
 }
 

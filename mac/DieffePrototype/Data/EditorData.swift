@@ -120,6 +120,9 @@ struct EditorSection: Identifiable, Equatable {
 
     var total: Double { lumpSum ? lumpSumPrice : items.reduce(0) { $0 + $1.total } }
 
+    /// «B.2»: lettera della sezione e posto della voce.
+    func number(of item: EditorItem) -> String { "\(code).\((items.firstIndex { $0.id == item.id } ?? 0) + 1)" }
+
     func copied() -> EditorSection {
         EditorSection(id: UUID().uuidString, code: code, title: title, note: note, isOptional: isOptional,
                       isOptionalIncluded: isOptionalIncluded, lumpSum: lumpSum, lumpSumPrice: lumpSumPrice,
