@@ -187,7 +187,7 @@ struct EditorItemRow: View, Equatable {
                         .buttonStyle(RowIconButtonStyle(tint: .purple))
                         .disabled(item.description.count < 3)
                         .help(item.description.count < 3 ? "Scrivi prima una descrizione" : "Migliora testo e prezzo con l'assistente")
-                        .popover(isPresented: $showAssistant, arrowEdge: .bottom) {
+                        .roundPopover(isPresented: $showAssistant) {
                             ItemAssistant(item: item, model: model) { showAssistant = false }
                         }
                 }
@@ -241,7 +241,7 @@ struct EditorItemRow: View, Equatable {
                 }
             }
             .help(item.photos > 0 ? Format.count(item.photos, "foto", "foto") : "Aggiungi foto")
-            .popover(isPresented: $showPhotos, arrowEdge: .bottom) {
+            .roundPopover(isPresented: $showPhotos) {
                 PhotoGrid(count: item.photos, columns: 3, isReadOnly: isReadOnly) {
                     model.updateItem(item.id, "Aggiungi foto") { $0.photos += 1 }
                 } remove: {

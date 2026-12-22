@@ -26,6 +26,7 @@ struct PDFPreviewSheet: View {
                     .buttonStyle(.glassProminent)
                     .keyboardShortcut(.cancelAction)
             }
+            .controlSize(.large)
             .padding(14)
             Divider()
             if let document { PDFReader(document: document) } else { ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity) }

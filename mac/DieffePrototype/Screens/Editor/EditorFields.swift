@@ -242,7 +242,7 @@ struct RowIconButtonStyle: ButtonStyle {
                 .font(.system(size: 13.5))
                 .foregroundStyle(hovering && tint == .secondary ? Color.primary : tint)
                 .frame(width: 26, height: 26)
-                .background(.primary.opacity(configuration.isPressed ? 0.14 : hovering ? 0.08 : 0), in: .rect(cornerRadius: 7))
+                .background(.primary.opacity(configuration.isPressed ? 0.14 : hovering ? 0.08 : 0), in: .circle)
                 .contentShape(.rect)
                 .opacity(isEnabled ? 1 : 0.35)
                 .onHover { hovering = $0 }

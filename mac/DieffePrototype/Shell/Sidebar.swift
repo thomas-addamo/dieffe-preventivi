@@ -436,11 +436,7 @@ private struct SidebarBottom: View {
             Button("Profilo", systemImage: "person.crop.circle") {}
             Button("Impostazioni…", systemImage: "gearshape") {}
             Divider()
-            Picker("Aspetto", systemImage: "circle.lefthalf.filled", selection: .constant(0)) {
-                Text("Automatico").tag(0)
-                Text("Chiaro").tag(1)
-                Text("Scuro").tag(2)
-            }
+            AppearancePicker().pickerStyle(.menu)
             Divider()
             Button("Esci", systemImage: "rectangle.portrait.and.arrow.right") {}
         } label: {

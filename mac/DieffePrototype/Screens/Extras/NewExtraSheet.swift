@@ -43,6 +43,8 @@ struct NewExtraSheet: View {
                     .foregroundStyle(.tertiary)
                 Spacer()
                 Button("Annulla", role: .cancel) { dismiss() }
+                    .buttonStyle(.glass)
+                    .controlSize(.large)
                     .keyboardShortcut(.cancelAction)
             }
             .padding(.top, 16)

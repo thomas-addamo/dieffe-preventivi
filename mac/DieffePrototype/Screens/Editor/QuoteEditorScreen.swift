@@ -589,9 +589,9 @@ private struct DashedButton: View {
                 .lineLimit(1)
                 .frame(maxWidth: .infinity)
                 .frame(height: 40)
-                .background(tint.opacity(hovering ? 0.08 : 0), in: .rect(cornerRadius: 12))
+                .background(tint.opacity(hovering ? 0.08 : 0), in: .capsule)
                 .overlay {
-                    RoundedRectangle(cornerRadius: 12)
+                    Capsule()
                         .strokeBorder(tint.opacity(hovering ? 0.6 : 0.35), style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
                 }
                 .contentShape(.rect)
@@ -670,7 +670,7 @@ private struct ShareButton: View {
     var body: some View {
         Button("Condividi", systemImage: "square.and.arrow.up") { isOpen = true }
             .help("Condividi con il cliente")
-            .popover(isPresented: $isOpen, arrowEdge: .bottom) {
+            .roundPopover(isPresented: $isOpen) {
                 content
                     .font(.df(.callout))
                     .padding(16)

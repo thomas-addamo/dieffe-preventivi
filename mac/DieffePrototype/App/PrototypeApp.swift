@@ -3,28 +3,20 @@ import SwiftUI
 /// Prototipo dell'app Mac nativa (DF-023): dati finti, nessuna chiamata al server.
 @main
 struct PrototypeApp: App {
+    @NSApplicationDelegateAdaptor private var delegate: AppDelegate
+
     var body: some Scene {
         // Una finestra per scheda del Mac (decisione di Thomas, PROGETTO §7.4):
         // senza valore è la finestra normale, con l'id di un preventivo si apre
         // su quel preventivo, in una scheda accanto.
         WindowGroup("Dieffe", id: "main", for: String.self) { $quoteID in
             MainWindow(quoteID: quoteID)
-                .preferredColorScheme(Self.forcedScheme)
                 .frame(minWidth: Theme.windowMin.width, minHeight: Theme.windowMin.height)
         }
         .defaultSize(Theme.windowDefault)
         .windowResizability(.contentMinSize)
         .windowToolbarStyle(.unified)
         .commands { AppCommands() }
-    }
-
-    /// Per gli screenshot: -DieffeAppearance dark | light
-    private static var forcedScheme: ColorScheme? {
-        switch UserDefaults.standard.string(forKey: "DieffeAppearance") {
-        case "dark": .dark
-        case "light": .light
-        default: nil
-        }
     }
 }
 
@@ -40,6 +32,8 @@ struct MainWindow: View {
         RootView()
             .environment(model)
             .focusedSceneValue(\.appModel, model)
+            // Pulsanti a capsula ovunque; per le tendine vedi `roundPopover`.
+            .buttonBorderShape(.capsule)
             .background(WindowTabbing { model.tabExits += 1 })
     }
 }
@@ -100,6 +94,10 @@ struct AppCommands: Commands {
                 .keyboardShortcut("t")
         }
         SidebarCommands()
+        CommandGroup(before: .sidebar) {
+            AppearancePicker()
+            Divider()
+        }
         InspectorCommands()
         ToolbarCommands()
         EditorMenu()

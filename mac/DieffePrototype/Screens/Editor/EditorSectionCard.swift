@@ -292,8 +292,8 @@ struct EditorSectionCard: View, Equatable {
             }
             FooterButton(title: "Dal listino", symbol: "list.bullet.rectangle") { ui.priceListSection = section.id }
                 .help("Cerca nel listino (⌘L)")
-                .popover(isPresented: Binding(get: { ui.priceListSection == section.id },
-                                              set: { if !$0 { ui.priceListSection = nil } }), arrowEdge: .bottom) {
+                .roundPopover(isPresented: Binding(get: { ui.priceListSection == section.id },
+                                              set: { if !$0 { ui.priceListSection = nil } })) {
                     PriceListPicker(entries: model.priceList) { entry in
                         animate {
                             let id = model.addItem(to: section.id, after: nil,
@@ -331,7 +331,7 @@ private struct FooterButton: View {
             .foregroundStyle(hovering ? .primary : .secondary)
             .padding(.horizontal, EditorMetrics.inset)
             .frame(height: 28)
-            .background(.primary.opacity(hovering ? 0.07 : 0), in: .rect(cornerRadius: 7))
+            .background(.primary.opacity(hovering ? 0.07 : 0), in: .capsule)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

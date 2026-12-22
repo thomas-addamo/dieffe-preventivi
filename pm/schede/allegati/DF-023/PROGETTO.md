@@ -80,6 +80,7 @@ Decisioni già prese che restano valide (`pm/DECISIONI.md`):
 - **Struttura:** `NavigationSplitView` a 2 colonne (barra laterale + contenuto) con `.inspector` a destra dove serve; a 3 colonne solo dove ha senso un elenco + dettaglio (Listino, Comunicazioni).
 - **Misure:** finestra predefinita 1440 × 900, minima 1080 × 700 (`.defaultSize`, `.windowResizability(.contentMinSize)`); barra laterale 236 pt (min 210, max 300); ispettore 320 pt (min 280, max 420); colonna elenco 340 pt.
 - **Barra degli strumenti:** stile unificato, titolo + `navigationSubtitle` (es. «42 preventivi · 3 da inviare»). Elementi raggruppati in capsule di vetro con `ToolbarItemGroup` e `ToolbarSpacer(.fixed)`; priorità con `visibilityPriority(.high)` per ciò che non deve mai finire nel menu «»» quando la finestra è stretta. Ricerca con `.searchable` nella barra (⌘F) e ricerca globale ⌘K.
+- **Accanto alla campanella: l'aspetto**, non il «+» (Thomas: il «+» ripeteva la barra laterale). Il tasto mostra l'aspetto scelto e apre la tendina Automatico · Chiaro · Scuro con la spunta; le stesse voci stanno nel menu dell'account e in Vista › Aspetto. La scelta vale per tutta l'app e resta alla riapertura (`AppearanceSettings`, con `NSApp.appearance`).
 - **Bordo del contenuto:** `scrollEdgeEffectStyle` per la sfumatura morbida sotto la barra quando si scorre, invece della riga dura.
 - **Contenuto sotto la barra laterale:** mappe e foto grandi usano `backgroundExtensionEffect()` per continuare sotto la barra laterale di vetro (effetto «a tutta finestra» di DF-020, ma vero).
 - **Finestra a schermo intero:** barra degli strumenti che si nasconde (`windowToolbarFullScreenVisibility(.onHover)`).
@@ -143,6 +144,7 @@ Con **Dynamic Type del Mac** (Impostazioni › Accessibilità › Dimensione tes
 ### 4.3 Forme e spazi
 - Griglia da **4 pt**; margini di pagina 24 pt; spazio tra schede 12 pt; dentro una scheda 14 pt.
 - Raggi: schede 14 → elementi interni concentrici (`ConcentricRectangle()` dentro `.containerShape(.rect(cornerRadius: 14))`); campi e pulsanti piccoli a capsula; foto 10.
+- **Pulsanti sempre a capsula** (richiesta di Thomas): il Mac da solo squadra quelli di misura normale. La forma si imposta sulla finestra, le tendine si aprono con `roundPopover` (non la ereditano), i pulsanti in fondo ai fogli e nella fila dei filtri sono `.large`. Solo icona: tondi. Restano squadrati i campi, che non sono pulsanti.
 - Ombre: **nessuna** sulle schede (solo bordo 0,5 pt e, al passaggio del puntatore, un leggero sollevamento); il vetro ha già la sua profondità.
 - Icone: SF Symbols 7, peso Medium, nella «scala» del testo vicino; icone di stato in un quadrato concentrico tinto al 13% (come `QuoteRow` dell'iPhone).
 
@@ -220,6 +222,7 @@ Stessa anima dell'iPhone (`ios/Dieffe/Native/Home/`), impaginata da Mac. **Una s
 ### 7.3 Preventivi (provata nel prototipo il 2026-12-21, rifatta in elenco)
 **Elenco a righe, come è sempre stato** (Thomas, 2026-12-21: la griglia di schede è stata provata e scartata), con lo stile della nuova app.
 - **Fila dei filtri fissa in alto** (`safeAreaBar`): capsule degli stati in vetro con il numero (Tutti, Bozze, Inviati, Accettati, Rifiutati, Archiviati; quelle a zero non compaiono). La capsula scelta prende il colore dello stato. A destra due tendine di sistema in vetro: **Cliente** e **Ordina** (Più recenti, Modificati di recente, Meno recenti, Importo più alto, Codice, Cliente A→Z, come l'iPhone; l'ordine scelto si ricorda). Con la finestra stretta le tendine mostrano solo il simbolo e le capsule non vanno mai a capo.
+- **Nuovo preventivo** in fondo a destra nella fila, come «Nuovo lavoro extra» e «Nuovo cliente» nelle loro pagine. Quando manca lo spazio le tendine e poi il pulsante restano solo simbolo; se non basta ancora scorrono le capsule.
 - **Aperti di recente** in cima (spostati qui dalla Home), nascosti mentre c'è un filtro o una ricerca.
 - **Un riquadro bianco con gli angoli tondi per ogni mese** (con gli ordinamenti per data; uno solo con gli altri), titolo del mese e numero sopra. Dentro, le righe divise da linee che partono dal titolo.
 - **Riga** (la `QuoteRow` dell'iPhone allargata): icona colorata per stato · codice (con 🔗 se il link pubblico è attivo, «Extra» per i lavori extra) · titolo · cliente e «+N extra ⌄». A destra, **in colonna su tutte le righe**: stato (92 pt), data (96 pt), importo (116 pt). Sotto i 704 pt la data va sotto il titolo.

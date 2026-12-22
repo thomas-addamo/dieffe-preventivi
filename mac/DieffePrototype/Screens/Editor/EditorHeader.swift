@@ -353,7 +353,7 @@ private struct ClientPicker: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Cliente: \(name ?? "nessuno")")
-            .popover(isPresented: $isOpen, arrowEdge: .bottom) { list }
+            .roundPopover(isPresented: $isOpen) { list }
         }
     }
 
@@ -428,7 +428,7 @@ private struct ValidityPicker: View {
             Button { isOpen = true } label: { TilePickerLabel(text: text, isReadOnly: false) }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Validità: \(text)")
-                .popover(isPresented: $isOpen, arrowEdge: .bottom) { calendar }
+                .roundPopover(isPresented: $isOpen) { calendar }
         }
     }
 

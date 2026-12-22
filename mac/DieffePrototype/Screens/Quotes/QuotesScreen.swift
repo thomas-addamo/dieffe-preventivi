@@ -77,9 +77,10 @@ struct QuotesScreen: View {
         }
         .safeAreaBar(edge: .top) {
             QuoteFilterBar(status: $status, client: $client, sort: $sort,
-                           counts: counts, total: topLevelCount, clients: clients)
-                .padding(.horizontal, Theme.pageMargin)
-                .padding(.vertical, 10)
+                           counts: counts, total: topLevelCount, clients: clients,
+                           newTitle: "Nuovo preventivo", newHelp: "Nuovo preventivo (⌘N)") { model.showNewQuote = true }
+            .padding(.horizontal, Theme.pageMargin)
+            .padding(.vertical, 10)
         }
         .overlay(alignment: .bottom) {
             SelectionBar(ids: selection,
@@ -314,6 +315,8 @@ struct QuotesScreen: View {
                     Button("Togli i filtri") {
                         withAnimation(Motion.resolve(Motion.glass, reduceMotion: reduceMotion)) { status = nil; client = nil }
                     }
+                    .buttonStyle(.glass)
+                    .controlSize(.large)
                 }
             } else {
                 ContentUnavailableView.search(text: model.searchText)

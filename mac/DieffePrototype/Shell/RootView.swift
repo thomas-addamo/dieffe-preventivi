@@ -93,16 +93,11 @@ struct PageToolbar: ToolbarContent {
             }
             .badge(SampleData.unreadNotifications)
             .help("Notifiche")
-            .popover(isPresented: $model.showNotifications, arrowEdge: .bottom) {
+            .roundPopover(isPresented: $model.showNotifications) {
                 NotificationsPlaceholder()
             }
 
-            Button {
-                model.showNewQuote = true
-            } label: {
-                Label("Nuovo preventivo", systemImage: "plus")
-            }
-            .help("Nuovo preventivo (⌘N)")
+            AppearanceMenu()
         }
         .visibilityPriority(.high)
     }
@@ -144,11 +139,13 @@ private struct NewQuotePlaceholder: View {
             HStack {
                 Spacer()
                 Button("Annulla", role: .cancel) { dismiss() }
+                    .buttonStyle(.glass)
                     .keyboardShortcut(.cancelAction)
                 Button("Crea") { dismiss() }
                     .buttonStyle(.glassProminent)
                     .keyboardShortcut(.defaultAction)
             }
+            .controlSize(.large)
         }
         .padding(24)
         .frame(width: 460)

@@ -134,7 +134,7 @@ struct ClientsScreen: View {
                     .buttonStyle(.glassProminent)
                     .fixedSize()
             }
-            .font(.df(.callout).weight(.medium))
+            .barControls()
         }
     }
 
@@ -240,6 +240,7 @@ struct ClientsScreen: View {
                 } actions: {
                     Button("Nuovo cliente", systemImage: "plus") { model.clientSheet = .init(start: .new) }
                         .buttonStyle(.glassProminent)
+                        .controlSize(.large)
                 }
             } else if model.searchText.trimmingCharacters(in: .whitespaces).isEmpty {
                 ContentUnavailableView {
@@ -250,6 +251,8 @@ struct ClientsScreen: View {
                     Button("Mostra tutti") {
                         withAnimation(Motion.resolve(Motion.glass, reduceMotion: reduceMotion)) { filter = .all }
                     }
+                    .buttonStyle(.glass)
+                    .controlSize(.large)
                 }
             } else {
                 ContentUnavailableView.search(text: model.searchText)

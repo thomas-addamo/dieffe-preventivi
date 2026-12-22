@@ -481,8 +481,8 @@ struct FormatBar: View {
         .fixedSize()
         .padding(.horizontal, 2)
         .frame(height: 30)
-        .background(Theme.cardFill, in: .rect(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.primary.opacity(0.14), lineWidth: 1))
+        .background(Theme.cardFill, in: .capsule)
+        .overlay(Capsule().strokeBorder(.primary.opacity(0.14), lineWidth: 1))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Formattazione")
     }
@@ -517,7 +517,7 @@ private struct FormatButtonStyle: ButtonStyle {
                 .foregroundStyle(isOn ? Color.accentColor : .primary)
                 .frame(width: 26, height: 26)
                 .background(isOn ? Color.accentColor.opacity(0.15) : .primary.opacity(configuration.isPressed ? 0.14 : hovering ? 0.08 : 0),
-                            in: .rect(cornerRadius: 7))
+                            in: .circle)
                 .contentShape(.rect)
                 .onHover { hovering = $0 }
         }

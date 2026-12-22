@@ -105,14 +105,10 @@ struct ExtrasScreen: View {
         }
         .safeAreaBar(edge: .top) {
             if hasExtras {
-                HStack(spacing: 8) {
-                    QuoteFilterBar(status: $status, client: $client, sort: $sort,
-                                   counts: counts, total: counts.values.reduce(0, +), clients: clients)
-                    Button("Nuovo lavoro extra", systemImage: "plus") { model.showNewExtra = true }
-                        .buttonStyle(.glassProminent)
-                        .font(.df(.callout).weight(.medium))
-                        .fixedSize()
-                        .help("Aggiungi lavorazioni a un preventivo (⇧⌘N)")
+                QuoteFilterBar(status: $status, client: $client, sort: $sort,
+                               counts: counts, total: counts.values.reduce(0, +), clients: clients,
+                               newTitle: "Nuovo lavoro extra", newHelp: "Aggiungi lavorazioni a un preventivo (⇧⌘N)") {
+                    model.showNewExtra = true
                 }
                 .padding(.horizontal, Theme.pageMargin)
                 .padding(.vertical, 10)
@@ -294,6 +290,7 @@ struct ExtrasScreen: View {
                 } actions: {
                     Button("Nuovo lavoro extra", systemImage: "plus") { model.showNewExtra = true }
                         .buttonStyle(.glassProminent)
+                        .controlSize(.large)
                 }
             } else if model.searchText.trimmingCharacters(in: .whitespaces).isEmpty {
                 ContentUnavailableView {
@@ -304,6 +301,8 @@ struct ExtrasScreen: View {
                     Button("Togli i filtri") {
                         withAnimation(Motion.resolve(Motion.glass, reduceMotion: reduceMotion)) { status = nil; client = nil }
                     }
+                    .buttonStyle(.glass)
+                    .controlSize(.large)
                 }
             } else {
                 ContentUnavailableView.search(text: model.searchText)

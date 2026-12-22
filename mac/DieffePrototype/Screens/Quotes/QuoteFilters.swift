@@ -71,24 +71,45 @@ struct QuoteFilterBar: View {
     let counts: [QuoteStatus: Int]
     let total: Int
     let clients: [String]
+    let newTitle: String
+    let newHelp: String
+    let new: () -> Void
     @Namespace private var glass
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Con la finestra stretta le tendine mostrano solo il simbolo (il nome
-    /// resta nel suggerimento e per VoiceOver); le capsule non vanno mai a capo.
+    /// Con la finestra stretta le tendine, e poi il pulsante, mostrano solo il
+    /// simbolo (il nome resta nel suggerimento e per VoiceOver). Se non basta
+    /// scorrono le capsule: la fila non deve mai allargare la finestra.
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            row(compactMenus: false)
-            row(compactMenus: true)
+            row(compactMenus: false, compactNew: false)
+            row(compactMenus: true, compactNew: false)
+            row(compactMenus: true, compactNew: true)
+            HStack(spacing: 12) {
+                ScrollView(.horizontal) { chips }.scrollIndicators(.hidden)
+                controls(compactMenus: true, compactNew: true)
+            }
         }
     }
 
-    private func row(compactMenus: Bool) -> some View {
+    private func row(compactMenus: Bool, compactNew: Bool) -> some View {
         HStack(spacing: 12) {
             chips
             Spacer(minLength: 8)
-            menus(compact: compactMenus)
+            controls(compactMenus: compactMenus, compactNew: compactNew)
         }
+    }
+
+    private func controls(compactMenus: Bool, compactNew: Bool) -> some View {
+        HStack(spacing: 8) {
+            menus(compact: compactMenus)
+            Button(newTitle, systemImage: "plus", action: new)
+                .labelStyle(compactNew ? AnyLabelStyle(.iconOnly) : AnyLabelStyle(.titleAndIcon))
+                .buttonStyle(.glassProminent)
+                .fixedSize()
+                .help(newHelp)
+        }
+        .barControls()
     }
 
     private var chips: some View {
@@ -146,7 +167,6 @@ struct QuoteFilterBar: View {
             .fixedSize()
             .help("Ordina i preventivi")
         }
-        .font(.df(.callout).weight(.medium))
     }
 }
 
