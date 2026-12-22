@@ -27,9 +27,10 @@ struct RootView: View {
         }
         .navigationSplitViewStyle(.balanced)
         .onChange(of: model.sideList) { _, list in if list != nil, columns == .detailOnly { columns = .all } }
-        .searchable(text: $model.searchText, placement: .toolbar, prompt: "Cerca preventivi, clienti, cantieri")
+        .searchable(text: $model.searchText, placement: .toolbar, prompt: model.currentSection == .listino ? "Cerca nel listino" : "Cerca preventivi, clienti, cantieri")
         .sheet(isPresented: $model.showNewQuote) { NewQuotePlaceholder() }
         .sheet(isPresented: $model.showNewExtra) { NewExtraSheet() }
+        .sheet(item: $model.priceSheet) { PriceSheetView(sheet: $0) }
         .sheet(item: $model.clientSheet) { ClientSheet(start: $0.start) }
     }
 }
@@ -72,6 +73,8 @@ struct SectionScreen: View {
             ClientsScreen()
         } else if section == .cantieri {
             SitesScreen()
+        } else if item == .section(.listino) {
+            PricesScreen()
         } else {
             // Le altre schermate arrivano nei passi successivi del prototipo.
             ComingSoonView(title: title, symbol: item == .section(section) ? section.symbol : "doc.text")

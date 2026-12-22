@@ -366,14 +366,14 @@ private struct ClientPicker: View {
             Divider()
             ScrollViewReader { proxy in
                 ScrollView {
-                    LazyVStack(spacing: 1) {
+                    LazyVStack(spacing: 2) {
                         ForEach(Array(matches.enumerated()), id: \.element) { index, name in
                             PopoverRow(isHighlighted: index == highlighted) { pick(index) } onHover: { highlighted = index } label: {
                                 Text(name)
                                 Spacer(minLength: 8)
                                 if name == model.head.clientName { Image(systemName: "checkmark").fontWeight(.semibold) }
                             }
-                            .id(index)
+                            .id(name)
                         }
                         if canCreate {
                             PopoverRow(isHighlighted: highlighted == matches.count) { pick(matches.count) }
@@ -381,16 +381,19 @@ private struct ClientPicker: View {
                                 Label("Crea «\(search.trimmingCharacters(in: .whitespaces))»", systemImage: "plus")
                                 Spacer(minLength: 0)
                             }
-                            .id(matches.count)
+                            .id("crea un cliente nuovo")
                         }
                     }
-                    .padding(6)
                 }
-                .frame(height: min(CGFloat(max(rowCount, 1)) * 31 + 12, 290))
-                .onChange(of: highlighted) { proxy.scrollTo(highlighted) }
+                .contentMargins(8, for: .scrollContent)
+                .frame(height: min(CGFloat(max(rowCount, 1)) * 36 + 14, 302))
+                .clipped()
+                .onChange(of: highlighted) {
+                    proxy.scrollTo(matches.indices.contains(highlighted) ? matches[highlighted] : "crea un cliente nuovo")
+                }
             }
         }
-        .frame(width: 290)
+        .frame(width: 310)
         .onAppear {
             search = ""
             highlighted = matches.firstIndex(of: model.head.clientName ?? "") ?? 0
@@ -481,8 +484,9 @@ struct PopoverSearchField: View {
                 .focused(isFocused)
         }
         .font(.df(.body))
-        .padding(.horizontal, 12)
-        .frame(height: 40)
+        // La lente sta sulla stessa linea del testo delle righe.
+        .padding(.horizontal, 20)
+        .frame(height: 46)
     }
 }
 
@@ -499,9 +503,11 @@ struct PopoverRow<LabelContent: View>: View {
                 .font(.df(.callout))
                 .lineLimit(1)
                 .foregroundStyle(isHighlighted ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
-                .padding(.horizontal, 9)
-                .frame(minHeight: 30)
-                .background(isHighlighted ? Color.accentColor : .clear, in: .rect(cornerRadius: 7))
+                // Il colore avvolge tutta la riga: lo spazio sta dentro, non fuori.
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .frame(minHeight: 34)
+                .background(isHighlighted ? Color.accentColor : .clear, in: .rect(cornerRadius: 11))
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)

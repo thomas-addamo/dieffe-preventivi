@@ -208,32 +208,6 @@ enum QuoteOptions {
     }
 }
 
-struct PriceListEntry: Identifiable, Hashable {
-    let id: String
-    let category: String
-    let description: String
-    let unit: String
-    let price: Double
-}
-
-/// Listino finto per la ricerca ⌘L.
-enum SamplePriceList {
-    static let entries: [PriceListEntry] = [
-        .init(id: "l1", category: "Demolizioni", description: "Demolizione di pavimento e rivestimento, con trasporto in discarica", unit: "mq", price: 32),
-        .init(id: "l2", category: "Demolizioni", description: "Demolizione di tramezzo in laterizio fino a 12 cm", unit: "mq", price: 28),
-        .init(id: "l3", category: "Murature", description: "Tramezzo in cartongesso a doppia lastra con isolante", unit: "mq", price: 58),
-        .init(id: "l4", category: "Murature", description: "Intonaco civile per interni, a due mani", unit: "mq", price: 24),
-        .init(id: "l5", category: "Pavimenti", description: "Massetto sabbia e cemento, spessore 5 cm", unit: "mq", price: 26),
-        .init(id: "l6", category: "Pavimenti", description: "Posa di gres porcellanato con colla e fughe", unit: "mq", price: 45),
-        .init(id: "l7", category: "Pavimenti", description: "Posa di battiscopa in legno o gres", unit: "ml", price: 9),
-        .init(id: "l8", category: "Idraulica", description: "Punto acqua completo di adduzione e scarico", unit: "n°", price: 180),
-        .init(id: "l9", category: "Idraulica", description: "Montaggio di sanitario sospeso con cassetta a incasso", unit: "n°", price: 220),
-        .init(id: "l10", category: "Elettrico", description: "Punto luce o presa, completo di placca", unit: "n°", price: 85),
-        .init(id: "l11", category: "Tinteggiatura", description: "Tinteggiatura con idropittura traspirante, due mani", unit: "mq", price: 8.5),
-        .init(id: "l12", category: "Generale", description: "Operaio specializzato", unit: "h", price: 38),
-    ]
-}
-
 /// Dati finti: il bagno Bianchi (q1) è scritto per intero, gli altri preventivi
 /// hanno sezioni inventate che tornano col loro totale.
 enum SampleQuotes {

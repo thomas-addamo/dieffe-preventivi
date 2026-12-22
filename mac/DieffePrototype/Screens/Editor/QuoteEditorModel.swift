@@ -264,22 +264,31 @@ final class QuoteEditorModel {
 
     func isInPriceList(_ itemID: String) -> Bool { store.savedPrices[itemID] != nil }
 
-    /// Il segnalibro della voce: la mette nel listino o la toglie. La voce del
-    /// preventivo resta com'è. Torna `true` se ora è nel listino.
+    /// Il segnalibro della voce: la mette nel listino, nella categoria giusta, o
+    /// la toglie. La voce del preventivo resta com'è. Torna `true` se ora è nel listino.
     @discardableResult
     func togglePriceList(_ item: EditorItem) -> Bool {
-        if store.savedPrices[item.id] != nil {
+        if let saved = store.savedPrices[item.id] {
+            // Se era già nel listino (o ormai è usata altrove) si toglie solo il segnalibro.
             store.savedPrices[item.id] = nil
+            if saved == "voce-\(item.id)", !store.savedPrices.values.contains(saved) { store.deletePrices([saved]) }
             return false
         }
-        store.savedPrices[item.id] = PriceListEntry(id: "voce-\(item.id)", category: "Salvate dai preventivi",
-                                                    description: RichText.plain(item.description), unit: item.unit, price: item.unitPrice)
+        let text = RichText.plain(item.description).trimmingCharacters(in: .whitespacesAndNewlines)
+        if let twin = store.prices.first(where: { $0.unit == item.unit && $0.price == item.unitPrice && $0.description == text }) {
+            store.savedPrices[item.id] = twin.id
+            return true
+        }
+        let price = PriceItem(id: "voce-\(item.id)", description: text, unit: item.unit, price: item.unitPrice,
+                              category: PriceCategory.canonical(nil, description: text), source: .learned,
+                              lastUsedAt: .now, usageCount: 1)
+        store.savePrice(price)
+        store.savedPrices[item.id] = price.id
         return true
     }
 
-    var priceList: [PriceListEntry] {
-        store.savedPrices.values.sorted { $0.description < $1.description } + SamplePriceList.entries
-    }
+    /// Nell'editor si scelgono solo le voci attive.
+    var priceList: [PriceItem] { store.activePrices }
 
     // MARK: Sezioni
 

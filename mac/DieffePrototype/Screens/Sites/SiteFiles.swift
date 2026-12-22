@@ -24,7 +24,7 @@ private enum Dropped {
 }
 
 /// Riquadro tratteggiato quando non c'è niente; si accende mentre si trascina.
-private struct DropInvite: View {
+struct DropInvite: View {
     let symbol: String
     let text: String
     let isTargeted: Bool

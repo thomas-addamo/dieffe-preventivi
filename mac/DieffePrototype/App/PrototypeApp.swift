@@ -90,6 +90,7 @@ struct AppCommands: Commands {
             Button("Nuovo lavoro extra…") { model?.startNewExtra() }
                 .keyboardShortcut("n", modifiers: [.command, .shift])
             Button("Nuovo cliente…") { model?.startNewClient() }
+            Button("Nuova voce di listino…") { model?.startNewPrice() }
             Button("Nuova scheda") { openWindow(id: "main") }
                 .keyboardShortcut("t")
         }
@@ -111,6 +112,13 @@ struct AppCommands: Commands {
             sideList(.sites, "5")
             Button("Cestino") { model?.select(.cestino) }
                 .keyboardShortcut(.delete, modifiers: [.command, .shift])
+        }
+        CommandMenu("Strumenti") {
+            Button("Riordina il listino ora") { model?.startPriceTask(.tidy) }
+            Button("Ricerca IA nel listino") { model?.startPriceTask(.ask) }
+            Divider()
+            Button("Statistiche") { model?.select(.statistiche) }
+            Button("Comunicazioni") { model?.select(.comunicazioni) }
         }
     }
 

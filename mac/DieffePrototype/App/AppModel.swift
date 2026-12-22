@@ -126,8 +126,13 @@ final class DataStore {
     var clients: [ClientRecord] = SampleClients.all
     var recentIDs: [String] = SampleData.recentIDs
     var trashCount = SampleData.trashCount
-    /// Voci salvate nel listino da un preventivo, per id della voce.
-    var savedPrices: [String: PriceListEntry] = [:]
+    /// Il listino, sempre nell'ordine del catalogo (`setPrices`).
+    var prices: [PriceItem] = SamplePrices.all
+    /// Voci salvate nel listino da un preventivo: id della voce → id nel listino.
+    var savedPrices: [String: String] = [:]
+    /// Dopo quanti mesi senza uso il riordino elimina una voce.
+    var priceRetention = 12
+    var priceReport: TidyReport? = SamplePrices.report
     /// Gli editor aperti almeno una volta. Uno per preventivo e per tutta l'app:
     /// lo stesso preventivo in due schede è sempre lo stesso contenuto.
     @ObservationIgnored private var editors: [String: QuoteEditorModel] = [:]
@@ -188,6 +193,19 @@ final class AppModel {
     var siteTab: SiteTab = .progress
     /// Un messaggio breve che la pagina Cantieri mostra appena si apre.
     var sitesMessage: String?
+    /// Il foglio del listino: una voce, l'importazione o l'ultimo riordino.
+    var priceSheet: PriceSheet?
+    /// La voce appena salvata: l'elenco la evidenzia e la porta sullo schermo.
+    var savedPrice: String?
+    /// Un messaggio breve della pagina Listino.
+    var priceMessage: String?
+    /// Le categorie chiuse nel catalogo.
+    var collapsedPrices: Set<String> = []
+    var priceQuestion = ""
+    var priceSearch: PriceSearch?
+    var isAskingPrices = false
+    /// Chiesto dal menu Strumenti: ci pensa la pagina Listino appena c'è.
+    var priceTask: PriceTask?
     /// Cresce ogni volta che si lascia questa scheda del Mac per un'altra.
     var tabExits = 0
     var isAdmin = true
@@ -287,6 +305,18 @@ final class AppModel {
         clientSheet = .init(start: .new)
     }
 
+    /// Dal menu File, come oggi: si va nel Listino e si apre il foglio.
+    func startNewPrice() {
+        select(.listino)
+        priceSheet = .new(category: nil)
+    }
+
+    func startPriceTask(_ task: PriceTask) {
+        select(.listino)
+        searchText = ""
+        priceTask = task
+    }
+
     func openSite(_ id: String, tab: SiteTab = .progress) {
         siteTab = tab
         selection = .site(id)
@@ -365,6 +395,11 @@ final class AppModel {
             guard !store.clients.isEmpty else { return "" }
             return Format.count(linked.count, "preventivo collegato", "preventivi collegati")
                 + " · \(Format.currencyWhole(accepted)) accettati"
+        case .listino:
+            let active = store.activePrices
+            guard !active.isEmpty else { return "" }
+            return Format.count(active.count, "voce attiva", "voci attive")
+                + " in " + Format.count(Set(active.map(\.category)).count, "categoria", "categorie")
         case .cantieri:
             let sites = store.siteEntries
             guard !sites.isEmpty else { return "" }

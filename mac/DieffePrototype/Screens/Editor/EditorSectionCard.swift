@@ -354,18 +354,13 @@ private extension View {
 
 /// Ricerca nel listino: si scrive, frecce per scegliere, Invio per aggiungere.
 struct PriceListPicker: View {
-    let entries: [PriceListEntry]
-    let pick: (PriceListEntry) -> Void
+    let entries: [PriceItem]
+    let pick: (PriceItem) -> Void
     @State private var search = ""
     @State private var highlighted = 0
     @FocusState private var focused: Bool
 
-    private var matches: [PriceListEntry] {
-        let words = search.split(separator: " ")
-        return entries.filter { entry in
-            words.allSatisfy { (entry.description + " " + entry.category).localizedStandardContains($0) }
-        }
-    }
+    private var matches: [PriceItem] { entries.filter { $0.matches(search) } }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -376,32 +371,34 @@ struct PriceListPicker: View {
             Divider()
             ScrollViewReader { proxy in
                 ScrollView {
-                    LazyVStack(spacing: 1) {
+                    LazyVStack(spacing: 2) {
                         ForEach(Array(matches.enumerated()), id: \.element.id) { index, entry in
                             PopoverRow(isHighlighted: index == highlighted) { pick(entry) } onHover: { highlighted = index } label: {
-                                VStack(alignment: .leading, spacing: 1) {
-                                    Text(entry.description)
-                                    Text(entry.category).font(.df(.caption)).opacity(0.7)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(entry.description).lineLimit(2).multilineTextAlignment(.leading)
+                                    Text([entry.category, entry.subcategory].compactMap(\.self).joined(separator: " › "))
+                                        .font(.df(.caption)).opacity(0.75)
                                 }
-                                Spacer(minLength: 12)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.trailing, 12)
                                 Text("\(Format.currency(entry.price)) / \(entry.unit)").monospacedDigit().fixedSize()
                             }
-                            .frame(height: 44)
-                            .id(index)
+                            .id(entry.id)
                         }
                     }
-                    .padding(6)
                 }
-                .onChange(of: highlighted) { proxy.scrollTo(highlighted) }
+                .contentMargins(8, for: .scrollContent)
+                .onChange(of: highlighted) { if matches.indices.contains(highlighted) { proxy.scrollTo(matches[highlighted].id) } }
             }
-            .frame(height: 300)
+            .frame(height: 356)
+            .clipped()
             .overlay {
                 if matches.isEmpty {
                     Text("Nessuna voce per «\(search)»").font(.df(.callout)).foregroundStyle(.secondary)
                 }
             }
         }
-        .frame(width: 500)
+        .frame(width: 580)
         .onAppear { focused = true }
         .onChange(of: search) { highlighted = 0 }
     }

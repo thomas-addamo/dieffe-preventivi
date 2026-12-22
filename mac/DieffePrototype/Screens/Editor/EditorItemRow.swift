@@ -491,9 +491,9 @@ private struct ItemAssistant: View {
         return sentence.contains(suffix) ? sentence : "\(sentence), \(suffix)"
     }
     /// La voce del listino con più parole in comune.
-    private var match: PriceListEntry? {
+    private var match: PriceItem? {
         let words = Set(RichText.plain(item.description).lowercased().split(whereSeparator: { !$0.isLetter }).filter { $0.count > 3 })
-        let scored = SamplePriceList.entries.map { entry in
+        let scored = model.priceList.map { entry in
             (entry, words.intersection(entry.description.lowercased().split(whereSeparator: { !$0.isLetter })).count)
         }
         return scored.max { $0.1 < $1.1 }.flatMap { $0.1 > 0 ? $0.0 : nil }

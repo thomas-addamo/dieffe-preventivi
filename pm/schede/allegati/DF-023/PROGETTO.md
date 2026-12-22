@@ -77,7 +77,7 @@ Decisioni già prese che restano valide (`pm/DECISIONI.md`):
    barra laterale in vetro (di sistema, staccata dal bordo come in macOS 26/27)
 ```
 
-- **Struttura:** `NavigationSplitView` a 2 colonne (barra laterale + contenuto) con `.inspector` a destra dove serve; a 3 colonne solo dove ha senso un elenco + dettaglio (Listino, Comunicazioni).
+- **Struttura:** `NavigationSplitView` a 2 colonne (barra laterale + contenuto) con `.inspector` a destra dove serve; a 3 colonne solo dove ha senso un elenco + dettaglio (Comunicazioni).
 - **Misure:** finestra predefinita 1440 × 900, minima 1080 × 700 (`.defaultSize`, `.windowResizability(.contentMinSize)`); barra laterale 236 pt (min 210, max 300); ispettore 320 pt (min 280, max 420); colonna elenco 340 pt.
 - **Barra degli strumenti:** stile unificato, titolo + `navigationSubtitle` (es. «42 preventivi · 3 da inviare»). Elementi raggruppati in capsule di vetro con `ToolbarItemGroup` e `ToolbarSpacer(.fixed)`; priorità con `visibilityPriority(.high)` per ciò che non deve mai finire nel menu «»» quando la finestra è stretta. Ricerca con `.searchable` nella barra (⌘F) e ricerca globale ⌘K.
 - **Accanto alla campanella: l'aspetto**, non il «+» (Thomas: il «+» ripeteva la barra laterale). Il tasto mostra l'aspetto scelto e apre la tendina Automatico · Chiaro · Scuro con la spunta; le stesse voci stanno nel menu dell'account e in Vista › Aspetto. La scelta vale per tutta l'app e resta alla riapertura (`AppearanceSettings`, con `NSApp.appearance`).
@@ -317,9 +317,16 @@ Disposizione di oggi, non mappa a tutta finestra (scelta di Thomas: «come è se
 - Riuso: `SiteDetailView.swift`, `SiteSections.swift`, `SitePhotos.swift`, `SiteDocuments.swift`, `SiteModels.swift`.
 - API: `/api/sites/*`.
 
-### 7.8 Listino
-- 3 colonne: categorie → voci (schede compatte, fissate in cima) → scheda della voce con utilizzo.
-- Ricerca in tutto il listino, nuova voce, modifica, attiva/disattiva, fissa, elimina; import/export.
+### 7.8 Listino (fatto il 2026-12-22)
+Impianto di oggi (sito ed Electron), non a tre colonne.
+- **Barra**: filtri Attive · Fissate · Mai usate · Disattivate · Tutte con i numeri; tendina Categoria; «…» con Importa, Esporta, Apri e Chiudi tutte le categorie; «Nuova voce» in alto a destra.
+- **Riordino automatico**: esito dell'ultima notte, Dettagli, voci da eliminare entro un mese (con «Fissa»), mesi di conservazione, «Riordina ora», spiegazione nella «i».
+- **Chiedi all'IA**: una riga; risponde con la forchetta di prezzo, le voci del listino e quelle dei preventivi passati.
+- **Catalogo**: categorie richiudibili con sigla, sottocategorie, righe con codice, descrizione, uso e prezzo. Clic o Invio aprono la voce; frecce, Esc e ⌫ da tastiera; tasto destro o «…» per fissare, disattivare, eliminare. Mentre si cerca restano solo i risultati; se non c'è nulla si può chiedere all'IA.
+- **Fogli**: nuova voce e modifica (categoria proposta da sola, avviso se c'è già una voce simile), importazione con anteprima, resoconto del riordino.
+- **Menu**: File › Nuova voce di listino; Strumenti › Riordina il listino ora, Ricerca IA nel listino.
+- **Nel preventivo**: «Dal listino» (⌘L) e il segnalibro usano lo stesso catalogo.
+- Nel prototipo importa ed esporta sono solo CSV: nell'app vera restano l'Excel e le API di oggi (`/api/price-list/*`).
 - Riuso: `PriceListHome.swift`, `PriceListComponents.swift`, `PriceList.swift`.
 
 ### 7.9 Comunicazioni
