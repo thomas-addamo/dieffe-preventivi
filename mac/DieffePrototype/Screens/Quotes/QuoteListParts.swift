@@ -210,9 +210,7 @@ struct SelectionBar: View {
                         if ids.count == 1, let id = ids.first {
                             barButton("Apri", "arrow.up.forward.square") { model.openQuote(id) }
                             if canDuplicate {
-                                barButton("Duplica", "plus.square.on.square") {
-                                    withAnimation(Motion.resolve(Motion.smooth, reduceMotion: reduceMotion)) { _ = model.duplicate(id) }
-                                }
+                                barButton("Duplica", "plus.square.on.square") { model.quoteSheet = .duplicate(id) }
                             }
                         }
                         Menu {

@@ -78,7 +78,8 @@ struct QuotesScreen: View {
         .safeAreaBar(edge: .top) {
             QuoteFilterBar(status: $status, client: $client, sort: $sort,
                            counts: counts, total: topLevelCount, clients: clients,
-                           newTitle: "Nuovo preventivo", newHelp: "Nuovo preventivo (⌘N)") { model.showNewQuote = true }
+                           newTitle: "Nuovo preventivo", newHelp: "Nuovo preventivo (⌘N)") { model.quoteSheet = .new() }
+                           importFile: { model.quoteSheet = .importFile }
             .padding(.horizontal, Theme.pageMargin)
             .padding(.vertical, 10)
         }
@@ -248,10 +249,8 @@ struct QuotesScreen: View {
             }
         }
         if single {
-            Button("Duplica", systemImage: "plus.square.on.square") {
-                withAnimation(Motion.resolve(Motion.smooth, reduceMotion: reduceMotion)) {
-                    if let copy = model.duplicate(id) { list.select(copy) }
-                }
+            if model.quote(id)?.isExtra == false {
+                Button("Duplica…", systemImage: "plus.square.on.square") { model.quoteSheet = .duplicate(id) }
             }
             Button("Copia codice", systemImage: "doc.on.doc") {
                 NSPasteboard.general.clearContents()

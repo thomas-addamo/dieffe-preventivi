@@ -115,8 +115,24 @@ struct EditorItemRow: View, Equatable {
         RichTextField(label: "Descrizione della voce \(number)", placeholder: "Descrizione del lavoro",
                       text: model.binding(item: item, \.description),
                       field: .item(item.id, .description), focus: focus, isReadOnly: isReadOnly,
-                      formatter: ui.formatter, onSubmit: addBelow, onTab: tab)
-            .font(.df(.body))
+                      formatter: ui.formatter, onSubmit: addBelow, onTab: tab, matches: ui.priceMatches) { view in
+            ui.priceMatches.update(under: view, prices: model.priceList, pick: use) {
+                ui.priceMatches.close()
+                WritingPrefs.shared.showsPriceMatches = false
+                ui.toast = "Listino nascosto mentre scrivi. Si riattiva dalle Impostazioni"
+            }
+        }
+        .font(.df(.body))
+    }
+
+    /// Voce scelta «Dal listino»: testo, unità e prezzo; il cursore passa alla quantità.
+    private func use(_ entry: PriceItem) {
+        model.updateItem(item.id, "Voce dal listino") {
+            $0.description = entry.description
+            $0.unit = entry.unit
+            $0.unitPrice = entry.price
+        }
+        focus.wrappedValue = .item(item.id, .quantity)
     }
 
     @ViewBuilder
@@ -181,7 +197,7 @@ struct EditorItemRow: View, Equatable {
     /// non portano con sé cinque pulsanti invisibili. Il posto resta sempre loro.
     private var tools: some View {
         HStack(spacing: 2) {
-            if !isReadOnly {
+            if !isReadOnly, InspectorTab.available.contains(.assistant) {
                 tool {
                     Button { showAssistant = true } label: { Label("Migliora con l'assistente", systemImage: "sparkles") }
                         .buttonStyle(RowIconButtonStyle(tint: .purple))

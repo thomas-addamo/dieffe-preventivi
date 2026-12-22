@@ -97,8 +97,12 @@ struct EditorSectionCard: View, Equatable {
 
             InlineTextField(label: "Titolo della sezione", placeholder: "Titolo della sezione",
                             text: model.binding(section: section, \.title),
-                            field: .sectionTitle(section.id), focus: focus, isReadOnly: isReadOnly)
-                .font(.df(.headline))
+                            field: .sectionTitle(section.id), focus: focus, isReadOnly: isReadOnly) {
+                // Sezione appena nata: Invio porta alla prima voce.
+                guard section.items.isEmpty else { return }
+                animate { ui.pendingFocus = .item(model.addItem(to: section.id), .description) }
+            }
+            .font(.df(.headline))
 
             if section.isOptional {
                 TagLabel(text: "Opzionale", color: .purple)

@@ -31,10 +31,13 @@ struct RichTextField: View {
     let formatter: RichFormatter
     var onSubmit: () -> Void = {}
     var onTab: (_ forward: Bool) -> Void = { _ in }
+    /// Tendina «Dal listino» e cosa fare a ogni lettera scritta.
+    var matches: PriceMatches?
+    var onType: (NSTextView) -> Void = { _ in }
 
     var body: some View {
         RichTextRepresentable(label: label, text: $text, isReadOnly: isReadOnly, isFocused: focus.wrappedValue == field,
-                              formatter: formatter, onSubmit: onSubmit, onTab: onTab) { gained in
+                              formatter: formatter, matches: matches, onType: onType, onSubmit: onSubmit, onTab: onTab) { gained in
             if gained { focus.wrappedValue = field } else if focus.wrappedValue == field { focus.wrappedValue = nil }
         }
         .focused(focus, equals: field)
@@ -53,6 +56,8 @@ private struct RichTextRepresentable: NSViewRepresentable {
     let isReadOnly: Bool
     let isFocused: Bool
     let formatter: RichFormatter
+    let matches: PriceMatches?
+    let onType: (NSTextView) -> Void
     let onSubmit: () -> Void
     let onTab: (Bool) -> Void
     let onFocus: (Bool) -> Void
@@ -70,6 +75,8 @@ private struct RichTextRepresentable: NSViewRepresentable {
         view.onTab = onTab
         view.onFocus = onFocus
         view.formatter = formatter
+        view.matches = matches
+        view.onType = onType
         view.setAccessibilityLabel(label)
         if view.isEditable == isReadOnly { view.isEditable = !isReadOnly }
         // Cambiato da fuori (Annulla, listino, assistente), non da chi scrive.
@@ -97,6 +104,8 @@ final class RichTextView: NSTextView, NSTextViewDelegate {
     fileprivate var onTab: (Bool) -> Void = { _ in }
     fileprivate var onFocus: (Bool) -> Void = { _ in }
     fileprivate weak var formatter: RichFormatter?
+    fileprivate weak var matches: PriceMatches?
+    fileprivate var onType: (NSTextView) -> Void = { _ in }
     /// L'ultimo testo caricato o mandato fuori.
     fileprivate private(set) var source = ""
     private var isLoading = false
@@ -390,6 +399,7 @@ final class RichTextView: NSTextView, NSTextViewDelegate {
             formatter?.isActive = false
         }
         setSelectedRange(NSRange(location: selectedRange().location, length: 0))
+        matches?.close()
         Task { if window?.firstResponder !== self { onFocus(false) } }
         return true
     }
@@ -398,6 +408,7 @@ final class RichTextView: NSTextView, NSTextViewDelegate {
         // Un accento a metà (´ prima della e) non va toccato.
         guard !isLoading, !hasMarkedText() else { return }
         settle()
+        onType(self)
     }
 
     func textViewDidChangeSelection(_ notification: Notification) {
@@ -415,6 +426,16 @@ final class RichTextView: NSTextView, NSTextViewDelegate {
     // MARK: Tasti
 
     override func doCommand(by selector: Selector) {
+        if let matches, matches.isOpen {
+            switch selector {
+            case #selector(moveDown(_:)) where matches.move(1): return
+            case #selector(moveUp(_:)) where matches.move(-1): return
+            case #selector(insertNewline(_:)) where matches.pickHighlighted(): return
+            case #selector(insertTab(_:)) where matches.pickHighlighted(): return
+            case #selector(cancelOperation(_:)): return matches.close()
+            default: break
+            }
+        }
         switch selector {
         case #selector(insertNewline(_:)):
             let shift = NSApp.currentEvent?.modifierFlags.contains(.shift) == true

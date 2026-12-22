@@ -74,7 +74,7 @@ struct UserForm: View {
             .padding(.trailing, 6)
             .frame(height: 36)
             .modifier(FieldShape(isFocused: passwordFocused, hasError: tried && passwordError != nil))
-            if !password.isEmpty { strength.transition(.opacity) }
+            if !password.isEmpty { PasswordStrength(password: password).transition(.opacity) }
             if original == nil || !password.isEmpty {
                 Label(original == nil ? "Dovrà cambiarla al primo accesso." : isMe ? "Dovrai cambiarla al prossimo accesso."
                         : "Verrà scollegato da tutti i dispositivi e dovrà cambiarla al prossimo accesso.", systemImage: "info.circle")
@@ -100,19 +100,6 @@ struct UserForm: View {
     }
 
     private var prompt: String { original == nil ? "Minimo 8 caratteri" : "Lascia vuoto per non cambiarla" }
-
-    private var strength: some View {
-        let level = PasswordRules.strength(password)
-        return HStack(spacing: 4) {
-            ForEach(1...4, id: \.self) { step in
-                Capsule().fill(step <= level.score ? level.color : .primary.opacity(0.1)).frame(height: 4)
-            }
-            Text(level.label).font(.df(.footnote).weight(.medium)).foregroundStyle(.secondary).frame(width: 76, alignment: .trailing)
-        }
-        .animation(Motion.snappy, value: level.score)
-        .accessibilityElement()
-        .accessibilityLabel("Robustezza: \(level.label)")
-    }
 
     private var rolePicker: some View {
         FieldGroup(title: "Ruolo") {

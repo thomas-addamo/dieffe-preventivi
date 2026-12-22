@@ -35,7 +35,7 @@ struct NotifyScreen: View {
         return VStack(alignment: .leading, spacing: 20) {
             FieldGroup(title: "Tipo") {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible())], spacing: 8) {
-                    ForEach(NoticeKind.allCases) { kind in
+                    ForEach(NoticeKind.sendable, id: \.self) { kind in
                         KindCard(kind: kind, isSelected: notice.kind == kind) {
                             withAnimation(Motion.resolve(Motion.snappy, reduceMotion: reduceMotion)) { draft.wrappedValue.kind = kind }
                         }
@@ -195,15 +195,16 @@ private struct KindCard: View {
     }
 }
 
-private struct NoticeIcon: View {
+struct NoticeIcon: View {
     let kind: NoticeKind
+    var size: CGFloat = 38
 
     var body: some View {
         Image(systemName: kind.symbol)
-            .font(.system(size: 16, weight: .medium))
+            .font(.system(size: size * 0.42, weight: .medium))
             .foregroundStyle(kind.color)
             .contentTransition(.symbolEffect(.replace))
-            .frame(width: 38, height: 38)
+            .frame(width: size, height: size)
             .background(kind.color.opacity(0.14), in: .rect(cornerRadius: 10))
             .accessibilityHidden(true)
     }

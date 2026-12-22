@@ -41,6 +41,15 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
+    /// L'indirizzo della pagina sul sito, usato dai collegamenti delle notifiche.
+    var path: String {
+        switch self {
+        case .home: "dashboard"
+        case .extra: "lavori-extra"
+        default: rawValue
+        }
+    }
+
     /// SF Symbols scelti per avere lo stesso peso visivo (niente simboli con
     /// assi, badge o dettagli fitti). La barra laterale usa la versione piena
     /// (`.fill`) solo sulla voce selezionata.
@@ -125,6 +134,9 @@ final class DataStore {
     var sites: [SiteRecord] = SampleSites.all
     var clients: [ClientRecord] = SampleClients.all
     var recentIDs: [String] = SampleData.recentIDs
+    var company = CompanySettings()
+    /// L'ultimo numero dato, anno per anno (`quote_year_counters`).
+    var counters = [2026: 118]
     var trash: [TrashedQuote] = SampleData.trash
     /// Il contenuto dei preventivi nel cestino già aperti: ripristinati, tornano com'erano.
     @ObservationIgnored private var trashedContents: [String: EditorQuote] = [:]
@@ -132,10 +144,10 @@ final class DataStore {
     var users: [UserRecord] = SampleAdmin.users
     var sessions: [SessionRecord] = SampleAdmin.sessions
     var audit: [AuditRecord] = SampleAdmin.audit
-    /// Le notifiche inviate da qui che sono anche per me, dalla più recente.
-    var notices: [NoticeDraft] = []
+    /// Le notifiche di tutti, dalla più recente: ognuno vede le sue (`myNotifications`).
+    var notifications: [NotificationRecord] = SampleNotifications.all { didSet { showBadgeInDock() } }
     /// «Visualizza come»: l'utente con i cui occhi si guarda l'app.
-    var viewedUserID: String?
+    var viewedUserID: String? { didSet { showBadgeInDock() } }
     /// Il listino, sempre nell'ordine del catalogo (`setPrices`).
     var prices: [PriceItem] = SamplePrices.all
     /// Voci salvate nel listino da un preventivo: id della voce → id nel listino.
@@ -204,7 +216,10 @@ final class AppModel {
         set { store.quotes = newValue }
     }
     var searchText = ""
-    var showNewQuote = false
+    /// Nuovo preventivo, importazione o copia.
+    var quoteSheet: QuoteSheet?
+    /// Il preventivo appena creato: l'editor mette il cursore nella prima sezione.
+    var startsWritingQuote: String?
     var showNewExtra = false
     /// Il foglio del cliente: la sua scheda, la modifica o uno nuovo.
     var clientSheet: ClientSheetRequest?
@@ -286,16 +301,21 @@ final class AppModel {
         }
     }
 
-    /// Copia come bozza, con il codice successivo; torna l'id della copia.
+    /// Copia come bozza, con il codice successivo; torna l'id della copia. Con un
+    /// cliente diverso cambiano anche nome e indirizzo del cantiere.
     @discardableResult
-    func duplicate(_ id: String) -> String? {
-        guard let original = quote(id) else { return nil }
-        let next = (quotes.compactMap { Int($0.code.split(separator: "-").dropFirst(2).first ?? "") }.max() ?? 0) + 1
-        let copy = QuoteSummary(id: "q\(UUID().uuidString.prefix(6))", code: "P-2026-\(next)",
-                                title: original.title + " (copia)", status: .draft, createdAt: .now, updatedAt: .now,
-                                clientName: original.clientName, authorName: userName.components(separatedBy: " ").first ?? "",
-                                total: original.total)
-        if let content = store.editor(for: id)?.quote { store.adopt(content.copied(as: copy)) }
+    func duplicate(_ id: String, title: String? = nil, client: (name: String, address: String)? = nil) -> String? {
+        guard let original = quote(id), let content = store.editor(for: id)?.quote else { return nil }
+        let copy = QuoteSummary(id: "q\(UUID().uuidString.prefix(6))", code: store.takeQuoteCode(),
+                                title: title ?? original.title + " (copia)", status: .draft, createdAt: .now, updatedAt: .now,
+                                clientName: client?.name ?? original.clientName, authorName: currentUser.firstName, total: original.total)
+        if let client { store.ensureClient(client.name, address: client.address) }
+        var copied = content.copied(as: copy)
+        if let client {
+            copied.clientName = client.name
+            copied.siteAddress = client.address
+        }
+        store.adopt(copied)
         quotes.insert(copy, at: 0)
         return copy.id
     }

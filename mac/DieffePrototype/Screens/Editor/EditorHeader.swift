@@ -323,25 +323,10 @@ struct StatusMenu<LabelContent: View>: View {
 
 // MARK: - Cliente
 
-/// Cerca tra i clienti o ne crea uno nuovo scrivendo il nome, come oggi.
 private struct ClientPicker: View {
     @Environment(AppModel.self) private var app
     let model: QuoteEditorModel
     @State private var isOpen = false
-    @State private var search = ""
-    @State private var highlighted = 0
-    @FocusState private var searchFocused: Bool
-
-    private var matches: [String] {
-        let all = Set(app.store.clients.map(\.name) + [model.head.clientName].compactMap { $0 })
-            .sorted { $0.localizedCompare($1) == .orderedAscending }
-        return search.isEmpty ? all : all.filter { $0.localizedStandardContains(search) }
-    }
-    private var canCreate: Bool {
-        let name = search.trimmingCharacters(in: .whitespaces)
-        return !name.isEmpty && !matches.contains { $0.localizedCaseInsensitiveCompare(name) == .orderedSame }
-    }
-    private var rowCount: Int { matches.count + (canCreate ? 1 : 0) }
 
     var body: some View {
         let name = model.head.clientName
@@ -353,66 +338,91 @@ private struct ClientPicker: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Cliente: \(name ?? "nessuno")")
-            .roundPopover(isPresented: $isOpen) { list }
+            .roundPopover(isPresented: $isOpen) {
+                ClientList(current: name) { picked in
+                    if let picked { app.store.ensureClient(picked) }
+                    model.perform("Cliente") { $0.clientName = picked }
+                    isOpen = false
+                }
+            }
         }
     }
+}
 
-    private var list: some View {
+/// Cerca tra i clienti o ne crea uno nuovo scrivendo il nome, come oggi.
+/// La usano l'editor, il nuovo preventivo e la copia; `nil` = nessun cliente.
+struct ClientList: View {
+    @Environment(AppModel.self) private var app
+    let current: String?
+    var canClear = true
+    let pick: (String?) -> Void
+    @State private var search = ""
+    @State private var highlighted = 0
+    @FocusState private var searchFocused: Bool
+
+    private enum Row: Hashable { case none, client(String), create(String) }
+
+    private var needle: String { search.trimmingCharacters(in: .whitespaces) }
+
+    private var rows: [Row] {
+        let names = Set(app.store.clients.map(\.name) + [current].compactMap { $0 }).sorted { $0.localizedCompare($1) == .orderedAscending }
+        let matches = needle.isEmpty ? names : names.filter { $0.localizedStandardContains(needle) }
+        let isNew = !needle.isEmpty && !names.contains { $0.localizedCaseInsensitiveCompare(needle) == .orderedSame }
+        return (canClear && current != nil && needle.isEmpty ? [.none] : []) + matches.map(Row.client) + (isNew ? [.create(needle)] : [])
+    }
+
+    var body: some View {
+        let rows = self.rows
         VStack(spacing: 0) {
             PopoverSearchField(prompt: "Cerca o crea un cliente", text: $search, isFocused: $searchFocused)
-                .onKeyPress(.downArrow) { highlighted = min(highlighted + 1, max(rowCount - 1, 0)); return .handled }
+                .onKeyPress(.downArrow) { highlighted = min(highlighted + 1, max(rows.count - 1, 0)); return .handled }
                 .onKeyPress(.upArrow) { highlighted = max(highlighted - 1, 0); return .handled }
-                .onSubmit { pick(highlighted) }
+                .onSubmit { if rows.indices.contains(highlighted) { choose(rows[highlighted]) } }
             Divider()
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(spacing: 2) {
-                        ForEach(Array(matches.enumerated()), id: \.element) { index, name in
-                            PopoverRow(isHighlighted: index == highlighted) { pick(index) } onHover: { highlighted = index } label: {
-                                Text(name)
-                                Spacer(minLength: 8)
-                                if name == model.head.clientName { Image(systemName: "checkmark").fontWeight(.semibold) }
-                            }
-                            .id(name)
-                        }
-                        if canCreate {
-                            PopoverRow(isHighlighted: highlighted == matches.count) { pick(matches.count) }
-                                onHover: { highlighted = matches.count } label: {
-                                Label("Crea «\(search.trimmingCharacters(in: .whitespaces))»", systemImage: "plus")
-                                Spacer(minLength: 0)
-                            }
-                            .id("crea un cliente nuovo")
+                        ForEach(Array(rows.enumerated()), id: \.element) { index, row in
+                            PopoverRow(isHighlighted: index == highlighted) { choose(row) } onHover: { highlighted = index } label: { label(row) }
+                                .id(row)
                         }
                     }
                 }
                 .contentMargins(8, for: .scrollContent)
-                .frame(height: min(CGFloat(max(rowCount, 1)) * 36 + 14, 302))
+                .frame(height: min(CGFloat(max(rows.count, 1)) * 36 + 14, 302))
                 .clipped()
-                .onChange(of: highlighted) {
-                    proxy.scrollTo(matches.indices.contains(highlighted) ? matches[highlighted] : "crea un cliente nuovo")
-                }
+                .onChange(of: highlighted) { if rows.indices.contains(highlighted) { proxy.scrollTo(rows[highlighted]) } }
             }
         }
         .frame(width: 310)
         .onAppear {
-            search = ""
-            highlighted = matches.firstIndex(of: model.head.clientName ?? "") ?? 0
+            highlighted = current.flatMap { self.rows.firstIndex(of: .client($0)) } ?? 0
             searchFocused = true
         }
         .onChange(of: search) { highlighted = 0 }
     }
 
-    private func pick(_ index: Int) {
-        let name = matches.indices.contains(index) ? matches[index]
-            : canCreate ? search.trimmingCharacters(in: .whitespaces) : nil
-        guard let name else { return }
-        if !app.store.clients.contains(where: { $0.name == name }) {
-            var draft = ClientDraft()
-            draft.name = name
-            app.store.createClient(draft)
+    @ViewBuilder
+    private func label(_ row: Row) -> some View {
+        switch row {
+        case .none:
+            Label("Nessun cliente", systemImage: "person.slash")
+            Spacer(minLength: 0)
+        case .client(let name):
+            Text(name)
+            Spacer(minLength: 8)
+            if name == current { Image(systemName: "checkmark").fontWeight(.semibold) }
+        case .create(let name):
+            Label("Crea «\(name)»", systemImage: "plus")
+            Spacer(minLength: 0)
         }
-        model.perform("Cliente") { $0.clientName = name }
-        isOpen = false
+    }
+
+    private func choose(_ row: Row) {
+        switch row {
+        case .none: pick(nil)
+        case .client(let name), .create(let name): pick(name)
+        }
     }
 }
 

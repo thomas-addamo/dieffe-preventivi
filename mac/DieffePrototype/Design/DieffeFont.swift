@@ -31,6 +31,12 @@ enum DieffeFont {
     }
 }
 
+extension EnvironmentValues {
+    /// Nella finestra delle Impostazioni i testi hanno la misura del Mac (13 pt):
+    /// è piccola, e con i corpi delle pagine sembravano enormi (Thomas, 2026-12-22).
+    @Entry var compactText = false
+}
+
 extension Font {
     /// SF Pro nello stile di testo indicato (al posto di `.body`, `.caption`…).
     static func df(_ style: Font.TextStyle) -> Font {

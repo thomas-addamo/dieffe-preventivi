@@ -17,6 +17,13 @@ struct PrototypeApp: App {
         .windowResizability(.contentMinSize)
         .windowToolbarStyle(.unified)
         .commands { AppCommands() }
+
+        // Una finestra vera, non `Settings`: si ridimensiona e ha l'elenco a lato.
+        Window("Impostazioni", id: SettingsState.windowID) { SettingsWindow() }
+            .defaultSize(width: 820, height: 600)
+            .windowResizability(.contentMinSize)
+            .restorationBehavior(.disabled)
+            .commandsRemoved()
     }
 }
 
@@ -84,8 +91,17 @@ struct AppCommands: Commands {
     @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
+        CommandGroup(replacing: .appInfo) {
+            Button("Informazioni su Dieffe") { openSettings(.about) }
+            Button("Novità di questa versione") { openSettings(.news) }
+        }
+        CommandGroup(replacing: .appSettings) {
+            Button("Impostazioni…") { openWindow(id: SettingsState.windowID) }
+                .keyboardShortcut(",")
+            Button("Profilo") { openSettings(.account) }
+        }
         CommandGroup(replacing: .newItem) {
-            Button("Nuovo preventivo") { model?.showNewQuote = true }
+            Button("Nuovo preventivo…") { model?.quoteSheet = .new() }
                 .keyboardShortcut("n")
             Button("Nuovo lavoro extra…") { model?.startNewExtra() }
                 .keyboardShortcut("n", modifiers: [.command, .shift])
@@ -94,8 +110,22 @@ struct AppCommands: Commands {
             Button("Nuova comunicazione") { model?.startNewLetter() }
                 .keyboardShortcut("n", modifiers: [.command, .option])
             Button("Nuovo utente…") { model?.startNewUser() }.disabled(model?.isAdmin != true)
+            Button("Duplica preventivo…") {
+                if case .quote(let id) = model?.selection { model?.quoteSheet = .duplicate(id) }
+            }
+            .keyboardShortcut("d", modifiers: [.command, .shift])
+            .disabled(!isOnMainQuote)
+            Divider()
+            Button("Importa preventivo da file…") { model?.quoteSheet = .importFile }
+                .keyboardShortcut("o")
+            Divider()
             Button("Nuova scheda") { openWindow(id: "main") }
                 .keyboardShortcut("t")
+        }
+        CommandGroup(replacing: .help) {
+            Button("Chiedi all'assistente…") { openHelp(.assistant) }
+                .keyboardShortcut("/", modifiers: [.command, .shift])
+            Button("Scrivi all'amministratore…") { openHelp(.admin) }
         }
         SidebarCommands()
         CommandGroup(before: .sidebar) {
@@ -132,6 +162,24 @@ struct AppCommands: Commands {
                 model?.letters.showArchive = true
             }
         }
+    }
+
+    private func openSettings(_ section: SettingsSection) {
+        SettingsState.shared.section = section
+        openWindow(id: SettingsState.windowID)
+    }
+
+    private func openHelp(_ tab: HelpTab) {
+        SettingsState.shared.helpTab = tab
+        // Dalla finestra delle Impostazioni vale la pagina di prima.
+        if let page = model?.currentPage { SettingsState.shared.helpFrom = page }
+        openSettings(.help)
+    }
+
+    /// Un lavoro extra non si duplica: se ne crea un altro.
+    private var isOnMainQuote: Bool {
+        guard case .quote(let id) = model?.selection else { return false }
+        return model?.quote(id)?.isExtra == false
     }
 
     private func sideList(_ list: SideList, _ key: KeyEquivalent) -> some View {

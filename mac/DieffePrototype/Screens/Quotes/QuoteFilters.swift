@@ -74,6 +74,8 @@ struct QuoteFilterBar: View {
     let newTitle: String
     let newHelp: String
     let new: () -> Void
+    /// Solo nella pagina Preventivi.
+    var importFile: (() -> Void)?
     @Namespace private var glass
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -103,6 +105,13 @@ struct QuoteFilterBar: View {
     private func controls(compactMenus: Bool, compactNew: Bool) -> some View {
         HStack(spacing: 8) {
             menus(compact: compactMenus)
+            if let importFile {
+                Button("Importa da file", systemImage: "square.and.arrow.down", action: importFile)
+                    .labelStyle(compactMenus ? AnyLabelStyle(.iconOnly) : AnyLabelStyle(.titleAndIcon))
+                    .buttonStyle(.glass)
+                    .fixedSize()
+                    .help("Importa un preventivo da un file (⌘O)")
+            }
             Button(newTitle, systemImage: "plus", action: new)
                 .labelStyle(compactNew ? AnyLabelStyle(.iconOnly) : AnyLabelStyle(.titleAndIcon))
                 .buttonStyle(.glassProminent)

@@ -83,5 +83,4 @@ enum SampleData {
     del Condominio Le Querce (64 mila €). La bozza del bagno Bianchi è pronta da inviare. \
     In cantiere, la consegna dei radiatori di Villa Ferri è prevista per giovedì.
     """
-    static let unreadNotifications = 3
 }

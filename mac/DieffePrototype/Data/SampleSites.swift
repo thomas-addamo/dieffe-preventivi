@@ -10,8 +10,8 @@ enum SampleSites {
     // MARK: Nuovi
 
     /// Il cantiere di un preventivo appena inviato: ancora senza fasi.
-    static func new(for quote: QuoteSummary, client: ClientRecord?) -> SiteRecord {
-        SiteRecord(id: DataStore.siteID(for: quote.id), quoteID: quote.id, name: quote.title, address: client?.address)
+    static func new(for quote: QuoteSummary, address: String?) -> SiteRecord {
+        SiteRecord(id: DataStore.siteID(for: quote.id), quoteID: quote.id, name: quote.title, address: address)
     }
 
     /// Quello che nell'app vera fa l'IA all'accettazione: fasi, SAL e costo al giorno.
@@ -124,7 +124,7 @@ enum SampleSites {
                              _ plan: [(String, Double, Int)] = [], middle: Int = 0, cost: Double? = nil, penalty: Double? = nil,
                              _ more: (inout SiteRecord) -> Void = { _ in }) -> SiteRecord {
         let quote = SampleData.quotes.first { $0.id == quoteID }!
-        var site = new(for: quote, client: SampleClients.all.first { $0.name == quote.clientName })
+        var site = new(for: quote, address: SampleClients.all.first { $0.name == quote.clientName }?.address)
         site.latitude = place?.0
         site.longitude = place?.1
         guard let pace else {

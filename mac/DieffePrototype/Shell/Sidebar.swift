@@ -363,7 +363,7 @@ private struct SidebarTop: View {
     /// cerchio pieno del colore d'accento nella colonna delle icone, ⌘N a destra.
     private var newQuote: some View {
         SidebarActionRow(help: "Nuovo preventivo (⌘N)") {
-            model.showNewQuote = true
+            model.quoteSheet = .new()
         } icon: {
             Image(systemName: "plus")
                 .font(.system(size: 10.5, weight: .bold))
@@ -450,15 +450,19 @@ private struct SidebarBottom: View {
     @Environment(AppModel.self) private var model
     @State private var hovering = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.openWindow) private var openWindow
+    @State private var isLeaving = false
 
     var body: some View {
         Menu {
-            Button("Profilo", systemImage: "person.crop.circle") {}
-            Button("Impostazioni…", systemImage: "gearshape") {}
+            Button("Profilo", systemImage: "person.crop.circle") { openSettings(.account) }
+            Button("Impostazioni…", systemImage: "gearshape") { openSettings(nil) }
+            Button("Aiuto", systemImage: "questionmark.circle") { openHelp() }
+            Button("Novità", systemImage: "sparkles") { openSettings(.news) }
             Divider()
             AppearancePicker().pickerStyle(.menu)
             Divider()
-            Button("Esci", systemImage: "rectangle.portrait.and.arrow.right") {}
+            Button("Esci…", systemImage: "rectangle.portrait.and.arrow.right") { isLeaving = true }
         } label: {
             HStack(spacing: SidebarMetrics.iconTextSpacing) {
                 Text(initials)
@@ -500,6 +504,22 @@ private struct SidebarBottom: View {
         .padding(.bottom, 8)
         .help("Account, impostazioni e aspetto")
         .accessibilityLabel("\(model.userName), \(model.userRole). Menu dell'account")
+        .alert("Uscire dall'account?", isPresented: $isLeaving) {
+            Button("Chiudi", role: .cancel) {}
+        } message: {
+            Text("Nel prototipo non c'è ancora l'accesso: arriva insieme ai dati veri del server.")
+        }
+    }
+
+    private func openHelp() {
+        SettingsState.shared.helpFrom = model.currentPage
+        SettingsState.shared.helpTab = .assistant
+        openSettings(.help)
+    }
+
+    private func openSettings(_ section: SettingsSection?) {
+        if let section { SettingsState.shared.section = section }
+        openWindow(id: SettingsState.windowID)
     }
 
     private var initials: String {

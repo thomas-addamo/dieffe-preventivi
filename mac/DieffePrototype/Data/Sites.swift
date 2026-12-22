@@ -500,7 +500,9 @@ extension DataStore {
     func createMissingSites() {
         for quote in quotes where !quote.isExtra && (quote.status == .sent || quote.status == .accepted) {
             if !sites.contains(where: { $0.quoteID == quote.id }) {
-                sites.append(SampleSites.new(for: quote, client: clients.first { $0.name == quote.clientName }))
+                // L'indirizzo è quello scritto nel preventivo; se manca, quello del cliente.
+                let address = openedEditor(for: quote.id)?.quote.siteAddress.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                sites.append(SampleSites.new(for: quote, address: address.isEmpty ? clients.first { $0.name == quote.clientName }?.address : address))
             }
             if quote.status == .accepted, let index = sites.firstIndex(where: { $0.quoteID == quote.id }), !sites[index].isPrepared {
                 SampleSites.prepare(&sites[index], total: quote.total)

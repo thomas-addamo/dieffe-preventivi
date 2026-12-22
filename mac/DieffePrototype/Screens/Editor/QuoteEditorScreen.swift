@@ -64,6 +64,13 @@ struct QuoteEditorScreen: View {
             say(message)
         }
         .task {
+            // Appena creato: si comincia subito a scrivere la prima sezione.
+            guard app.startsWritingQuote == quote.id else { return }
+            app.startsWritingQuote = nil
+            try? await Task.sleep(for: .milliseconds(350))
+            if let first = model.quote.sections.first { ui.pendingFocus = .sectionTitle(first.id) }
+        }
+        .task {
             // Il Mac mette il cursore nel primo campo da solo: qui si apre per leggere.
             try? await Task.sleep(for: .milliseconds(50))
             if focus == .title, ui.pendingFocus == nil { focus = nil }
@@ -226,8 +233,8 @@ struct QuoteEditorScreen: View {
             .help("Vai al cantiere")
             Menu("Altre azioni", systemImage: "ellipsis") {
                 if !quote.isExtra { Button("Nuovo lavoro extra", systemImage: "doc.badge.plus") { newExtra() } }
-                Button("Duplica preventivo", systemImage: "plus.square.on.square") {
-                    if let id = app.duplicate(quote.id) { app.openQuote(id) }
+                if !quote.isExtra {
+                    Button("Duplica preventivo…", systemImage: "plus.square.on.square") { app.quoteSheet = .duplicate(quote.id) }
                 }
                 if model.isReadOnly {
                     Button("Sblocca", systemImage: "lock.open") { animate { model.unlock() } }
@@ -504,7 +511,7 @@ struct EditorMenu: Commands {
                 .keyboardShortcut("e")
                 .disabled(editor == nil)
             Divider()
-            ForEach(Array(InspectorTab.allCases.enumerated()), id: \.element) { index, tab in
+            ForEach(Array(InspectorTab.available.enumerated()), id: \.element) { index, tab in
                 Button(tab.title) { editor?.show(tab) }
                     .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: [.command, .option])
                     .disabled(editor == nil)

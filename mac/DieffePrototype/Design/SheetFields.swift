@@ -7,11 +7,12 @@ struct FieldGroup<Content: View>: View {
     let title: String
     var hint: String?
     var error: String?
+    @Environment(\.compactText) private var compactText
     @ViewBuilder var content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.df(.footnote).weight(.medium)).foregroundStyle(.secondary)
+            Text(title).font(.df(compactText ? .caption2 : .footnote).weight(.medium)).foregroundStyle(.secondary)
             content
             if let error {
                 Label(error, systemImage: "exclamationmark.circle.fill").font(.df(.footnote)).foregroundStyle(.red)
@@ -31,6 +32,7 @@ struct SheetField: View {
     var error: String?
     var lines: ClosedRange<Int>?
     var takesFocus = false
+    @Environment(\.compactText) private var compactText
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -39,7 +41,7 @@ struct SheetField: View {
                 .labelsHidden()
                 .textFieldStyle(.plain)
                 .lineLimit(lines ?? 1...1)
-                .font(.df(.body))
+                .font(.df(compactText ? .footnote : .body))
                 .focused($focused)
                 .padding(.horizontal, 12)
                 .padding(.vertical, lines == nil ? 0 : 9)

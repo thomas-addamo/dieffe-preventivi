@@ -138,10 +138,12 @@ struct AuditRecord: Identifiable, Hashable {
 
 // MARK: - Notifiche
 
-enum NoticeKind: String, CaseIterable, Identifiable {
+/// I tipi di `notification-meta.ts`: i primi quattro si inviano a mano, gli altri li crea il server.
+enum NoticeKind: String {
     case feature, announcement, maintenance, alert
+    case signed, rejected, status, assigned, locked, unlocked, deleted, support, site, system
 
-    var id: String { rawValue }
+    static let sendable: [NoticeKind] = [.feature, .announcement, .maintenance, .alert]
 
     var label: String {
         switch self {
@@ -149,6 +151,16 @@ enum NoticeKind: String, CaseIterable, Identifiable {
         case .announcement: "Comunicazione"
         case .maintenance: "Manutenzione"
         case .alert: "Avviso importante"
+        case .signed: "Preventivo firmato"
+        case .rejected: "Preventivo rifiutato"
+        case .status: "Stato preventivo"
+        case .assigned: "Preventivo assegnato"
+        case .locked: "Preventivo bloccato"
+        case .unlocked: "Preventivo sbloccato"
+        case .deleted: "Preventivo nel cestino"
+        case .support: "Richiesta d'aiuto"
+        case .site: "Cantiere"
+        case .system: "Sistema"
         }
     }
 
@@ -158,6 +170,7 @@ enum NoticeKind: String, CaseIterable, Identifiable {
         case .announcement: "Un avviso generale a tutto il team."
         case .maintenance: "Un'interruzione programmata."
         case .alert: "Urgente, da leggere subito."
+        default: ""
         }
     }
 
@@ -167,15 +180,29 @@ enum NoticeKind: String, CaseIterable, Identifiable {
         case .announcement: "megaphone"
         case .maintenance: "wrench.and.screwdriver"
         case .alert: "exclamationmark.triangle"
+        case .signed: "signature"
+        case .rejected: "xmark.circle"
+        case .status: "arrow.triangle.2.circlepath"
+        case .assigned: "person.badge.plus"
+        case .locked: "lock"
+        case .unlocked: "lock.open"
+        case .deleted: "trash"
+        case .support: "lifepreserver"
+        case .site: "hammer"
+        case .system: "info.circle"
         }
     }
 
     var color: Color {
         switch self {
-        case .feature: .adaptive(light: 0x7C3AED, dark: 0xC4B5FD)
-        case .announcement: .adaptive(light: 0x2563EB, dark: 0x60A5FA)
-        case .maintenance: .adaptive(light: 0xB45309, dark: 0xFBBF24)
-        case .alert: .adaptive(light: 0xDC2626, dark: 0xF87171)
+        case .feature, .assigned: .adaptive(light: 0x7C3AED, dark: 0xC4B5FD)
+        case .announcement, .status: .adaptive(light: 0x2563EB, dark: 0x60A5FA)
+        case .maintenance, .locked, .unlocked: .adaptive(light: 0xB45309, dark: 0xFBBF24)
+        case .alert, .rejected: .adaptive(light: 0xDC2626, dark: 0xF87171)
+        case .signed: .adaptive(light: 0x047857, dark: 0x34D399)
+        case .support: .adaptive(light: 0x0369A1, dark: 0x38BDF8)
+        case .site: .adaptive(light: 0xC2410C, dark: 0xFB923C)
+        case .deleted, .system: .secondary
         }
     }
 }
@@ -294,22 +321,24 @@ extension AppModel {
         select(.home)
     }
 
-    /// Parte la notifica: resta nella campanella e, se è anche per me, compare subito.
+    /// Parte la notifica: arriva nella campanella di ognuno e, se è anche per me, compare subito.
     func sendNotice() {
         let sent = notice
         notice = NoticeDraft()
-        guard sent.userID == nil || sent.userID == DataStore.myUserID else { return }
-        store.notices.insert(sent, at: 0)
-        incomingNotice = sent
+        for user in store.activeUsers where sent.userID == nil || sent.userID == user.id {
+            store.notifications.insert(NotificationRecord(userID: user.id, kind: sent.kind, title: sent.cleanTitle, body: sent.cleanBody,
+                                                          link: sent.cleanLink), at: 0)
+        }
+        if sent.userID == nil || sent.userID == currentUser.id { incomingNotice = sent }
     }
 
-    /// Apre la pagina di un indirizzo del server («/listino»).
+    /// Apre la pagina di un indirizzo del server («/listino», «/preventivi/q3», «/cantieri/…»).
     func openPage(_ path: String) {
-        let sections: [String: AppSection] = [
-            "/dashboard": .home, "/preventivi": .preventivi, "/lavori-extra": .extra, "/clienti": .clienti, "/cantieri": .cantieri,
-            "/listino": .listino, "/comunicazioni": .comunicazioni, "/statistiche": .statistiche, "/cestino": .cestino,
-        ]
-        if let section = sections[path] { select(section) }
+        let parts = path.split(separator: "/").map(String.init)
+        if parts.count == 2, parts[0] == "preventivi", quote(parts[1]) != nil { return openQuote(parts[1]) }
+        if parts.count == 2, parts[0] == "cantieri", store.siteEntry(parts[1]) != nil { return openSite(parts[1]) }
+        guard let section = AppSection.allCases.first(where: { $0.path == parts.first }), section.group != .admin || isAdmin else { return }
+        select(section)
     }
 
     func startNewUser() {

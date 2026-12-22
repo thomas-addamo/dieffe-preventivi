@@ -12,6 +12,7 @@ struct EditorInspector: View {
     @State private var goesForward = true
 
     var body: some View {
+        let tab = InspectorTab.available.contains(tab) ? tab : .summary
         ZStack {
             Group {
                 switch tab {
@@ -27,10 +28,10 @@ struct EditorInspector: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .clipped()
         .safeAreaBar(edge: .top, spacing: 0) {
-            GlassTabs(items: InspectorTab.allCases, selection: tab, title: \.title, label: "Pagine del pannello",
+            GlassTabs(items: InspectorTab.available, selection: tab, title: \.title, label: "Pagine del pannello",
                       help: { "\($0.title) (⌥⌘\($0.index + 1))" }) { new in
                 goesForward = new.index > tab.index
-                withAnimation(Motion.resolve(Motion.smooth, reduceMotion: reduceMotion)) { tab = new }
+                withAnimation(Motion.resolve(Motion.smooth, reduceMotion: reduceMotion)) { self.tab = new }
             }
             .padding(.horizontal, 14)
             .padding(.top, 8)
@@ -446,15 +447,57 @@ private enum AssistantStyle {
 
 /// La chat dell'assistente (finta nel prototipo: sul server `/api/ai/chat`).
 /// Domande e risposte restano nel preventivo aperto anche cambiando linguetta.
+/// Il campo in vetro in fondo alle chat: Invio manda, ⇧Invio va a capo.
+struct ChatInput: View {
+    @Environment(\.compactText) private var compactText
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let prompt: String
+    @Binding var text: String
+    @FocusState.Binding var focused: Bool
+    let isBusy: Bool
+    let send: (String) -> Void
+
+    private var canSend: Bool { !isBusy && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 6) {
+            TextField("Messaggio per l'assistente", text: $text, prompt: Text(prompt), axis: .vertical)
+                .textFieldStyle(.plain)
+                .labelsHidden()
+                .lineLimit(1...6)
+                .font(.df(compactText ? .footnote : .callout))
+                .focused($focused)
+                .breaksLineOnShiftReturn()
+                .onSubmit { send(text) }
+                .padding(.vertical, 6)
+            Button { send(text) } label: {
+                Image(systemName: "arrow.up")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(canSend ? Color.white : .secondary)
+                    .frame(width: 28, height: 28)
+                    .background(canSend ? AnyShapeStyle(AssistantStyle.violet) : AnyShapeStyle(.primary.opacity(0.08)), in: .circle)
+            }
+            .buttonStyle(.plain)
+            .disabled(!canSend)
+            .help("Invia (Invio)")
+            .accessibilityLabel("Invia")
+            .animation(Motion.resolve(Motion.snappy, reduceMotion: reduceMotion), value: canSend)
+        }
+        .padding(.leading, 14)
+        .padding(.trailing, 5)
+        .padding(.vertical, 5)
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 19))
+        .padding(12)
+        .contentShape(.rect)
+        .onTapGesture { focused = true }
+    }
+}
+
 private struct AssistantPanel: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let model: QuoteEditorModel
     @State private var draft = ""
     @FocusState private var focused: Bool
-
-    private var canSend: Bool {
-        !model.isAssistantThinking && !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -473,7 +516,9 @@ private struct AssistantPanel: View {
                 withAnimation(Motion.resolve(Motion.smooth, reduceMotion: reduceMotion)) { proxy.scrollTo("end", anchor: .bottom) }
             }
         }
-        .safeAreaBar(edge: .bottom) { input }
+        .safeAreaBar(edge: .bottom) {
+            ChatInput(prompt: "Chiedi qualcosa sull'edilizia", text: $draft, focused: $focused, isBusy: model.isAssistantThinking, send: send)
+        }
         .task {
             // Aperta la linguetta si può scrivere subito, come oggi.
             try? await Task.sleep(for: .milliseconds(120))
@@ -533,39 +578,6 @@ private struct AssistantPanel: View {
         }
     }
 
-    private var input: some View {
-        HStack(alignment: .bottom, spacing: 6) {
-            TextField("Messaggio per l'assistente", text: $draft, prompt: Text("Chiedi qualcosa sull'edilizia"), axis: .vertical)
-                .textFieldStyle(.plain)
-                .labelsHidden()
-                .lineLimit(1...6)
-                .font(.df(.callout))
-                .focused($focused)
-                .breaksLineOnShiftReturn()
-                .onSubmit { send(draft) }
-                .padding(.vertical, 6)
-            Button { send(draft) } label: {
-                Image(systemName: "arrow.up")
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(canSend ? Color.white : .secondary)
-                    .frame(width: 28, height: 28)
-                    .background(canSend ? AnyShapeStyle(AssistantStyle.violet) : AnyShapeStyle(.primary.opacity(0.08)), in: .circle)
-            }
-            .buttonStyle(.plain)
-            .disabled(!canSend)
-            .help("Invia (Invio)")
-            .accessibilityLabel("Invia")
-            .animation(Motion.resolve(Motion.snappy, reduceMotion: reduceMotion), value: canSend)
-        }
-        .padding(.leading, 14)
-        .padding(.trailing, 5)
-        .padding(.vertical, 5)
-        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 19))
-        .padding(12)
-        .contentShape(.rect)
-        .onTapGesture { focused = true }
-    }
-
     private func send(_ text: String) {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !model.isAssistantThinking else { return }
@@ -580,7 +592,8 @@ private struct AssistantPanel: View {
     }
 }
 
-private struct QuestionButton: View {
+struct QuestionButton: View {
+    @Environment(\.compactText) private var compactText
     let text: String
     let action: () -> Void
     @State private var hovering = false
@@ -589,7 +602,7 @@ private struct QuestionButton: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 Text(text)
-                    .font(.df(.callout))
+                    .font(.df(compactText ? .footnote : .callout))
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
@@ -607,12 +620,13 @@ private struct QuestionButton: View {
     }
 }
 
-private struct UserMessage: View {
+struct UserMessage: View {
+    @Environment(\.compactText) private var compactText
     let text: String
 
     var body: some View {
         Text(text)
-            .font(.df(.callout))
+            .font(.df(compactText ? .footnote : .callout))
             .textSelection(.enabled)
             .foregroundStyle(.white)
             .padding(.horizontal, 12)
@@ -625,7 +639,8 @@ private struct UserMessage: View {
 
 /// La risposta usa tutta la larghezza: in un pannello stretto si legge meglio
 /// che dentro una nuvoletta. Grassetti ed elenchi si vedono formattati.
-private struct AssistantMessage: View {
+struct AssistantMessage: View {
+    @Environment(\.compactText) private var compactText
     let text: String
     @State private var hovering = false
     @State private var copied = false
@@ -634,7 +649,7 @@ private struct AssistantMessage: View {
         VStack(alignment: .leading, spacing: 7) {
             HStack(spacing: 7) {
                 AssistantOrb(size: 18)
-                Text("Assistente").font(.df(.footnote).weight(.semibold))
+                Text("Assistente").font(.df(compactText ? .caption2 : .footnote).weight(.semibold))
                 Spacer(minLength: 0)
                 Button(action: copy) {
                     Label("Copia la risposta", systemImage: copied ? "checkmark" : "doc.on.doc")
@@ -650,7 +665,7 @@ private struct AssistantMessage: View {
                     row(line)
                 }
             }
-            .font(.df(.callout))
+            .font(.df(compactText ? .footnote : .callout))
             .lineSpacing(2)
             .textSelection(.enabled)
         }

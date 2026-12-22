@@ -223,6 +223,10 @@ Stessa anima dell'iPhone (`ios/Dieffe/Native/Home/`), impaginata da Mac. **Una s
 **Elenco a righe, come è sempre stato** (Thomas, 2026-12-21: la griglia di schede è stata provata e scartata), con lo stile della nuova app.
 - **Fila dei filtri fissa in alto** (`safeAreaBar`): capsule degli stati in vetro con il numero (Tutti, Bozze, Inviati, Accettati, Rifiutati, Archiviati; quelle a zero non compaiono). La capsula scelta prende il colore dello stato. A destra due tendine di sistema in vetro: **Cliente** e **Ordina** (Più recenti, Modificati di recente, Meno recenti, Importo più alto, Codice, Cliente A→Z, come l'iPhone; l'ordine scelto si ricorda). Con la finestra stretta le tendine mostrano solo il simbolo e le capsule non vanno mai a capo.
 - **Nuovo preventivo** in fondo a destra nella fila, come «Nuovo lavoro extra» e «Nuovo cliente» nelle loro pagine. Quando manca lo spazio le tendine e poi il pulsante restano solo simbolo; se non basta ancora scorrono le capsule.
+- **Foglio «Nuovo preventivo»** (⌘N, foto 22): titolo, cliente (si cerca, o si crea scrivendo il nome), indirizzo del cantiere, che si riempie con quello del cliente. Crea la bozza con il codice successivo e con IVA, note e condizioni delle Impostazioni, apre l'editor e mette il cursore nel titolo della prima sezione; Invio passa alla prima voce. Si apre anche dalla scheda di un cliente, già compilato.
+- **Importa da file** (⌘O, accanto a «Nuovo preventivo»): file, lettura dell'IA, controllo, crea. Nel prototipo la lettura è finta e lo dice.
+- **Duplica…** (⇧⌘D): stesso cliente o un altro, titolo della copia; apre la copia. Oggi è ⌘D, che nell'app Mac duplica la voce in cui si scrive.
+- **Numerazione**: un codice già usato, anche nel cestino, si salta. **Difetto del server di oggi:** `quotes.code` è unico, ma «Reset contatore» riporta il numero a 0; dopo un azzeramento a metà anno la creazione fallisce finché non si superano i codici esistenti. Da correggere in `createQuote` e `duplicate` con l'app vera.
 - **Aperti di recente** in cima (spostati qui dalla Home), nascosti mentre c'è un filtro o una ricerca.
 - **Un riquadro bianco con gli angoli tondi per ogni mese** (con gli ordinamenti per data; uno solo con gli altri), titolo del mese e numero sopra. Dentro, le righe divise da linee che partono dal titolo.
 - **Riga** (la `QuoteRow` dell'iPhone allargata): icona colorata per stato · codice (con 🔗 se il link pubblico è attivo, «Extra» per i lavori extra) · titolo · cliente e «+N extra ⌄». A destra, **in colonna su tutte le righe**: stato (92 pt), data (96 pt), importo (116 pt). Sotto i 704 pt la data va sotto il titolo.
@@ -344,26 +348,35 @@ Impianto di oggi (sito ed Electron): si scrive nella pagina, le lettere salvate 
 - Regole di calcolo del sito. I mesi passati del prototipo sono inventati.
 - «Preventivi per mese» conta i mesi interi e lascia fuori gli archiviati: il suo totale può essere più basso di quello in alto.
 
-### 7.11 Notifiche
-- **Campanella** nella barra → popover di vetro con l'elenco; badge sull'icona del Dock; notifiche di sistema (UserNotifications) come `LocalNotifier.swift` dell'iPhone.
+### 7.11 Notifiche (campanella fatta il 2026-12-22, foto 21)
+- **Campanella** → tendina di vetro con le regole di oggi: ultime 30, «N nuove», «Segna tutte lette», icona e colore per tipo, pallino se da leggere, × al passaggio per eliminare. Un clic segna come letta e apre preventivo, cantiere o pagina. Clic destro: Apri, Segna come letta, Elimina.
+- Numero sulla campanella e sull'icona del Dock (99+ al massimo). Con «Visualizza come» si vedono quelle dell'altro.
+- Da fare nell'app vera: notifiche di sistema (UserNotifications) come `LocalNotifier.swift` dell'iPhone, e l'interruttore «Avvisi sul Mac» collegato.
 
 ### 7.12 Cestino (fatto il 2026-12-22)
 - Elenco di oggi: codice, titolo, cliente, data di eliminazione, giorni che restano (in rosso sotto gli 8), Ripristina, elimina. Selezione multipla, ricerca, «Svuota il cestino…», doppio clic per ripristinare e aprire.
 - Il ripristinato torna come **bozza**, come fa il server.
 - **Da decidere nell'app vera:** nel prototipo preventivo e lavori extra si ripristinano o eliminano insieme; il server oggi ne tratta uno alla volta e l'eliminazione definitiva lascia gli extra senza preventivo.
 
-### 7.13 Impostazioni (⌘,)
-- Finestra **Impostazioni** di macOS (scena `Settings`) a schede: Generale (aspetto, blocco Touch ID), Azienda (dati, logo, contatore), Notifiche, Account (password), Info (versione, firma thoadd.).
+### 7.13 Impostazioni (⌘,) (fatte il 2026-12-22, foto 23)
+- Finestra a sé (scena `Window`, non `Settings`: si ridimensiona e ha l'elenco a lato), mai come scheda accanto ai preventivi. Testi alla misura del Mac, 13 pt (`compactText`): con i corpi delle pagine erano «troppo grossi» (Thomas).
+- **Personali**: Profilo (con Cambia password, stesse regole di oggi), Notifiche, Aspetto, Assistenza alla scrittura.
+- **Azienda** (solo amministratore): Dati azienda, Preventivi (IVA, condizioni, note, modello e colori del PDF), Email, Numerazione, Team e assistente. Le modifiche restano in sospeso finché non si preme «Salva impostazioni», anche cambiando pagina. Assistente spento: sparisce da pannello, voci e Aiuto.
+- **App**: Aiuto, Novità, Informazioni (versione, licenza dei caratteri, firma thoadd.).
+- **Aiuto** (foto 24): oggi è in fondo alla barra laterale; Thomas lo vuole nella tendina dell'account o nelle Impostazioni, quindi sta in entrambe, e nel menu Aiuto (⇧⌘/). «Chiedi all'assistente» (`/api/ai/help`, nel prototipo risposte pronte) e «Scrivi all'amministratore» (`/api/support`), con la pagina da cui si è partiti. La guida `help-guide.ts` va riscritta per l'app nuova.
+- **«Dal listino» mentre si scrive** una voce, come oggi: fino a 5 voci simili sotto il campo, clic oppure ↓ e Invio; riempie testo, unità e prezzo e passa alla quantità. «Non mostrare più» si annulla dalle Impostazioni.
+- Salvati ma ancora senza effetto nel prototipo: suggerimenti di prezzo, correzione automatica, avvisi sul Mac, modello e colori del PDF.
+- Lasciata fuori la cartella di esportazione: oggi si salva ma non la usa nessuno. Blocco con Touch ID: nell'app vera.
 
 ### 7.14 Profilo, Amministrazione, Novità
-- Profilo nel menu della scheda utente.
+- Profilo nel menu dell'account: apre le Impostazioni su Profilo (§7.13).
 - Amministrazione (fatta nel prototipo, foto 17–20), con l'impianto di oggi:
   - **Utenti**: elenco con filtri Tutti / Attivi / Disattivati, ruolo, ultimo accesso, interruttore, storico accessi, visualizza come, modifica, elimina. Nuovo utente e modifica in un foglio, con «Genera sicura» e la robustezza della password. Chi ha creato preventivi non si elimina: si propone di disattivarlo. **Oggi il server risponde con un errore senza spiegazione** (`quotes.user_id` senza `onDelete`): nell'app vera serve un controllo in `DELETE /api/users/[id]`.
   - **Visualizza come**: tutta l'app con il nome, il ruolo e il menu dell'altro; una capsula in basso, in ogni pagina, riporta al proprio account. Nel prototipo il ruolo nasconde solo l'Amministrazione: i limiti del Visualizzatore vanno applicati pagina per pagina nell'app vera.
   - **Sessioni attive**: come oggi; a finestra stretta IP e scadenza passano nel suggerimento al passaggio del puntatore.
   - **Audit log**: `Table` nativa, colonne ordinabili, filtri per azione e utente, dettaglio in un pannello a destra che segue le frecce, CSV con le colonne di oggi. Al posto dell'ID in tabella c'è «Riguarda» (codice del preventivo, cantiere, persona): il server oggi dà solo l'ID, il codice va aggiunto alla risposta. L'ID è nel dettaglio.
   - **Invia notifica**: come oggi; la pagina da aprire si sceglie da un menu invece di scrivere l'indirizzo, e il pulsante dice a quante persone arriva. La notifica entra davvero in alto a destra.
-- **Novità**: foglio con le novità della versione (`WhatsNew.swift`), solo per i rilasci `important`.
+- **Novità**: pagina delle Impostazioni, e all'avvio un foglio con le novità della versione (`WhatsNew.swift`), solo per i rilasci `important`.
 
 ### 7.15 Sopralluogo
 - Resta **solo su iPhone** (decisione). Sul Mac si vedono le annotazioni, le foto e la logistica nella pagina del preventivo/cantiere.

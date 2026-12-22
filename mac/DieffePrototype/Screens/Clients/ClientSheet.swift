@@ -238,6 +238,16 @@ private struct ClientCard: View {
                 .buttonStyle(.glass)
                 .foregroundStyle(.red)
             Spacer()
+            Button("Nuovo preventivo", systemImage: "plus") {
+                dismiss()
+                // Un foglio per volta: il nuovo entra quando questo è uscito.
+                Task {
+                    try? await Task.sleep(for: .milliseconds(350))
+                    model.quoteSheet = .new(client: client.name)
+                }
+            }
+            .buttonStyle(.glass)
+            .help("Crea un preventivo per questo cliente")
             Button("Modifica", action: edit)
                 .buttonStyle(.glass)
                 .keyboardShortcut("e")
