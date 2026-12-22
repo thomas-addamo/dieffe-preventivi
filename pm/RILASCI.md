@@ -3,6 +3,7 @@
 ## Rilasci
 | Versione | Data | Cosa | Schede |
 |---|---|---|---|
+| 4.17.1 | 2026-12-22 | iPhone: Impostazioni nella barra in basso, al posto del Listino (iPhone di Thomas build 213; l'altro iPhone si aggiorna da solo quando è raggiungibile) | DF-024 (parte iPhone) |
 | 4.17.0 | 2026-12-22 | Via il Listino, al suo posto le voci dei preventivi passati (sito, iPhone); voci spostate di sezione salvate bene; guida dell'IA per piattaforma | DF-031, DF-024 (solo server) |
 | 4.16.1 | 2026-12-22 | Testi in SF Pro al posto di Dieffe Sans su sito, Mac e iPhone; Dieffe Serif resta nei titoli | DF-021 |
 | 4.16.0 | 2026-12-12 | App Mac: pagine a tutta finestra, tasto destro e conferme di sistema (Release `v4.16.0` con app Mac e Windows, build GitHub ok; iPhone di Thomas build 207) | DF-022 |
