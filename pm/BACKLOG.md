@@ -1,7 +1,7 @@
 # Backlog — Dieffe Preventivi
 
 > Indice unico delle modifiche. **Ogni sessione lo legge per intero.** Come funziona: `pm/README.md` · Regole: `pm/REGOLE.md`.
-> Una riga per scheda. Aggiornato al **2026-12-22** · online: **4.16.1**.
+> Una riga per scheda. Aggiornato al **2026-12-22** · online: **4.17.0**.
 
 ## 🔧 In corso
 | ID | Titolo | Tipo | Pr. | Taglia | Stato | Sessione / branch |
@@ -12,7 +12,7 @@
 ## 🧪 Da pubblicare · 🚀 Online da verificare
 | ID | Titolo | Stato | Cosa manca |
 |---|---|---|---|
-| DF-031 | Via il Listino, al suo posto i preventivi passati | 🧪 su `dev` | «Sì, pubblica» + cancellazione delle voci, poi iPhone |
+| DF-031 | Via il Listino, al suo posto i preventivi passati | 🚀 4.17.0 | da vedere: editor del sito dopo l'accesso, iPhone veri |
 | DF-022 | App Mac più nativa (a tutta finestra, tasto destro, conferme) | 🚀 4.16.0 | da verificare nell'app Mac aggiornata (vedi `RILASCI.md`) |
 | D1 | Sopralluogo con IA vocale (iPhone) | 🚀 4.10–4.13 | prova su iPhone vero (vedi `RILASCI.md`) |
 | D3 | Sopralluogo: annotazioni, foto, logistica | 🚀 4.14.0 | foto e sopralluogo vero su iPhone |

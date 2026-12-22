@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Stato** | 🧪 Fatta su `dev`: manca la pubblicazione e la cancellazione delle voci |
+| **Stato** | 🚀 Pubblicata con la 4.17.0 (2026-12-22) |
 | **Tipo** | ✨ Miglioria |
 | **Priorità** | P1 |
 | **Taglia · Rischio** | M · medio (cancella dati, tocca editor web e iPhone) |
@@ -31,4 +31,8 @@ Nessuna migrazione: la tabella `price_list_items` resta, vuota e non usata. Il 2
 ## 5. Prove
 - [x] `tsc` pulito, 32 test su 32; iPhone e Mac compilano.
 - [x] App Mac sulla copia: ricerca per testo, cliente e codice.
-- [ ] Editor del sito e iPhone dopo l'accesso: da guardare.
+- [x] Sulla copia di prova: editor del sito (tendina, scelta di una voce), menu da computer e da telefono, `/listino` che rimanda a Preventivi; iPhone nel simulatore (elenco dei preventivi passati). Corretto: la tendina non compariva se l'elenco arrivava mentre si stava già scrivendo.
+- [x] Query: 0,6 ms in produzione su 657 voci.
+
+## 6. Pubblicazione della 4.17.0
+Su `main` sono andati sito, server, iPhone, menu Electron e `pm/`. Il progetto della nuova app Mac (`mac/`) resta solo su `dev`: per gli altri non esce ancora. Nessuna nuova Release di Electron: nel menu dell'app installata «Listino» resta fino al prossimo aggiornamento e porta a Preventivi.

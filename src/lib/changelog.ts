@@ -43,6 +43,28 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.17.0",
+    date: "2026-12-22",
+    headline: "Le voci già scritte, al posto del Listino",
+    highlights: [
+      {
+        icon: "sparkles",
+        title: "Dai preventivi passati",
+        description: "Mentre scrivi una voce compaiono quelle simili dei preventivi già fatti, con cliente, data e prezzo: un clic e la riusi.",
+      },
+      {
+        icon: "layout",
+        title: "Via il Listino",
+        description: "La pagina Listino non c'è più, su sito, app desktop e iPhone. I prezzi suggeriti dall'IA partono dai tuoi preventivi.",
+      },
+      {
+        icon: "zap",
+        title: "Voci spostate al posto giusto",
+        description: "Una voce spostata in un'altra sezione resta lì anche dopo aver riaperto il preventivo.",
+      },
+    ],
+  },
+  {
     version: "4.16.1",
     date: "2026-12-22",
     headline: "Torna SF Pro",

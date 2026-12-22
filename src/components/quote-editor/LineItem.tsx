@@ -232,7 +232,6 @@ export function LineItem({
 
   // Autocomplete state
   const [showAutocomplete, setShowAutocomplete] = useState(false);
-  const [autocompleteItems, setAutocompleteItems] = useState<PastItem[]>([]);
 
   // AI state
   const [aiLoading, setAiLoading] = useState(false);
@@ -258,13 +257,6 @@ export function LineItem({
     opacity: isDragging ? 0.5 : 1,
   };
 
-  /** Le voci già scritte più simili al testo. */
-  function matchPastItems(plain: string) {
-    const matches = similarEnabled && plain.length >= 3 ? similarPastItems(pastItems, plain) : [];
-    setAutocompleteItems(matches);
-    setShowAutocomplete(matches.length > 0);
-  }
-
   function handleDescriptionChange(value: string) {
     onUpdate({ description: value });
     setSuggestionIgnored(false);
@@ -273,7 +265,7 @@ export function LineItem({
 
     // Voci simili e AI lavorano sul testo in chiaro, senza marcatori di formato.
     const plain = toPlainText(value);
-    matchPastItems(plain);
+    setShowAutocomplete(true);
     if (!isViewer) {
       scheduleAiSuggest(plain);
     }
@@ -283,7 +275,7 @@ export function LineItem({
     setSimilarEnabled(false);
     setShowAutocomplete(false);
     toast("Voci simili nascoste durante la scrittura", {
-      description: "Puoi riattivarlo da Impostazioni → Assistenza alla scrittura.",
+      description: "Puoi riattivarle da Impostazioni → Assistenza alla scrittura.",
       action: { label: "Annulla", onClick: () => setSimilarEnabled(true) },
     });
   }
@@ -348,6 +340,12 @@ export function LineItem({
   }, [aiEnabled]);
 
   const plainDescription = toPlainText(item.description);
+  // Le voci già scritte più simili: si calcolano a ogni disegno, così compaiono
+  // anche se l'elenco arriva dal server quando si sta già scrivendo.
+  const similarItems =
+    showAutocomplete && similarEnabled && !isViewer && plainDescription.length >= 3
+      ? similarPastItems(pastItems, plainDescription)
+      : [];
 
   async function handleAiImprove() {
     if (plainDescription.length < 3) return;
@@ -408,7 +406,7 @@ export function LineItem({
     !!aiSuggestion &&
     aiEnabled &&
     !suggestionIgnored &&
-    !(showAutocomplete && similarEnabled) &&
+    similarItems.length === 0 &&
     !isViewer;
 
   const descriptionBlock = (isMobile: boolean) => (
@@ -421,7 +419,7 @@ export function LineItem({
             onChange={handleDescriptionChange}
             readOnly={isViewer}
             minHeightClass={isMobile ? "min-h-[44px]" : "min-h-7"}
-            onFocus={() => matchPastItems(plainDescription)}
+            onFocus={() => setShowAutocomplete(true)}
             onBlur={() => setTimeout(() => setShowAutocomplete(false), 200)}
             onEscape={() => setShowAutocomplete(false)}
           />
@@ -444,10 +442,10 @@ export function LineItem({
       </div>
 
       {/* Autocomplete dropdown (portal: non viene tagliato dalla card) */}
-      {similarEnabled && showAutocomplete && autocompleteItems.length > 0 && (
+      {similarItems.length > 0 && (
         <PastItemsDropdown
           anchorRef={descAnchorRef}
-          items={autocompleteItems}
+          items={similarItems}
           onPick={applyPastItem}
           onDisable={disableSimilar}
         />
