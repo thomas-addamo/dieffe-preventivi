@@ -27,11 +27,19 @@ struct RootView: View {
         }
         .navigationSplitViewStyle(.balanced)
         .onChange(of: model.sideList) { _, list in if list != nil, columns == .detailOnly { columns = .all } }
-        .searchable(text: $model.searchText, placement: .toolbar, prompt: model.currentSection == .listino ? "Cerca nel listino" : "Cerca preventivi, clienti, cantieri")
+        .searchable(text: $model.searchText, placement: .toolbar, prompt: searchPrompt)
         .sheet(isPresented: $model.showNewQuote) { NewQuotePlaceholder() }
         .sheet(isPresented: $model.showNewExtra) { NewExtraSheet() }
         .sheet(item: $model.priceSheet) { PriceSheetView(sheet: $0) }
         .sheet(item: $model.clientSheet) { ClientSheet(start: $0.start) }
+    }
+
+    private var searchPrompt: String {
+        switch model.currentSection {
+        case .listino: "Cerca nel listino"
+        case .cestino: "Cerca nel cestino"
+        default: "Cerca preventivi, clienti, cantieri"
+        }
     }
 }
 
@@ -75,6 +83,12 @@ struct SectionScreen: View {
             SitesScreen()
         } else if item == .section(.listino) {
             PricesScreen()
+        } else if item == .section(.comunicazioni) {
+            LettersScreen()
+        } else if item == .section(.statistiche) {
+            StatsScreen()
+        } else if item == .section(.cestino) {
+            TrashScreen()
         } else {
             // Le altre schermate arrivano nei passi successivi del prototipo.
             ComingSoonView(title: title, symbol: item == .section(section) ? section.symbol : "doc.text")

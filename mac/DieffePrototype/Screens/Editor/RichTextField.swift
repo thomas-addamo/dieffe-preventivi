@@ -500,12 +500,13 @@ struct FormatBar: View {
     }
 }
 
-private struct FormatButtonStyle: ButtonStyle {
+struct FormatButtonStyle: ButtonStyle {
     let isOn: Bool
 
     func makeBody(configuration: Configuration) -> some View { StyleBody(configuration: configuration, isOn: isOn) }
 
     private struct StyleBody: View {
+        @Environment(\.isEnabled) private var isEnabled
         @State private var hovering = false
         let configuration: Configuration
         let isOn: Bool
@@ -519,6 +520,7 @@ private struct FormatButtonStyle: ButtonStyle {
                 .background(isOn ? Color.accentColor.opacity(0.15) : .primary.opacity(configuration.isPressed ? 0.14 : hovering ? 0.08 : 0),
                             in: .circle)
                 .contentShape(.rect)
+                .opacity(isEnabled ? 1 : 0.35)
                 .onHover { hovering = $0 }
         }
     }

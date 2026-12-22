@@ -406,13 +406,23 @@ extension FocusedValues {
 
 struct EditorMenu: Commands {
     @FocusedValue(\.editorCommands) private var editor
+    /// Nella pagina Comunicazioni il menu Formato e Annulla agiscono sulla lettera.
+    @FocusedValue(\.letterFormatter) private var letter
 
     private func mark(_ mark: RichText.Marks) -> Binding<Bool> {
-        Binding { editor?.formatter.isActive == true && editor?.formatter.marks.contains(mark) == true } set: { _ in editor?.formatter.toggle(mark) }
+        if let letter {
+            let key: WritableKeyPath<LetterDoc.Style, Bool> = mark == .bold ? \.bold : mark == .italic ? \.italic : mark == .underline ? \.underline : \.strike
+            return Binding { letter.isActive && letter.style[keyPath: key] } set: { _ in letter.toggle(key) }
+        }
+        return Binding { editor?.formatter.isActive == true && editor?.formatter.marks.contains(mark) == true } set: { _ in editor?.formatter.toggle(mark) }
     }
 
     private func list(_ list: RichFormatter.List) -> Binding<Bool> {
-        Binding { editor?.formatter.isActive == true && editor?.formatter.list == list } set: { _ in editor?.formatter.toggle(list) }
+        if let letter {
+            let kind: LetterDoc.Kind = list == .bullet ? .bullet : .ordered
+            return Binding { letter.isActive && letter.paragraph.kind == kind } set: { _ in letter.toggle(kind) }
+        }
+        return Binding { editor?.formatter.isActive == true && editor?.formatter.list == list } set: { _ in editor?.formatter.toggle(list) }
     }
 
     private func title(_ verb: String, _ name: String?) -> String {
@@ -437,16 +447,16 @@ struct EditorMenu: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .undoRedo) {
-            Button(title("Annulla", editor?.model.undoName)) { act(#selector(EditorUndoActions.undo(_:))) { $0.undo() } }
+            Button(title("Annulla", editor?.model.undoName)) { if let letter, letter.isActive { letter.undo() } else { act(#selector(EditorUndoActions.undo(_:))) { $0.undo() } } }
                 .keyboardShortcut("z")
                 .disabled(isOff(editor?.model.canUndo))
-            Button(title("Ripristina", editor?.model.redoName)) { act(#selector(EditorUndoActions.redo(_:))) { $0.redo() } }
+            Button(title("Ripristina", editor?.model.redoName)) { if let letter, letter.isActive { letter.redo() } else { act(#selector(EditorUndoActions.redo(_:))) { $0.redo() } } }
                 .keyboardShortcut("z", modifiers: [.command, .shift])
                 .disabled(isOff(editor?.model.canRedo))
         }
         CommandMenu("Formato") {
             let format = editor?.formatter
-            let isOff = format?.isActive != true
+            let isOff = format?.isActive != true && letter?.isActive != true
             Group {
                 Toggle("Grassetto", systemImage: "bold", isOn: mark(.bold)).keyboardShortcut("b")
                 Toggle("Corsivo", systemImage: "italic", isOn: mark(.italic)).keyboardShortcut("i")
@@ -456,7 +466,9 @@ struct EditorMenu: Commands {
                 Toggle("Elenco puntato", systemImage: "list.bullet", isOn: list(.bullet)).keyboardShortcut("8", modifiers: [.command, .shift])
                 Toggle("Elenco numerato", systemImage: "list.number", isOn: list(.ordered)).keyboardShortcut("7", modifiers: [.command, .shift])
                 Divider()
-                Button("Rimuovi formattazione", systemImage: "eraser") { format?.clear() }
+                Button("Rimuovi formattazione", systemImage: "eraser") {
+                    if let letter { letter.clear() } else { format?.clear() }
+                }
             }
             .disabled(isOff)
         }

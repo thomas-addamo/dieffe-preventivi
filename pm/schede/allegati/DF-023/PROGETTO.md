@@ -77,7 +77,7 @@ Decisioni già prese che restano valide (`pm/DECISIONI.md`):
    barra laterale in vetro (di sistema, staccata dal bordo come in macOS 26/27)
 ```
 
-- **Struttura:** `NavigationSplitView` a 2 colonne (barra laterale + contenuto) con `.inspector` a destra dove serve; a 3 colonne solo dove ha senso un elenco + dettaglio (Comunicazioni).
+- **Struttura:** `NavigationSplitView` a 2 colonne (barra laterale + contenuto) con `.inspector` a destra dove serve. Niente pagine a 3 colonne.
 - **Misure:** finestra predefinita 1440 × 900, minima 1080 × 700 (`.defaultSize`, `.windowResizability(.contentMinSize)`); barra laterale 236 pt (min 210, max 300); ispettore 320 pt (min 280, max 420); colonna elenco 340 pt.
 - **Barra degli strumenti:** stile unificato, titolo + `navigationSubtitle` (es. «42 preventivi · 3 da inviare»). Elementi raggruppati in capsule di vetro con `ToolbarItemGroup` e `ToolbarSpacer(.fixed)`; priorità con `visibilityPriority(.high)` per ciò che non deve mai finire nel menu «»» quando la finestra è stretta. Ricerca con `.searchable` nella barra (⌘F) e ricerca globale ⌘K.
 - **Accanto alla campanella: l'aspetto**, non il «+» (Thomas: il «+» ripeteva la barra laterale). Il tasto mostra l'aspetto scelto e apre la tendina Automatico · Chiaro · Scuro con la spunta; le stesse voci stanno nel menu dell'account e in Vista › Aspetto. La scelta vale per tutta l'app e resta alla riapertura (`AppearanceSettings`, con `NSApp.appearance`).
@@ -329,17 +329,28 @@ Impianto di oggi (sito ed Electron), non a tre colonne.
 - Nel prototipo importa ed esporta sono solo CSV: nell'app vera restano l'Excel e le API di oggi (`/api/price-list/*`).
 - Riuso: `PriceListHome.swift`, `PriceListComponents.swift`, `PriceList.swift`.
 
-### 7.9 Comunicazioni
-- Elenco → editor della lettera con anteprima PDF a fianco (`LetterDoc.swift`, `CommunicationsView.swift`).
+### 7.9 Comunicazioni (fatto il 2026-12-22)
+Impianto di oggi (sito ed Electron): si scrive nella pagina, le lettere salvate stanno nell'archivio.
+- **Barra**: codice e stato («Salvata», «Modifiche non salvate»), Archivio con il numero, «Nuova» in alto a destra.
+- **A sinistra**: destinatari (cliente, condòmini, amministratore, architetto, altro; per il cliente «Scegli dai clienti» copia nome, indirizzo ed email), oggetto, foglio bianco con la barra di formattazione che resta in vista scorrendo.
+- **Formattazione** come oggi: stile, carattere, dimensione, grassetto, corsivo, sottolineato, barrato, colore, evidenziatore, allineamento, elenchi, citazione, linea, pulizia. Scrivendo «- », «1. », «# », «> » si forma da sola; Tab sposta di livello.
+- **A destra, fermo**: luogo, data, firmatario, timbro con anteprima, Salva (⌘S), Anteprima, PDF.
+- **Archivio**: apri, PDF, duplica, elimina. Con modifiche non salvate si chiede sempre prima.
+- Uno scorrimento solo per le due colonne: con due, la sfumatura sotto la barra si spezzava.
+- Il PDF del prototipo è una pagina di prova: nell'app vera resta quello del server, identico.
 
-### 7.10 Statistiche
-- Swift Charts: andamento mensile, per stato, per cliente; selezione col puntatore che mostra il valore (`chartXSelection`); cifre che scorrono.
+### 7.10 Statistiche (fatto il 2026-12-22)
+- Periodo (30 giorni, 3, 6, 12 mesi, tutto), cinque cifre in riga, preventivi per mese (per stato), valore accettato al mese, distribuzione degli stati, migliori clienti (un clic apre la scheda), chi ne prepara di più. Il puntatore su un mese ne mostra i valori.
+- Regole di calcolo del sito. I mesi passati del prototipo sono inventati.
+- «Preventivi per mese» conta i mesi interi e lascia fuori gli archiviati: il suo totale può essere più basso di quello in alto.
 
 ### 7.11 Notifiche
 - **Campanella** nella barra → popover di vetro con l'elenco; badge sull'icona del Dock; notifiche di sistema (UserNotifications) come `LocalNotifier.swift` dell'iPhone.
 
-### 7.12 Cestino
-- Schede in grigio, Ripristina / Elimina definitivamente (conferma nativa con il nome dell'azione sul pulsante).
+### 7.12 Cestino (fatto il 2026-12-22)
+- Elenco di oggi: codice, titolo, cliente, data di eliminazione, giorni che restano (in rosso sotto gli 8), Ripristina, elimina. Selezione multipla, ricerca, «Svuota il cestino…», doppio clic per ripristinare e aprire.
+- Il ripristinato torna come **bozza**, come fa il server.
+- **Da decidere nell'app vera:** nel prototipo preventivo e lavori extra si ripristinano o eliminano insieme; il server oggi ne tratta uno alla volta e l'eliminazione definitiva lascia gli extra senza preventivo.
 
 ### 7.13 Impostazioni (⌘,)
 - Finestra **Impostazioni** di macOS (scena `Settings`) a schede: Generale (aspetto, blocco Touch ID), Azienda (dati, logo, contatore), Notifiche, Account (password), Info (versione, firma thoadd.).

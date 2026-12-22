@@ -5,17 +5,28 @@ import SwiftUI
 /// stampa). Nel prototipo la pagina è disegnata qui; quella vera è del server.
 struct PDFPreviewSheet: View {
     @Environment(\.dismiss) private var dismiss
-    let quote: EditorQuote
+    private let code: String
+    private let render: () -> Data
     @State private var document: PDFDocument?
 
-    private var fileURL: URL { URL.temporaryDirectory.appending(path: "\(quote.code).pdf") }
+    init(quote: EditorQuote) {
+        code = quote.code
+        render = { QuotePaper.pdf(for: quote) }
+    }
+
+    init(letter: LetterRecord) {
+        code = letter.code
+        render = { LetterPDF.data(letter.draft, code: letter.code) }
+    }
+
+    private var fileURL: URL { URL.temporaryDirectory.appending(path: "\(code).pdf") }
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Anteprima del PDF").font(.df(.headline))
-                    Text("\(quote.code) · pagina di prova del prototipo").font(.df(.footnote)).foregroundStyle(.secondary)
+                    Text("\(code) · pagina di prova del prototipo").font(.df(.footnote)).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Button("Stampa", systemImage: "printer") { print() }
@@ -33,7 +44,7 @@ struct PDFPreviewSheet: View {
         }
         .frame(minWidth: 720, idealWidth: 820, minHeight: 600, idealHeight: 860)
         .task {
-            let data = QuotePaper.pdf(for: quote)
+            let data = render()
             try? data.write(to: fileURL)
             document = PDFDocument(data: data)
         }

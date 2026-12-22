@@ -49,6 +49,8 @@ struct QuoteListKeyboard: ViewModifier {
     @Binding var list: QuoteListSelection
     let order: [String]
     let scroll: ScrollViewProxy
+    /// Invio su una riga; di suo apre il preventivo.
+    var open: ((String) -> Void)?
     let trash: (Set<String>) -> Void
 
     func body(content: Content) -> some View {
@@ -62,7 +64,7 @@ struct QuoteListKeyboard: ViewModifier {
             }
             .onKeyPress(.return) {
                 guard list.ids.count == 1, let id = list.ids.first else { return .ignored }
-                model.openQuote(id)
+                if let open { open(id) } else { model.openQuote(id) }
                 return .handled
             }
             .onKeyPress(characters: ["a"]) { press in

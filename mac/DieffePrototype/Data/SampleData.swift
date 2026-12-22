@@ -61,7 +61,21 @@ enum SampleData {
     /// Gli ultimi aperti, dal più recente.
     static let recentIDs = ["q1", "q3", "q2", "q5", "q8"]
 
-    static let trashCount = 2
+    static let trash: [TrashedQuote] = [
+        .init(quote: .init(id: "t1", code: "P-2026-109", title: "Rifacimento tetto e coibentazione", status: .sent,
+                           createdAt: day(41), updatedAt: day(20), clientName: "Agriturismo Il Poggio", authorName: "Thomas", total: 38_400),
+              deletedAt: day(2)),
+        .init(quote: .init(id: "t2", code: "P-2026-109-E1", title: "Extra: lucernari e scala retrattile", status: .draft,
+                           createdAt: day(30), updatedAt: day(21), clientName: "Agriturismo Il Poggio", authorName: "Thomas",
+                           isExtra: true, parentID: "t1", total: 5_150),
+              deletedAt: day(2)),
+        .init(quote: .init(id: "t3", code: "P-2026-106", title: "Controsoffitto e faretti negozio", status: .rejected,
+                           createdAt: day(52), updatedAt: day(33), clientName: "Studio Marini", authorName: "Davide", total: 6_780),
+              deletedAt: day(11)),
+        .init(quote: .init(id: "t4", code: "P-2026-101", title: "Prova preventivo bagno (doppione)", status: .draft,
+                           createdAt: day(66), updatedAt: day(60), clientName: nil, authorName: "Davide", total: 0),
+              deletedAt: day(25)),
+    ].sorted(by: TrashedQuote.areInOrder)
 
     /// Il riassunto del giorno dell'assistente (sul server: `/api/ai/briefing`).
     static let briefing = """

@@ -91,6 +91,8 @@ struct AppCommands: Commands {
                 .keyboardShortcut("n", modifiers: [.command, .shift])
             Button("Nuovo cliente…") { model?.startNewClient() }
             Button("Nuova voce di listino…") { model?.startNewPrice() }
+            Button("Nuova comunicazione") { model?.startNewLetter() }
+                .keyboardShortcut("n", modifiers: [.command, .option])
             Button("Nuova scheda") { openWindow(id: "main") }
                 .keyboardShortcut("t")
         }
@@ -118,7 +120,10 @@ struct AppCommands: Commands {
             Button("Ricerca IA nel listino") { model?.startPriceTask(.ask) }
             Divider()
             Button("Statistiche") { model?.select(.statistiche) }
-            Button("Comunicazioni") { model?.select(.comunicazioni) }
+            Button("Archivio comunicazioni") {
+                model?.select(.comunicazioni)
+                model?.letters.showArchive = true
+            }
         }
     }
 

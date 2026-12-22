@@ -125,7 +125,10 @@ final class DataStore {
     var sites: [SiteRecord] = SampleSites.all
     var clients: [ClientRecord] = SampleClients.all
     var recentIDs: [String] = SampleData.recentIDs
-    var trashCount = SampleData.trashCount
+    var trash: [TrashedQuote] = SampleData.trash
+    /// Il contenuto dei preventivi nel cestino già aperti: ripristinati, tornano com'erano.
+    @ObservationIgnored private var trashedContents: [String: EditorQuote] = [:]
+    var letters: [LetterRecord] = SampleLetters.all
     /// Il listino, sempre nell'ordine del catalogo (`setPrices`).
     var prices: [PriceItem] = SamplePrices.all
     /// Voci salvate nel listino da un preventivo: id della voce → id nel listino.
@@ -149,7 +152,23 @@ final class DataStore {
 
     /// Solo se l'editor esiste già: le azioni dell'elenco non ne creano.
     func openedEditor(for id: String) -> QuoteEditorModel? { editors[id] }
-    func forgetEditors(_ ids: Set<String>) { ids.forEach { editors[$0] = nil } }
+
+    func keepContents(_ ids: Set<String>) {
+        for id in ids {
+            trashedContents[id] = editors[id]?.quote
+            editors[id] = nil
+        }
+    }
+
+    func restoreContents(_ ids: Set<String>) {
+        for id in ids {
+            guard var content = trashedContents.removeValue(forKey: id) else { continue }
+            content.status = .draft
+            adopt(content)
+        }
+    }
+
+    func dropContents(_ ids: Set<String>) { ids.forEach { trashedContents[$0] = nil } }
 
     /// Le modifiche dell'editor arrivano nell'elenco, nei recenti e nella Home.
     func updateSummary(from detail: EditorQuote) {
@@ -206,6 +225,9 @@ final class AppModel {
     var isAskingPrices = false
     /// Chiesto dal menu Strumenti: ci pensa la pagina Listino appena c'è.
     var priceTask: PriceTask?
+    var statsPeriod = StatsPeriod.year
+    /// Le comunicazioni: la lettera sul tavolo e il foglio dell'archivio.
+    let letters: LetterDesk
     /// Cresce ogni volta che si lascia questa scheda del Mac per un'altra.
     var tabExits = 0
     var isAdmin = true
@@ -215,6 +237,7 @@ final class AppModel {
     /// `id` è un preventivo o un cantiere da aprire in una scheda sua.
     init(store: DataStore = .shared, open id: String? = nil) {
         self.store = store
+        letters = LetterDesk(store: store)
         if let id {
             selection = store.sites.contains { $0.id == id } ? .site(id) : .quote(id)
             return
@@ -238,10 +261,6 @@ final class AppModel {
     var recentIDs: [String] {
         get { store.recentIDs }
         set { store.recentIDs = newValue }
-    }
-    var trashCount: Int {
-        get { store.trashCount }
-        set { store.trashCount = newValue }
     }
 
     // MARK: Azioni sui preventivi (nel prototipo cambiano solo i dati finti)
@@ -331,14 +350,12 @@ final class AppModel {
         quotes.filter { $0.parentID == id }.sorted { $0.code < $1.code }
     }
 
-    /// Nel cestino vanno anche i lavori extra del preventivo, come sul sito.
-    func moveToTrash(_ ids: Set<String>) {
-        let all = ids.union(quotes.filter { $0.parentID.map(ids.contains) == true }.map(\.id))
-        quotes.removeAll { all.contains($0.id) }
-        store.forgetEditors(all)
-        recentIDs.removeAll { all.contains($0) }
-        trashCount += all.count
-        if case .quote(let id) = selection, all.contains(id) { select(.preventivi) }
+    var stats: Stats { Stats(quotes + SampleData.statsHistory, period: statsPeriod) }
+
+    /// Dal menu File, come oggi.
+    func startNewLetter() {
+        select(.comunicazioni)
+        letters.start { $0.reset() }
     }
 
     var recentQuotes: [QuoteSummary] {
@@ -369,7 +386,7 @@ final class AppModel {
         switch section {
         case .preventivi: quotes.filter { !$0.isExtra && $0.status == .draft }.count
         case .extra: quotes.filter { $0.isExtra && $0.status == .draft }.count
-        case .cestino: trashCount
+        case .cestino: store.trash.count
         default: 0
         }
     }
@@ -405,7 +422,12 @@ final class AppModel {
             guard !sites.isEmpty else { return "" }
             return Format.count(sites.filter(\.isActive).count, "attivo", "attivi")
                 + " · \(sites.filter { $0.isPending }.count) in attesa di accettazione"
-        case .cestino: return "\(Format.count(trashCount, "elemento", "elementi")) · si svuota dopo 30 giorni"
+        case .statistiche:
+            return Format.count(stats.total, "preventivo", "preventivi") + " nel periodo selezionato"
+        case .comunicazioni: return "Lettere su carta intestata, con timbro Dieffe"
+        case .cestino:
+            guard !store.trash.isEmpty else { return "" }
+            return "\(Format.count(store.trash.count, "elemento", "elementi")), recuperabili per 30 giorni"
         default: return ""
         }
     }
