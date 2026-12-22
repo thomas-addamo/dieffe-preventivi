@@ -119,7 +119,7 @@ struct LettersScreen: View {
                         Button(kind.label) { withAnimation(smooth) { desk.draft.recipients.append(LetterRecipient(kind)) } }
                     }
                 } label: {
-                    Label("Aggiungi", systemImage: "plus")
+                    Label("Aggiungi", systemImage: "plus").labelStyle(.titleAndIcon)
                 }
                 .menuStyle(.button)
                 .buttonStyle(.glass)
@@ -138,12 +138,24 @@ struct LettersScreen: View {
                     .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.primary.opacity(0.18), style: StrokeStyle(lineWidth: 1, dash: [5, 4])))
                     .transition(.opacity)
             }
-            ForEach($desk.draft.recipients) { $recipient in
-                RecipientCard(recipient: $recipient) {
-                    withAnimation(smooth) { desk.draft.recipients.removeAll { $0.id == recipient.id } }
+            ForEach(desk.draft.recipients) { recipient in
+                RecipientCard(recipient: binding(recipient)) {
+                    let id = recipient.id
+                    withAnimation(smooth) { desk.draft.recipients.removeAll { $0.id == id } }
                 }
                 .transition(.opacity.combined(with: .scale(scale: 0.98, anchor: .top)))
             }
+        }
+    }
+
+    /// Cerca il destinatario ogni volta: mentre la scheda tolta svanisce, i suoi campi leggono ancora l'ultimo valore.
+    private func binding(_ recipient: LetterRecipient) -> Binding<LetterRecipient> {
+        let desk = model.letters
+        return Binding {
+            desk.draft.recipients.first { $0.id == recipient.id } ?? recipient
+        } set: { new in
+            guard let index = desk.draft.recipients.firstIndex(where: { $0.id == recipient.id }) else { return }
+            desk.draft.recipients[index] = new
         }
     }
 
