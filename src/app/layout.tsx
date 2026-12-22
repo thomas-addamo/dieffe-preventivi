@@ -6,17 +6,10 @@ import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/shared/ThemeProvider";
 import { SplashScreen } from "@/components/shared/SplashScreen";
 
-// Font dell'app (DF-021): Dieffe Sans = Host Grotesk rinominato, Dieffe Serif =
-// Crimson Pro rinominato, entrambi SIL OFL 1.1 (licenza in ./fonts/OFL.txt).
-// Variabili, quindi un solo file per tutti i pesi. I PDF usano i loro font.
-const dieffeSans = localFont({
-  src: "./fonts/DieffeSans.woff2",
-  weight: "300 800",
-  variable: "--font-dieffe-sans",
-  display: "swap",
-  fallback: ["system-ui", "-apple-system", "Segoe UI", "sans-serif"],
-});
-
+// Font dell'app (DF-021): i testi usano il font di sistema (SF Pro su Mac e iPhone,
+// vedi --font-sans in globals.css); solo i titoli hanno un font caricato, Dieffe
+// Serif = Crimson Pro rinominato, SIL OFL 1.1 (licenza in ./fonts/OFL.txt).
+// Variabile, quindi un solo file per tutti i pesi. I PDF usano i loro font.
 const dieffeSerif = localFont({
   src: "./fonts/DieffeSerif.woff2",
   weight: "200 900",
@@ -74,7 +67,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||((!t||t==='system')&&window.matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}})()` }} />
       </head>
       <body
-        className={`${dieffeSans.variable} ${dieffeSerif.variable} ${jetbrainsMono.variable} h-full antialiased`}
+        className={`${dieffeSerif.variable} ${jetbrainsMono.variable} h-full antialiased`}
       >
         <ThemeProvider>
           <SplashScreen />

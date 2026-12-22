@@ -99,7 +99,7 @@ struct WhatsNewView: View {
                 VStack(spacing: 36) {
                     VStack(spacing: 10) {
                         Text("Novità di\nDieffe Preventivi")
-                            .font(.dfSerif(.largeTitle))
+                            .font(.dfSerif(size: 34))
                             .multilineTextAlignment(.center)
                         Text("Versione \(entry.version) · \(entry.headline)")
                             .font(.df(.subheadline))

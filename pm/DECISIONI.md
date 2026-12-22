@@ -4,6 +4,7 @@
 > Prima di proporre qualcosa, controlla che non contraddica una decisione: se serve cambiarla, chiedilo all'utente e aggiungi la decisione nuova (non cancellare la vecchia: barrala con ~~…~~ e scrivi da quando non vale più).
 
 ## Dal 2026-12-12 (project management)
+- 2026-12-22 — DF-021, decisione di Thomas: **via Dieffe Sans, i testi tornano in SF Pro** (font di sistema) su sito, app Mac e iPhone, cifre comprese. **Dieffe Serif resta com'è**, solo nei titoli. Sostituisce le decisioni su Dieffe Sans qui sotto: non riproporlo.
 - 2026-12-12 — DF-021, correzione di Thomas: **Dieffe Serif solo nei titoli** (titoli delle pagine, titoli grandi delle barre su iPhone, nome del cantiere/cliente nella scheda). **Le cifre restano in Dieffe Sans**, anche quelle grandi. Sostituisce la parte «cifre grandi isolate» della decisione DF-020 qui sotto.
 - 2026-12-12 — DF-020: app Mac in **stile B · Ibrido**, con **pagine a tutta finestra** come nell'app di Claude (niente pannello staccato col trasparente intorno); barra laterale trasparente come nel mockup, con il **logo Dieffe** in cima sotto i semafori. Mockup: `pm/schede/allegati/DF-020/mockup.html` (DF-022).
 - 2026-12-12 — DF-020: **l'editor del preventivo e la sua impaginazione restano come oggi**; le tabelle dei preventivi non si stravolgono (cambia al massimo il font) (DF-022).

@@ -43,6 +43,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.16.1",
+    date: "2026-12-22",
+    headline: "Torna SF Pro",
+    highlights: [
+      {
+        icon: "format",
+        title: "Testi in SF Pro",
+        description: "Testi, menu e cifre tornano nel carattere di sistema su sito, app Mac e iPhone. I titoli restano in Dieffe Serif e i PDF non cambiano.",
+      },
+    ],
+  },
+  {
     version: "4.16.0",
     date: "2026-12-12",
     headline: "App Mac più nativa",

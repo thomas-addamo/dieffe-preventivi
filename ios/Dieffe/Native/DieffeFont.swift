@@ -1,73 +1,39 @@
 import SwiftUI
 import UIKit
 
-/// Font dell'app (DF-021): Dieffe Sans = Host Grotesk rinominato, Dieffe Serif =
-/// Crimson Pro rinominato, SIL OFL 1.1 (licenza in Resources/Fonts/OFL.txt).
-/// Dieffe Sans per tutto il testo, cifre comprese; Dieffe Serif solo per i titoli
-/// (decisione di Thomas del 2026-12-12: le cifre restano in Sans). Seguono Dynamic Type come i font di sistema.
+/// Font dell'app (DF-021): SF Pro (il font di sistema) per tutto il testo, cifre
+/// comprese; Dieffe Serif = Crimson Pro rinominato, SIL OFL 1.1 (licenza in
+/// Resources/Fonts/OFL.txt), solo per i titoli. Seguono Dynamic Type.
 enum DieffeFont {
-    static let sans = "Dieffe Sans"
     static let serif = "Dieffe Serif"
 
-    /// Corpo di ogni stile di testo alla dimensione «Grande» di Dynamic Type.
-    /// I testi piccoli sono 1 punto più grandi di quelli di sistema: Dieffe Sans
-    /// ha la x più bassa di SF e senza questo aiuto si legge male (2026-12-12).
-    static func size(_ style: Font.TextStyle) -> CGFloat {
-        switch style {
-        case .largeTitle: 34
-        case .title: 28
-        case .title2: 22
-        case .title3: 20
-        case .headline, .body: 17
-        case .callout: 16.5
-        case .subheadline: 16
-        case .footnote: 14
-        case .caption: 13
-        case .caption2: 12
-        @unknown default: 17
-        }
-    }
-
-    /// Barre di navigazione: titolo grande in Dieffe Serif, titolo piccolo in Dieffe Sans.
+    /// Barre di navigazione: titolo grande in Dieffe Serif, titolo piccolo di sistema.
     static func applyAppearance() {
-        UIFont.useDieffeForSystemText()
         let large = UIFontMetrics(forTextStyle: .largeTitle)
             .scaledFont(for: UIFont(name: "DieffeSerif-Medium", size: 36) ?? .preferredFont(forTextStyle: .largeTitle))
-        let inline = UIFontMetrics(forTextStyle: .headline)
-            .scaledFont(for: UIFont(name: "DieffeSans-SemiBold", size: 17) ?? .preferredFont(forTextStyle: .headline))
         // Su iOS 26 le barre leggono solo UINavigationBarAppearance: sfondo
         // trasparente come quello di sistema (il vetro lo fa la barra stessa).
         let appearance = UINavigationBarAppearance()
         appearance.configureWithTransparentBackground()
         appearance.largeTitleTextAttributes = [.font: large]
-        appearance.titleTextAttributes = [.font: inline]
         let bar = UINavigationBar.appearance()
         bar.standardAppearance = appearance
         bar.scrollEdgeAppearance = appearance
         bar.compactAppearance = appearance
         bar.largeTitleTextAttributes = [.font: large]
-        bar.titleTextAttributes = [.font: inline]
     }
 }
 
 extension Font {
-    /// Dieffe Sans nello stile di testo indicato (al posto di `.body`, `.caption`…).
-    static func df(_ style: Font.TextStyle) -> Font {
-        let font = Font.custom(DieffeFont.sans, size: DieffeFont.size(style), relativeTo: style)
-        return style == .headline ? font.weight(.semibold) : font
+    /// SF Pro nello stile di testo indicato, con le misure di sistema.
+    static func df(_ style: Font.TextStyle) -> Font { .system(style) }
+
+    /// SF Pro a una dimensione fissa che segue Dynamic Type.
+    static func df(size: CGFloat, weight: Font.Weight = .regular) -> Font {
+        .system(size: UIFontMetrics(forTextStyle: .body).scaledValue(for: size), weight: weight)
     }
 
-    /// Dieffe Sans a una dimensione fissa che segue Dynamic Type.
-    static func df(size: CGFloat, weight: Font.Weight = .regular, relativeTo style: Font.TextStyle = .body) -> Font {
-        .custom(DieffeFont.sans, size: size, relativeTo: style).weight(weight)
-    }
-
-    /// Dieffe Serif: solo titoli.
-    static func dfSerif(_ style: Font.TextStyle) -> Font {
-        .custom(DieffeFont.serif, size: DieffeFont.size(style), relativeTo: style).weight(.medium)
-    }
-
-    /// Dieffe Serif a una dimensione fissa che segue comunque Dynamic Type.
+    /// Dieffe Serif (solo titoli) a una dimensione fissa che segue Dynamic Type.
     static func dfSerif(size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle) -> Font {
         .custom(DieffeFont.serif, size: size, relativeTo: style).weight(.medium)
     }
@@ -94,7 +60,7 @@ extension View {
 
 extension View {
     /// Titolo piccolo (schede, tendine e pagine con il titolo in linea) in
-    /// Dieffe Sans. Al posto di `.dieffeTitle(_:)` + `.navigationBarTitleDisplayMode(.inline)`:
+    /// SF Pro. Al posto di `.dieffeTitle(_:)` + `.navigationBarTitleDisplayMode(.inline)`:
     /// il titolo grande in Serif lì non serve e lasciava uno spazio vuoto in alto.
     func dieffeInlineTitle(_ title: String, subtitle: String? = nil) -> some View {
         navigationTitle(title)
@@ -126,41 +92,6 @@ struct DieffeBarTitle: View {
         .lineLimit(1)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
-    }
-}
-
-/// Menu a tendina, avvisi e controlli di UIKit: iOS non permette di dare un
-/// font ai menu di SwiftUI, ma li disegna con `UIFont.preferredFont`. Qui quel
-/// metodo restituisce Dieffe Sans della stessa misura e dello stesso peso.
-extension UIFont {
-    static func useDieffeForSystemText() {
-        swap(#selector(UIFont.preferredFont(forTextStyle:compatibleWith:)),
-             #selector(UIFont.df_preferredFont(forTextStyle:compatibleWith:)))
-        swap(#selector(UIFont.preferredFont(forTextStyle:)),
-             #selector(UIFont.df_preferredFont(forTextStyle:)))
-    }
-
-    private static func swap(_ a: Selector, _ b: Selector) {
-        guard let m1 = class_getClassMethod(UIFont.self, a),
-              let m2 = class_getClassMethod(UIFont.self, b) else { return }
-        method_exchangeImplementations(m1, m2)
-    }
-
-    @objc private class func df_preferredFont(forTextStyle style: UIFont.TextStyle,
-                                              compatibleWith traits: UITraitCollection?) -> UIFont {
-        dieffe(from: df_preferredFont(forTextStyle: style, compatibleWith: traits))
-    }
-
-    @objc private class func df_preferredFont(forTextStyle style: UIFont.TextStyle) -> UIFont {
-        dieffe(from: df_preferredFont(forTextStyle: style))
-    }
-
-    private static func dieffe(from system: UIFont) -> UIFont {
-        let weight = (system.fontDescriptor.object(forKey: .traits) as? [UIFontDescriptor.TraitKey: Any])?[.weight] as? CGFloat ?? 0
-        let bold = system.fontDescriptor.symbolicTraits.contains(.traitBold)
-        let name = bold || weight >= 0.3 ? "DieffeSans-SemiBold"
-            : weight >= 0.2 ? "DieffeSans-Medium" : "DieffeSans-Regular"
-        return UIFont(name: name, size: system.pointSize) ?? system
     }
 }
 

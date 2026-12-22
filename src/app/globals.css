@@ -144,14 +144,17 @@
   --shadow-float: 0 -1px 3px rgb(16 24 40 / 0.04), 0 -8px 30px rgb(16 24 40 / 0.10);
   --shadow-fab: 0 4px 12px rgb(30 64 175 / 0.30), 0 2px 4px rgb(30 64 175 / 0.20);
 
-  /* Testi piccoli un po' più grandi di Tailwind (DF-021, 2026-12-12): con
-     Dieffe Sans 12 e 14 px si leggevano male, soprattutto nell'editor. */
+  /* Testi piccoli un po' più grandi di Tailwind (DF-021, 2026-12-12): 12 e
+     14 px si leggevano male, soprattutto nell'editor. */
   --text-xs: 0.8125rem;            /* 13px (era 12) */
   --text-xs--line-height: 1.35;
   --text-sm: 0.90625rem;           /* 14,5px (era 14) */
   --text-sm--line-height: 1.45;
 
-  --font-sans: var(--font-dieffe-sans);
+  /* SF Pro su Mac e iPhone, Segoe UI su Windows, Roboto su Android: Apple non
+     permette di caricare SF Pro da un sito, quindi si usa quello del dispositivo. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text",
+    "Segoe UI", system-ui, sans-serif;
   --font-serif: var(--font-dieffe-serif);
   --font-mono: var(--font-jetbrains-mono);
 }
@@ -163,12 +166,13 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-dieffe-sans, system-ui, sans-serif);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text",
+    "Segoe UI", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* Dieffe Serif (DF-021): solo titoli delle pagine; le cifre restano in Dieffe Sans.
+/* Dieffe Serif (DF-021): solo titoli delle pagine; le cifre restano in SF Pro.
    Non usarlo in tabelle, elenchi o nell'editor del preventivo. */
 .font-display {
   font-family: var(--font-dieffe-serif, Georgia, serif);

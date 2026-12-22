@@ -745,7 +745,7 @@ export function ImpostazioniClient({
   );
 }
 
-/** Licenza dei font dell'app (DF-021): Dieffe Sans e Dieffe Serif sono SIL OFL 1.1. */
+/** Licenza del font dei titoli (DF-021): Dieffe Serif è SIL OFL 1.1. */
 function FontLicenseLink({ className }: { className?: string }) {
   return (
     <a
@@ -754,7 +754,7 @@ function FontLicenseLink({ className }: { className?: string }) {
       rel="noopener"
       className={`block text-[12px] text-muted-foreground/60 hover:text-muted-foreground ${className ?? ""}`}
     >
-      Font Dieffe Sans e Dieffe Serif · licenza OFL
+      Font Dieffe Serif · licenza OFL
     </a>
   );
 }
