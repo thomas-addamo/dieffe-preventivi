@@ -3,7 +3,7 @@
 ## Rilasci
 | Versione | Data | Cosa | Schede |
 |---|---|---|---|
-| 4.18.0 | 2026-12-22 | Annuncio di Dieffe 5 con countdown; app Electron 4.18.0 con il passaggio automatico; Dieffe 5.0.0 per Mac su GitHub (`mac-v5.0.0`). Da verificare: Electron di Thomas aggiornata alla 4.18.0 prima del 24, prima autorizzazione di Dieffe 5 | DF-032 |
+| 4.18.0 | 2026-12-22 | Annuncio di Dieffe 5 con countdown; app Electron 4.18.0 con il passaggio automatico; Dieffe 5.0.0 per Mac su GitHub (`mac-v5.0.0`). Electron di Thomas già aggiornata alla 4.18.0. Da verificare: prima autorizzazione di Dieffe 5 | DF-032 |
 | 4.17.1 | 2026-12-22 | iPhone: Impostazioni nella barra in basso, al posto del Listino (iPhone di Thomas build 213; l'altro iPhone si aggiorna da solo quando è raggiungibile) | DF-024 (parte iPhone) |
 | 4.17.0 | 2026-12-22 | Via il Listino, al suo posto le voci dei preventivi passati (sito, iPhone); voci spostate di sezione salvate bene; guida dell'IA per piattaforma | DF-031, DF-024 (solo server) |
 | 4.16.1 | 2026-12-22 | Testi in SF Pro al posto di Dieffe Sans su sito, Mac e iPhone; Dieffe Serif resta nei titoli | DF-021 |

@@ -39,7 +39,7 @@ Nessun impatto: nessuna tabella e nessuna query nuova. `/api/public/launch` risp
 
 ## 7. Cosa manca, in ordine
 1. ✅ Fatto il 2026-12-22: sito 4.18.0 su `main`, build Electron `v4.18.0`, `mac/Tools/rilascio.sh pubblica` (`mac-v5.0.0`, mai `v5.0.0`, mai «latest»). Da qui il 24 alle 12:00 parte tutto da solo.
-2. Controllare che l'app Electron di Thomas si aggiorni alla 4.18.0 **prima** del 24.
+2. ✅ Electron di Thomas aggiornata da sola alla 4.18.0 il 2026-12-22 alle 23:28.
 3. Il 24: versione 5.0.0 per sito e iPhone (con `important: true`), con un altro «Sì, pubblica».
 
 **Come si torna indietro:** spostare la data in `launch.ts` e pubblicare il sito ferma annuncio e passaggio per tutti.
