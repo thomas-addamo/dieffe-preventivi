@@ -7,10 +7,10 @@ struct PrototypeApp: App {
 
     var body: some Scene {
         // Una finestra per scheda del Mac (decisione di Thomas, PROGETTO §7.4):
-        // senza valore è la finestra normale, con l'id di un preventivo si apre
-        // su quel preventivo, in una scheda accanto.
-        WindowGroup("Dieffe", id: "main", for: String.self) { $quoteID in
-            MainWindow(quoteID: quoteID)
+        // senza valore è la finestra normale, con l'id di un preventivo o di un
+        // cantiere si apre lì, in una scheda accanto.
+        WindowGroup("Dieffe", id: "main", for: String.self) { $id in
+            MainWindow(open: id)
                 .frame(minWidth: Theme.windowMin.width, minHeight: Theme.windowMin.height)
         }
         .defaultSize(Theme.windowDefault)
@@ -24,8 +24,8 @@ struct PrototypeApp: App {
 struct MainWindow: View {
     @State private var model: AppModel
 
-    init(quoteID: String?) {
-        _model = State(initialValue: AppModel(openQuote: quoteID))
+    init(open id: String?) {
+        _model = State(initialValue: AppModel(open: id))
     }
 
     var body: some View {
@@ -107,12 +107,17 @@ struct AppCommands: Commands {
                     .keyboardShortcut(section.shortcut!)
             }
             Divider()
-            Button(model?.showsQuoteList == true ? "Torna al menu laterale" : "Elenco preventivi nel menu laterale") {
-                model?.showsQuoteList.toggle()
-            }
-            .keyboardShortcut("2", modifiers: [.command, .shift])
+            sideList(.quotes, "2")
+            sideList(.sites, "5")
             Button("Cestino") { model?.select(.cestino) }
                 .keyboardShortcut(.delete, modifiers: [.command, .shift])
         }
+    }
+
+    private func sideList(_ list: SideList, _ key: KeyEquivalent) -> some View {
+        Button(model?.sideList == list ? "Torna al menu laterale" : "\(list.label) nel menu laterale") {
+            model?.sideList = model?.sideList == list ? nil : list
+        }
+        .keyboardShortcut(key, modifiers: [.command, .shift])
     }
 }

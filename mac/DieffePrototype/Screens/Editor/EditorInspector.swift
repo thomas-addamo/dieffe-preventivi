@@ -27,7 +27,8 @@ struct EditorInspector: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .clipped()
         .safeAreaBar(edge: .top, spacing: 0) {
-            PanelTabs(tab: tab) { new in
+            GlassTabs(items: InspectorTab.allCases, selection: tab, title: \.title, label: "Pagine del pannello",
+                      help: { "\($0.title) (⌥⌘\($0.index + 1))" }) { new in
                 goesForward = new.index > tab.index
                 withAnimation(Motion.resolve(Motion.smooth, reduceMotion: reduceMotion)) { tab = new }
             }
@@ -35,53 +36,6 @@ struct EditorInspector: View {
             .padding(.top, 8)
             .padding(.bottom, 10)
         }
-    }
-}
-
-/// I tre tasti in vetro che scambiano le pagine del pannello: la pastiglia
-/// scivola sul tasto scelto. Da tastiera ⌥⌘1, ⌥⌘2, ⌥⌘3.
-private struct PanelTabs: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var scheme
-    @Namespace private var glass
-    let tab: InspectorTab
-    let select: (InspectorTab) -> Void
-    @State private var hovered: InspectorTab?
-
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(InspectorTab.allCases) { item in button(item) }
-        }
-        .padding(3)
-        .glassEffect(.regular.interactive(), in: .capsule)
-        .animation(Motion.resolve(Motion.snappy, reduceMotion: reduceMotion), value: tab)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Pagine del pannello")
-    }
-
-    private func button(_ item: InspectorTab) -> some View {
-        let isOn = item == tab
-        return Button { if !isOn { select(item) } } label: {
-            Text(item.title)
-                .font(.system(size: 13, weight: isOn ? .semibold : .regular))
-                .lineLimit(1)
-                // Al buio il blu sul blu si legge male: testo bianco su una pillola più accesa.
-                .foregroundStyle(isOn && scheme == .light ? Color.accentColor : .primary)
-                .frame(maxWidth: .infinity)
-                .frame(height: 24)
-                .background {
-                    if isOn {
-                        Capsule().fill(Color.accentColor.opacity(scheme == .light ? 0.16 : 0.55)).matchedGeometryEffect(id: "scelto", in: glass)
-                    } else if hovered == item {
-                        Capsule().fill(.primary.opacity(0.06))
-                    }
-                }
-                .contentShape(.capsule)
-        }
-        .buttonStyle(.plain)
-        .onHover { hovered = $0 ? item : hovered == item ? nil : hovered }
-        .help("\(item.title) (⌥⌘\(item.index + 1))")
-        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 
@@ -420,14 +374,11 @@ private struct SurveyPanel: View {
     }
 }
 
-private struct LogisticsRow: View {
+struct LogisticsRow: View {
     let level: SiteLogistics
     let isOn: Bool
     let action: () -> Void
     @State private var hovering = false
-
-    /// Dal verde (semplice) al rosso (serve il suolo pubblico), come sul sito.
-    private var tone: Color { [Color.green, .yellow, .orange, .red][level.id - 1] }
 
     var body: some View {
         Button(action: action) {
@@ -439,11 +390,7 @@ private struct LogisticsRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 7) {
                         Text(level.title).font(.df(.callout).weight(.medium))
-                        HStack(spacing: 2) {
-                            ForEach(1...4, id: \.self) { step in
-                                Capsule().fill(step <= level.id ? tone : Color.primary.opacity(0.12)).frame(width: 4, height: 10)
-                            }
-                        }
+                        LogisticsDots(level: level.id)
                     }
                     Text(level.detail)
                         .font(.df(.footnote))

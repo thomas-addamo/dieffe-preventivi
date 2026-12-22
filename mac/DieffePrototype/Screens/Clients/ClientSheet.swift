@@ -459,7 +459,7 @@ private struct ClientForm: View {
     }
 }
 
-private struct FieldShape: ViewModifier {
+struct FieldShape: ViewModifier {
     let isFocused: Bool
     let hasError: Bool
 

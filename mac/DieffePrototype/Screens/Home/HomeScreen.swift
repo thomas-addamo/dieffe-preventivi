@@ -123,7 +123,7 @@ struct HomeScreen: View {
                   detail: staleDrafts > 0 ? "\(staleDrafts) ferme" : nil, target: .preventivi),
             .init(symbol: "person.2.fill", color: Color(hex: 0x7C3AED), value: model.store.clients.count,
                   label: "Clienti", detail: nil, target: .clienti),
-            .init(symbol: "hammer.fill", color: Color(hex: 0xEA580C), value: SampleData.activeSites,
+            .init(symbol: "hammer.fill", color: Color(hex: 0xEA580C), value: model.store.siteEntries.filter(\.isActive).count,
                   label: "Cantieri in corso", detail: nil, target: .cantieri),
         ]
     }

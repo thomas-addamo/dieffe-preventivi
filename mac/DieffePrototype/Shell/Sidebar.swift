@@ -41,8 +41,8 @@ enum SidebarMetrics {
 /// Elenco (scorre): sezioni di lavoro · Strumenti · Recenti · Amministrazione (chiusa).
 /// In fondo (fisso): la scheda dell'utente.
 ///
-/// La freccia accanto a «Preventivi» fa scorrere via il menu e porta dentro
-/// l'elenco dei preventivi (`SidebarQuotes`). Il menu resta vivo fuori vista,
+/// La freccia accanto a «Preventivi» e a «Cantieri» fa scorrere via il menu e
+/// porta dentro il loro elenco (`SidebarQuotes`, `SidebarSites`). Il menu resta vivo fuori vista,
 /// così tornando indietro è come lo si era lasciato.
 struct Sidebar: View {
     @Environment(AppModel.self) private var model
@@ -54,7 +54,7 @@ struct Sidebar: View {
     @State private var returns = 0
 
     var body: some View {
-        let isOpen = model.showsQuoteList
+        let isOpen = model.sideList != nil
 
         ZStack {
             SidebarMenu(returns: returns)
@@ -63,15 +63,17 @@ struct Sidebar: View {
                 .allowsHitTesting(!isOpen)
                 .offset(x: isOpen && !reduceMotion ? -width : 0)
                 .opacity(isOpen && reduceMotion ? 0 : 1)
-            if isOpen {
-                SidebarQuotes {
-                    model.showsQuoteList = false
-                    returns += 1
+            if let list = model.sideList {
+                Group {
+                    switch list {
+                    case .quotes: SidebarQuotes(close: closeList)
+                    case .sites: SidebarSites(close: closeList)
+                    }
                 }
-                    .transition(reduceMotion ? .opacity : .move(edge: .trailing))
+                .transition(reduceMotion ? .opacity : .move(edge: .trailing))
             }
         }
-        .animation(Motion.resolve(Motion.smooth, reduceMotion: reduceMotion), value: isOpen)
+        .animation(Motion.resolve(Motion.smooth, reduceMotion: reduceMotion), value: model.sideList)
         .clipShape(ColumnClip())
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .safeAreaBar(edge: .bottom, spacing: 0) { SidebarBottom() }
@@ -91,6 +93,11 @@ struct Sidebar: View {
             if !Task.isCancelled { model.openQuote(id) }
         }
     }
+
+    private func closeList() {
+        model.sideList = nil
+        returns += 1
+    }
 }
 
 /// Taglia ai lati (chi scorre non esce sulla pagina), non sopra e sotto, dove
@@ -109,8 +116,13 @@ private struct SidebarMenu: View {
     @AppStorage("sidebar.recentsExpanded") private var recentsExpanded = true
     @AppStorage("sidebar.adminExpanded") private var adminExpanded = false
 
+    private var selected: SidebarItem? {
+        if case .site = model.selection { .section(.cantieri) } else { model.selection }
+    }
+
     var body: some View {
-        let selection = Binding { model.selection } set: { item in
+        // Dentro un cantiere resta accesa la voce «Cantieri».
+        let selection = Binding { selected } set: { item in
             pick = .init(field: true)
             model.selection = item
         }
@@ -161,8 +173,8 @@ private struct SidebarMenu: View {
             focus = true
         }
         .onKeyPress(.rightArrow) {
-            guard model.selection == .section(.preventivi) else { return .ignored }
-            model.showsQuoteList = true
+            guard case .section(let section) = selected, let list = SideList(section) else { return .ignored }
+            model.sideList = list
             return .handled
         }
     }
@@ -172,9 +184,15 @@ private struct SidebarMenu: View {
         ForEach(AppSection.allCases.filter { $0.group == group }) { section in
             SectionRow(section: section,
                        badge: model.badge(for: section),
-                       isSelected: model.selection == .section(section),
-                       openList: section == .preventivi ? { model.showsQuoteList = true } : nil)
+                       isSelected: selected == .section(section),
+                       list: SideList(section)) { model.sideList = $0 }
                 .tag(SidebarItem.section(section))
+                // La voce è già accesa: il Mac non avvisa del clic, ma deve riportare all'elenco.
+                .simultaneousGesture(TapGesture().onEnded {
+                    guard section == .cantieri, case .site = model.selection else { return }
+                    // Dopo la freccia: se il clic era suo si apre solo l'elenco e il cantiere resta lì.
+                    Task { if model.sideList == nil { model.select(.cantieri) } }
+                })
         }
     }
 }
@@ -216,14 +234,15 @@ private struct SectionRow: View {
     let badge: Int
     let isSelected: Bool
     /// Se c'è, a destra compare la freccia che apre l'elenco.
-    var openList: (() -> Void)?
+    let list: SideList?
+    let open: (SideList) -> Void
 
     var body: some View {
         HStack(spacing: SidebarMetrics.iconTextSpacing) {
             SidebarIcon(symbol: section.symbol, isSelected: isSelected)
             Text(section.title)
                 .lineLimit(1)
-            if let openList {
+            if let list {
                 // Qui il numero lo mettiamo noi: quello di sistema starebbe
                 // sempre in fondo, dopo la freccia.
                 Spacer(minLength: 0)
@@ -234,24 +253,25 @@ private struct SectionRow: View {
                             .monospacedDigit()
                             .foregroundStyle(.secondary)
                     }
-                    ListArrow(action: openList)
+                    ListArrow(help: "\(list.label) (\(list.shortcut))") { open(list) }
                 }
                 .padding(.trailing, -6)
             }
         }
-        .badge(openList == nil ? badge : 0)
+        .badge(list == nil ? badge : 0)
         .help(section.shortcut.map { "\(section.title) (⌘\($0.character))" } ?? section.title)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(section.title)
         .accessibilityValue(badge > 0 ? "\(badge)" : "")
         .accessibilityActions {
-            if let openList { Button("Mostra elenco preventivi", action: openList) }
+            if let list { Button("Mostra \(list.label.lowercased())") { open(list) } }
         }
     }
 }
 
 /// Freccia in un quadratino che si accende al passaggio del puntatore.
 private struct ListArrow: View {
+    let help: String
     let action: () -> Void
     @State private var hovering = false
 
@@ -267,7 +287,7 @@ private struct ListArrow: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .animation(Motion.reduced, value: hovering)
-        .help("Elenco preventivi (⇧⌘2)")
+        .help(help)
     }
 }
 

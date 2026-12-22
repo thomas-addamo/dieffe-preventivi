@@ -16,6 +16,8 @@ struct RootView: View {
                     if case .quote(let id) = model.selection, let editor = model.store.editor(for: id) {
                         // L'editor ha la sua barra (indietro, stato, azioni, pannello).
                         QuoteEditorScreen(model: editor)
+                    } else if case .site(let id) = model.selection, model.store.siteEntry(id) != nil {
+                        SiteScreen(id: id)
                     } else {
                         SectionScreen(item: model.selection ?? .section(.home))
                     }
@@ -24,7 +26,7 @@ struct RootView: View {
             }
         }
         .navigationSplitViewStyle(.balanced)
-        .onChange(of: model.showsQuoteList) { _, shows in if shows, columns == .detailOnly { columns = .all } }
+        .onChange(of: model.sideList) { _, list in if list != nil, columns == .detailOnly { columns = .all } }
         .searchable(text: $model.searchText, placement: .toolbar, prompt: "Cerca preventivi, clienti, cantieri")
         .sheet(isPresented: $model.showNewQuote) { NewQuotePlaceholder() }
         .sheet(isPresented: $model.showNewExtra) { NewExtraSheet() }
@@ -68,6 +70,8 @@ struct SectionScreen: View {
             ExtrasScreen()
         } else if item == .section(.clienti) {
             ClientsScreen()
+        } else if section == .cantieri {
+            SitesScreen()
         } else {
             // Le altre schermate arrivano nei passi successivi del prototipo.
             ComingSoonView(title: title, symbol: item == .section(section) ? section.symbol : "doc.text")

@@ -31,7 +31,7 @@ struct QuoteEditorScreen: View {
                 .onScrollPhaseChange { _, phase in HoverGate.shared.isScrolling = phase != .idle }
                 .scrollEdgeEffectStyle(.soft, for: .top)
                 .safeAreaBar(edge: .top, spacing: 0) { notices }
-                .overlay(alignment: .bottom) { toast }
+                .toast($ui.toast)
                 .onChange(of: ui.pendingFocus) { _, target in
                     guard let target else { return }
                     ui.pendingFocus = nil
@@ -182,24 +182,6 @@ struct QuoteEditorScreen: View {
 
     // MARK: Messaggio breve
 
-    @ViewBuilder
-    private var toast: some View {
-        if let text = ui.toast {
-            Text(text)
-                .font(.df(.callout).weight(.medium))
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .glassEffect(.regular, in: .capsule)
-                .padding(.bottom, 20)
-                .transition(.opacity.combined(with: .move(edge: .bottom)))
-                .task(id: text) {
-                    try? await Task.sleep(for: .seconds(2.6))
-                    guard !Task.isCancelled else { return }
-                    withAnimation(Motion.smooth) { ui.toast = nil }
-                }
-        }
-    }
-
     private func say(_ text: String) {
         withAnimation(Motion.resolve(Motion.glass, reduceMotion: reduceMotion)) { ui.toast = text }
     }
@@ -239,7 +221,7 @@ struct QuoteEditorScreen: View {
             Button("Sopralluogo", systemImage: "list.clipboard") { open(.survey) }
                 .help("Note, foto e logistica del sopralluogo")
             Button("Cantiere", systemImage: "hammer") {
-                if quote.status == .draft { say("Il cantiere si crea quando il preventivo viene inviato") } else { app.select(.cantieri) }
+                if quote.status == .draft { say("Il cantiere si crea quando il preventivo viene inviato") } else { app.openSite(ofQuote: quote.id) }
             }
             .help("Vai al cantiere")
             Menu("Altre azioni", systemImage: "ellipsis") {

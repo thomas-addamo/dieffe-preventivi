@@ -62,13 +62,12 @@ enum SampleData {
     static let recentIDs = ["q1", "q3", "q2", "q5", "q8"]
 
     static let trashCount = 2
-    static let activeSites = 4
 
     /// Il riassunto del giorno dell'assistente (sul server: `/api/ai/briefing`).
     static let briefing = """
     Due preventivi aspettano risposta da più di una settimana: il più grande è la facciata \
     del Condominio Le Querce (64 mila €). La bozza del bagno Bianchi è pronta da inviare. \
-    In cantiere, la consegna del cappotto di Villa Ferri è prevista per giovedì.
+    In cantiere, la consegna dei radiatori di Villa Ferri è prevista per giovedì.
     """
     static let unreadNotifications = 3
 }

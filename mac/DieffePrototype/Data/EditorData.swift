@@ -252,7 +252,8 @@ enum SampleQuotes {
         return EditorQuote(
             id: summary.id, code: summary.code, title: summary.title, status: summary.status,
             clientName: summary.clientName,
-            siteAddress: isBathroom ? "Via Garibaldi 14, Torino (TO)" : "Corso Francia 88, Rivoli (TO)",
+            siteAddress: isBathroom ? "Via Garibaldi 14, Torino (TO)"
+                : SampleClients.all.first { $0.name == summary.clientName }?.address ?? "Corso Francia 88, 10098 Rivoli (TO)",
             validUntil: summary.status == .draft ? nil : Calendar.current.date(byAdding: .day, value: 30, to: summary.createdAt),
             vatRate: 10, discountType: nil, discountValue: 0,
             notes: isNewExtra ? "" : "Possibilità di portare in detrazione la spesa al 50% in 10 anni.\nNon sono compresi piastrelle, sanitari e rubinetteria, scelti dal cliente.",

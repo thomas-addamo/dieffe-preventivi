@@ -32,7 +32,12 @@ struct SidebarQuotes: View {
             .font(.df(.body))
             .focused($focus, equals: .list)
             .overlay { if groups.isEmpty { empty } }
-            .safeAreaBar(edge: .top, spacing: 0) { top(groups) }
+            .safeAreaBar(edge: .top, spacing: 0) {
+                SideListTop(title: "Preventivi", count: groups.count, prompt: "Cerca preventivo", search: $search,
+                            focus: $focus, field: .search, close: close,
+                            submit: { if let first = groups.first { choose(.quote(first.id), from: .search) } },
+                            moveDown: { focus = .list })
+            }
             .modifier(KeepsFocus(focus: $focus, pick: pick))
             .onKeyPress(.leftArrow) { focus == .list ? leave() : .ignored }
             .onExitCommand { if search.isEmpty { close() } else { search = "" } }
@@ -42,60 +47,6 @@ struct SidebarQuotes: View {
                 focus = .list
             }
         }
-    }
-
-    // MARK: In cima
-
-    private func top(_ groups: [QuoteGroup]) -> some View {
-        VStack(spacing: 6) {
-            SidebarActionRow(help: "Torna al menu (Esc)", action: close) {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.secondary)
-            } title: {
-                Text("Preventivi").font(.df(.body).weight(.semibold))
-            } trailing: {
-                Text(groups.count, format: .number)
-                    .font(.df(.callout))
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
-            }
-            .accessibilityLabel("Torna al menu")
-            field(groups)
-        }
-        .padding(.top, 2)
-        .padding(.bottom, 8)
-    }
-
-    private func field(_ groups: [QuoteGroup]) -> some View {
-        HStack(spacing: SidebarMetrics.iconTextSpacing) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 12.5))
-                .foregroundStyle(.secondary)
-                .frame(width: SidebarMetrics.iconColumn)
-                .accessibilityHidden(true)
-            TextField("Cerca preventivo", text: $search)
-                .textFieldStyle(.plain)
-                .font(.df(.callout))
-                .focused($focus, equals: .search)
-                .onSubmit { if let first = groups.first { choose(.quote(first.id), from: .search) } }
-                .onKeyPress(.downArrow) { focus = .list; return .handled }
-            if !search.isEmpty {
-                Button { search = "" } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
-                }
-                .buttonStyle(.plain)
-                .help("Cancella la ricerca")
-                .accessibilityLabel("Cancella la ricerca")
-            }
-        }
-        .padding(.leading, SidebarMetrics.iconLeading - SidebarMetrics.highlightInset)
-        .padding(.trailing, 8)
-        .frame(height: 30)
-        .background(.primary.opacity(0.06), in: .rect(cornerRadius: SidebarMetrics.highlightRadius))
-        .contentShape(.rect)
-        .onTapGesture { focus = .search }
-        .padding(.horizontal, SidebarMetrics.highlightInset)
     }
 
     private var empty: some View {
@@ -131,6 +82,71 @@ struct SidebarQuotes: View {
     private func leave() -> KeyPress.Result {
         close()
         return .handled
+    }
+}
+
+/// La testa degli elenchi laterali: «‹ Preventivi», quanti sono, la ricerca.
+struct SideListTop<Field: Hashable>: View {
+    let title: String
+    let count: Int
+    let prompt: String
+    @Binding var search: String
+    let focus: FocusState<Field?>.Binding
+    let field: Field
+    let close: () -> Void
+    let submit: () -> Void
+    let moveDown: () -> Void
+
+    var body: some View {
+        VStack(spacing: 6) {
+            SidebarActionRow(help: "Torna al menu (Esc)", action: close) {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.secondary)
+            } title: {
+                Text(title).font(.df(.body).weight(.semibold))
+            } trailing: {
+                Text(count, format: .number)
+                    .font(.df(.callout))
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+            }
+            .accessibilityLabel("Torna al menu")
+            searchField
+        }
+        .padding(.top, 2)
+        .padding(.bottom, 8)
+    }
+
+    private var searchField: some View {
+        HStack(spacing: SidebarMetrics.iconTextSpacing) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 12.5))
+                .foregroundStyle(.secondary)
+                .frame(width: SidebarMetrics.iconColumn)
+                .accessibilityHidden(true)
+            TextField(prompt, text: $search)
+                .textFieldStyle(.plain)
+                .font(.df(.callout))
+                .focused(focus, equals: field)
+                .onSubmit(submit)
+                .onKeyPress(.downArrow) { moveDown(); return .handled }
+            if !search.isEmpty {
+                Button { search = "" } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
+                }
+                .buttonStyle(.plain)
+                .help("Cancella la ricerca")
+                .accessibilityLabel("Cancella la ricerca")
+            }
+        }
+        .padding(.leading, SidebarMetrics.iconLeading - SidebarMetrics.highlightInset)
+        .padding(.trailing, 8)
+        .frame(height: 30)
+        .background(.primary.opacity(0.06), in: .rect(cornerRadius: SidebarMetrics.highlightRadius))
+        .contentShape(.rect)
+        .onTapGesture { focus.wrappedValue = field }
+        .padding(.horizontal, SidebarMetrics.highlightInset)
     }
 }
 

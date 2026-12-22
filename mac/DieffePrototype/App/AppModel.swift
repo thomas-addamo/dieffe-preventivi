@@ -85,13 +85,31 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
 enum SidebarItem: Hashable {
     case section(AppSection)
     case quote(String)
+    case site(String)
 
     var section: AppSection {
         switch self {
         case .section(let section): section
         case .quote: .preventivi
+        case .site: .cantieri
         }
     }
+}
+
+/// Gli elenchi che possono prendere il posto del menu nella barra laterale.
+enum SideList: String {
+    case quotes, sites
+
+    init?(_ section: AppSection) {
+        switch section {
+        case .preventivi: self = .quotes
+        case .cantieri: self = .sites
+        default: return nil
+        }
+    }
+
+    var label: String { self == .quotes ? "Elenco preventivi" : "Elenco cantieri" }
+    var shortcut: String { self == .quotes ? "⇧⌘2" : "⇧⌘5" }
 }
 
 /// I dati del prototipo, uno per tutta l'app: ogni finestra o scheda del Mac li
@@ -101,7 +119,10 @@ enum SidebarItem: Hashable {
 final class DataStore {
     static let shared = DataStore()
 
-    var quotes: [QuoteSummary] = SampleData.quotes
+    var quotes: [QuoteSummary] = SampleData.quotes {
+        didSet { createMissingSites() }
+    }
+    var sites: [SiteRecord] = SampleSites.all
     var clients: [ClientRecord] = SampleClients.all
     var recentIDs: [String] = SampleData.recentIDs
     var trashCount = SampleData.trashCount
@@ -161,22 +182,33 @@ final class AppModel {
     /// Un messaggio breve che l'editor mostra appena si apre.
     var editorMessage: String?
     var showNotifications = false
-    /// L'elenco dei preventivi al posto del menu nella barra laterale.
-    var showsQuoteList = false
+    /// L'elenco (preventivi o cantieri) al posto del menu nella barra laterale.
+    var sideList: SideList?
+    /// La linguetta della pagina del cantiere.
+    var siteTab: SiteTab = .progress
+    /// Un messaggio breve che la pagina Cantieri mostra appena si apre.
+    var sitesMessage: String?
     /// Cresce ogni volta che si lascia questa scheda del Mac per un'altra.
     var tabExits = 0
     var isAdmin = true
     var userName = "Thomas Addamo"
     var userRole = "Amministratore"
 
-    init(store: DataStore = .shared, openQuote quoteID: String? = nil) {
+    /// `id` è un preventivo o un cantiere da aprire in una scheda sua.
+    init(store: DataStore = .shared, open id: String? = nil) {
         self.store = store
-        if let quoteID {
-            selection = .quote(quoteID)
+        if let id {
+            selection = store.sites.contains { $0.id == id } ? .site(id) : .quote(id)
             return
         }
-        // Per gli screenshot: -DieffeSection preventivi · -DieffeQuote q1 · -DieffeQuoteList YES
-        showsQuoteList = UserDefaults.standard.bool(forKey: "DieffeQuoteList")
+        // Per gli screenshot: -DieffeSection preventivi · -DieffeQuote q1 · -DieffeSite q11 ·
+        // -DieffeSiteTab sal · -DieffeSideList quotes|sites
+        sideList = UserDefaults.standard.string(forKey: "DieffeSideList").flatMap(SideList.init(rawValue:))
+        if let id = UserDefaults.standard.string(forKey: "DieffeSite").map(DataStore.siteID(for:)),
+           store.sites.contains(where: { $0.id == id }) {
+            selection = .site(id)
+            siteTab = UserDefaults.standard.string(forKey: "DieffeSiteTab").flatMap(SiteTab.init(rawValue:)) ?? .progress
+        }
         if let raw = UserDefaults.standard.string(forKey: "DieffeSection"), let section = AppSection(rawValue: raw) {
             selection = .section(section)
         }
@@ -255,6 +287,16 @@ final class AppModel {
         clientSheet = .init(start: .new)
     }
 
+    func openSite(_ id: String, tab: SiteTab = .progress) {
+        siteTab = tab
+        selection = .site(id)
+    }
+
+    /// Dal preventivo (o da un suo extra) al cantiere.
+    func openSite(ofQuote id: String) {
+        openSite(DataStore.siteID(for: quote(id)?.parentID ?? id))
+    }
+
     func extras(of id: String) -> [QuoteSummary] {
         quotes.filter { $0.parentID == id }.sorted { $0.code < $1.code }
     }
@@ -323,6 +365,11 @@ final class AppModel {
             guard !store.clients.isEmpty else { return "" }
             return Format.count(linked.count, "preventivo collegato", "preventivi collegati")
                 + " · \(Format.currencyWhole(accepted)) accettati"
+        case .cantieri:
+            let sites = store.siteEntries
+            guard !sites.isEmpty else { return "" }
+            return Format.count(sites.filter(\.isActive).count, "attivo", "attivi")
+                + " · \(sites.filter { $0.isPending }.count) in attesa di accettazione"
         case .cestino: return "\(Format.count(trashCount, "elemento", "elementi")) · si svuota dopo 30 giorni"
         default: return ""
         }

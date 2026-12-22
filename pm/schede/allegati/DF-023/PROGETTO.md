@@ -295,9 +295,25 @@ Provata nel prototipo il 2026-12-22. Impianto di oggi (`ClientiClient.tsx`), non
 - API: `/api/clients`, `/api/clients/[id]`.
 
 ### 7.7 Cantieri
-- **Mappa di Apple a tutta finestra** che continua sotto la barra laterale (`backgroundExtensionEffect`), con i cantieri come segnaposto colorati per avanzamento; sopra, pannelli di **vetro chiaro**: panoramica (da fatturare, in corso, ritardi) ed elenco.
-- **Pagina del cantiere**: titolo serif, avanzamento ad anello animato, schede a segmenti (`Picker` stile `.tabs`, novità macOS 27): **Fasi** (spunte con molla), **SAL** (fatturato/incassato, cifre che scorrono), **Calendario** (eventi, analisi del ritardo con grafico Swift Charts), **Diario** e consigli IA con meteo, **Documenti** (Quick Look, trascina file dal Finder per caricarli), **Foto** (griglia, anteprima grande con `matchedGeometryEffect`).
-- Concludi lavori / Riapri con conferma nativa.
+Disposizione di oggi, non mappa a tutta finestra (scelta di Thomas: «come è sempre stato»). Fatta nel prototipo il 2026-12-22.
+
+**Elenco**
+- Quattro numeri senza card (da fatturare adesso, lavori in corso, fatturato con barra, cantieri in ritardo), poi **mappa di Apple** con i segnaposto colorati e la percentuale; accanto «Prossimi 7 giorni» (i primi 4, poi «Tutti») e i due consigli dell'IA più urgenti.
+- Filtri Attivi · In attesa · Tutti · Archivio ed elenco a tutta larghezza. Un clic mostra il cantiere sulla mappa con il suo riquadro di vetro; doppio clic, Invio o la freccia lo aprono. Mentre si cerca restano solo i risultati.
+- La rotella sopra la mappa scorre la pagina; per lo zoom ci sono + e −. Il marchio di Mappe resta sempre scoperto.
+- Nessun «Nuovo cantiere»: nascono da soli con il preventivo inviato.
+
+**Barra laterale**: la freccia accanto a «Cantieri» (⇧⌘5) fa scorrere l'elenco dei cantieri, come per i preventivi: Dashboard, ricerca, attivi con percentuale e barra, puntino arancio se c'è un SAL da fatturare, «In attesa» richiudibile.
+
+**Pagina del cantiere**: titolo serif e stato, contatti, preventivi collegati, logistica (la stessa del Sopralluogo), quattro numeri, linguette in vetro basse. Si apre sempre su Avanzamento.
+- **Avanzamento**: fasi da spuntare e da trascinare (le date si ricalcolano), nota, durata e peso; finite tutte, propone di concludere.
+- **SAL e fatture**: raggiunto, fatturato, incassato, numero fattura; avviso se le percentuali non fanno 100.
+- **Calendario**: mese con fasi ed eventi, analisi del ritardo, «E se sforassimo di…», grafico programma e reale.
+- **Note e consigli**: diario (con le note del sopralluogo), consigli e meteo se ci sono lavori all'aperto.
+- **Foto** e **Documenti**: pulsante o trascinamento dal Finder, foto grande con frecce, anteprima dei PDF.
+- In attesa: niente fasi né numeri. In archivio: sola lettura, con Riapri ed Elimina (solo amministratore).
+- «Tempi e costi» e «Concludi lavori» (conferma nativa, avvisa dei SAL non fatturati).
+
 - Riuso: `SiteDetailView.swift`, `SiteSections.swift`, `SitePhotos.swift`, `SiteDocuments.swift`, `SiteModels.swift`.
 - API: `/api/sites/*`.
 
