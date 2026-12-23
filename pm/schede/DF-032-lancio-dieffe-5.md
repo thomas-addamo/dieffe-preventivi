@@ -48,7 +48,7 @@ Prove del 2026-12-23 (4.19.0), sulla copia, nel simulatore e su copie dell'app M
 - [ ] animazioni su un iPhone vero
 
 ## 7. Cosa manca, in ordine
-0. Con un «Sì, pubblica»: 4.19.0 su `main`, iPhone, e `Dieffe-mac.zip` sostituito in `mac-v5.0.0` (`gh release upload mac-v5.0.0 … --clobber`; nessuno l'ha ancora scaricato). Electron non si ripubblica. **Va fatto prima delle 12:00 del 24.**
+0. ✅ Fatto il 2026-12-23: 4.19.0 su `main` e `Dieffe-mac.zip` sostituito in `mac-v5.0.0` (`gh release upload … --clobber`), riscaricato e controllato. Electron non ripubblicata: prende tutto dal sito.
 1. ✅ Fatto il 2026-12-22: sito 4.18.0 su `main`, build Electron `v4.18.0`, `mac/Tools/rilascio.sh pubblica` (`mac-v5.0.0`, mai `v5.0.0`, mai «latest»). Da qui il 24 alle 12:00 parte tutto da solo.
 2. ✅ Electron di Thomas aggiornata da sola alla 4.18.0 il 2026-12-22 alle 23:28.
 3. Il 24: versione 5.0.0 per sito e iPhone (con `important: true`), con un altro «Sì, pubblica».
