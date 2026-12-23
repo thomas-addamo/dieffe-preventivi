@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { create } from "zustand";
+import { LAUNCH_AT } from "@/lib/launch";
 import type { DesktopHandoffStatus } from "@/types/electron";
 
 // Annuncio di Dieffe 5 (DF-032): cosa si vede adesso a pagina intera.
@@ -20,6 +21,20 @@ export const useLaunchStore = create<{
   open: (view) => set({ view }),
   setHandoff: (handoff) => set({ handoff }),
 }));
+
+const isBefore = () => Date.now() < LAUNCH_AT;
+const onLaunch = (changed: () => void) => {
+  const left = LAUNCH_AT - Date.now();
+  if (left <= 0) return () => {};
+  // I timer del browser arrivano a 24 giorni: oltre, si ricontrolla lì.
+  const timer = setTimeout(changed, Math.min(left + 50, 2 ** 31 - 1));
+  return () => clearTimeout(timer);
+};
+
+/** Manca ancora all'uscita? Vale anche sul server, così la pagina non cambia colore aprendosi. */
+export function useBeforeLaunch(): boolean {
+  return useSyncExternalStore(onLaunch, isBefore, isBefore);
+}
 
 /** L'ora, aggiornata ogni secondo; null sul server e al primo disegno. */
 export function useNow(active = true): number | null {

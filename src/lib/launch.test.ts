@@ -21,7 +21,7 @@ test("il conto alla rovescia arriva a zero e non va sotto", () => {
   assert.equal(shortCountdown(at + 5000, at), "00:00:00");
 });
 
-test("la pagina intera compare all'apertura, non due volte di fila né dopo l'uscita", () => {
+test("l'annuncio compare a ogni apertura, non ricaricando la pagina né dopo l'uscita", () => {
   const now = at - 86400_000;
   assert.equal(shouldOpenShow(now, null, at), true);
   assert.equal(shouldOpenShow(now, now - 1000, at), false);

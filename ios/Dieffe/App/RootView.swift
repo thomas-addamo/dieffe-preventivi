@@ -9,6 +9,13 @@ import WebKit
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
+    private let launch = LaunchCountdown.shared
+
+    /// L'annuncio di Dieffe 5 aspetta che si sia dentro e che sopra non ci sia altro.
+    private var canShowLaunch: Bool {
+        scenePhase == .active && model.currentUser != nil && !model.needsLogin && !model.lock.isLocked
+            && model.editor == nil && model.menuPage == nil && model.survey == nil && model.whatsNew == nil
+    }
 
     var body: some View {
         @Bindable var model = model
@@ -52,7 +59,7 @@ struct RootView: View {
         .fullScreenCover(item: $model.survey, onDismiss: model.openPendingQuote) { context in
             SurveyView(context: context)
         }
-        .sheet(item: $model.whatsNew, onDismiss: { WhatsNew.markSeen() }) { entry in
+        .sheet(item: Binding(get: { launch.show == nil ? model.whatsNew : nil }, set: { model.whatsNew = $0 }), onDismiss: { WhatsNew.markSeen() }) { entry in
             WhatsNewView(entry: entry)
         }
         .sheet(isPresented: $model.showNotifications) {
@@ -75,6 +82,12 @@ struct RootView: View {
             }
         }
         .overlay {
+            if let kind = launch.show {
+                LaunchShow(kind: kind)
+                    .transition(.asymmetric(insertion: .opacity, removal: .identity))
+            }
+        }
+        .overlay {
             if model.lock.isLocked {
                 LockView()
                     .transition(.opacity)
@@ -85,6 +98,11 @@ struct RootView: View {
         }
         .animation(.easeInOut(duration: 0.25), value: model.lock.isLocked)
         .animation(.easeInOut(duration: 0.25), value: model.needsLogin)
+        .animation(.easeInOut(duration: 0.4), value: launch.show != nil)
+        .onChange(of: canShowLaunch, initial: true) { _, canShow in
+            if canShow { launch.showFirstTime() }
+        }
+        .task { await launch.refresh() }
         .onChange(of: scenePhase) { _, phase in
             model.lock.scenePhaseChanged(phase)
             if phase != .inactive { LocalNotifier.shared.scenePhaseChanged(active: phase == .active) }
