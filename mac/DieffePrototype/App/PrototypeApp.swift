@@ -27,14 +27,18 @@ struct PrototypeApp: App {
     }
 }
 
-/// L'accesso, e poi l'app: a ogni entrata le finestre ripartono da capo.
+/// L'introduzione (solo la prima volta), l'accesso, e poi l'app: a ogni entrata le
+/// finestre ripartono da capo. Sotto l'introduzione i dati si caricano lo stesso.
 struct MainWindow: View {
     let open: String?
     private let account = Account.shared
+    private let intro = Intro.shared
 
     var body: some View {
         ZStack {
-            if account.state == .ready {
+            if intro.isPlaying {
+                IntroScreen().transition(.opacity)
+            } else if account.state == .ready {
                 ReadyWindow(open: open).transition(.opacity)
             } else {
                 LoginScreen().transition(.opacity)

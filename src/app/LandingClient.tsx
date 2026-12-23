@@ -25,6 +25,7 @@ import {
 } from "@/lib/utils";
 import { APP_VERSION } from "@/lib/version";
 import { LaunchLanding } from "@/components/shared/launch/LaunchLanding";
+import { LaunchShow } from "@/components/shared/launch/LaunchShow";
 
 const GITHUB_URL = "https://github.com/thomas-addamo/dieffe-preventivi";
 const RELEASES_URL = `${GITHUB_URL}/releases/latest`;
@@ -125,6 +126,7 @@ export function LandingClient() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <LaunchShow isLanding />
       {/* ── NAVBAR ───────────────────────────────────────────────────────── */}
       <header className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">

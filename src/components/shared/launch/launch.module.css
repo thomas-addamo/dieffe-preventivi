@@ -405,6 +405,46 @@
 .landing .countdown { margin-top: 6px; }
 .landing .digits { font-size: clamp(40px, 8vw, 92px); }
 
+/* ── La Dashboard nello spazio, fino all'uscita ────────────────────────── */
+.space.space:global(.dark) {
+  --background: #0a1022;
+  --card: rgb(17 24 48 / 0.8);
+  --secondary: rgb(255 255 255 / 0.1);
+  --muted: rgb(255 255 255 / 0.1);
+  --accent: rgb(255 255 255 / 0.1);
+  --muted-foreground: #b4bccf;
+  --border: rgb(255 255 255 / 0.13);
+  --input: rgb(255 255 255 / 0.2);
+  color: var(--foreground);
+  color-scheme: dark;
+}
+.space.spacePanel:global(.dark) {
+  position: relative;
+  isolation: isolate;
+  background: #050914;
+}
+/* La barra in alto e la pagina lasciano vedere il cielo. */
+.spacePanel.spacePanel :global(.desktop-titlebar),
+.spacePanel.spacePanel main {
+  background: transparent;
+  backdrop-filter: none;
+}
+.spaceSky {
+  position: fixed; /* sul telefono scorre la pagina, il cielo resta fermo */
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: #050914;
+  animation: fade-in 0.6s ease-out both;
+}
+.spaceSky .aurora {
+  opacity: 0.62;
+  animation-duration: 40s;
+}
+@media (min-width: 1024px) {
+  .spaceSky { position: absolute; }
+}
+
 /* ── L'icona in alto ───────────────────────────────────────────────────── */
 .pill {
   display: inline-flex;

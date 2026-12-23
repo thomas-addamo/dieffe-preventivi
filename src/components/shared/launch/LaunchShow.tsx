@@ -12,30 +12,39 @@ import { LaunchDust } from "./LaunchDust";
 import { LaunchLogo } from "./LaunchLogo";
 import styles from "./launch.module.css";
 
-// Annuncio di Dieffe 5 a pagina intera (DF-032). All'apertura dura 14 secondi e
-// non si può chiudere (scelta di Thomas), poi si riduce nell'icona in alto con
-// il conto alla rovescia. Mai nell'app iPhone, né nelle pagine per i clienti.
+// Annuncio di Dieffe 5 a pagina intera (DF-032). A ogni apertura del sito e
+// dell'app Electron dura 14 secondi e non si può chiudere (scelte di Thomas), poi
+// si riduce nell'icona in alto con il conto alla rovescia. L'app iPhone ha il suo
+// (ios/Dieffe/Native/Launch); mai nelle pagine per i clienti.
 
 const SHOW_MS = 14_000;
 const SHRINK_MS = 820;
 const SEEN_KEY = "dieffe5-annuncio";
 const ARRIVED_KEY = "dieffe5-arrivata";
 
-function read(key: string): number | null {
+/** `sessionStorage` dura quanto la finestra: chiusa e riaperta, è una nuova apertura. */
+type Memory = "localStorage" | "sessionStorage";
+
+function read(key: string, memory: Memory): number | null {
   try {
-    const value = Number(localStorage.getItem(key));
+    const value = Number(window[memory].getItem(key));
     return Number.isFinite(value) && value > 0 ? value : null;
   } catch {
     return null;
   }
 }
 
-function remember(key: string) {
+function remember(key: string, memory: Memory) {
   try {
-    localStorage.setItem(key, String(Date.now()));
+    window[memory].setItem(key, String(Date.now()));
   } catch {
     // Senza memoria si rivede alla prossima apertura.
   }
+}
+
+/** Una scheda aperta da un link del sito stesso: l'app era già aperta. */
+function isOpenedFromHere(): boolean {
+  return window.history.length <= 1 && document.referrer.startsWith(`${window.location.origin}/`);
 }
 
 function visiblePill(): DOMRect | null {
@@ -46,25 +55,29 @@ function visiblePill(): DOMRect | null {
   return null;
 }
 
-export function LaunchShow() {
+/** Nella pagina di presentazione (`isLanding`) c'è solo l'annuncio: vista lì, dopo l'accesso non si ripete. */
+export function LaunchShow({ isLanding = false }: { isLanding?: boolean }) {
   const { view, open, setHandoff, handoff } = useLaunchStore();
   const { electron } = useElectron();
 
   // All'apertura: prima dell'uscita l'annuncio, dopo (una volta) «è arrivata».
   useEffect(() => {
     if (isIOSApp()) return;
+    // L'app Electron passa di qui solo per andare all'accesso.
+    if (isLanding && window.electron?.isElectron) return;
     const now = Date.now();
-    if (shouldOpenShow(now, read(SEEN_KEY))) {
-      open("opening");
-    } else if (launchPhase(now) === "out" && !read(ARRIVED_KEY)) {
-      remember(ARRIVED_KEY);
+    if (shouldOpenShow(now, read(SEEN_KEY, "sessionStorage"))) {
+      if (!isOpenedFromHere()) open("opening");
+    } else if (!isLanding && launchPhase(now) === "out" && !read(ARRIVED_KEY, "localStorage")) {
+      remember(ARRIVED_KEY, "localStorage");
       open("arrived");
     }
-  }, [open]);
+    return () => open(null);
+  }, [open, isLanding]);
 
   // Si segna come vista solo alla fine: ricaricare la pagina non la salta.
   const finish = useCallback(() => {
-    remember(SEEN_KEY);
+    remember(SEEN_KEY, "sessionStorage");
     open(null);
   }, [open]);
 

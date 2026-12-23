@@ -22,6 +22,8 @@ targets:
     platform: macOS
     sources:
       - path: DieffePrototype
+      # Il cielo e il logo dell'annuncio di Dieffe 5, per l'introduzione (App/Intro.swift).
+      - path: ../ios/Dieffe/Native/Launch/LaunchSky.swift
       # Logo: lo stesso dell'app iPhone, non una copia. L'accento del Mac è in
       # DieffePrototype/Resources/Mac.xcassets (blu più deciso nel tema scuro).
       - path: ../ios/Dieffe/Resources/Assets.xcassets

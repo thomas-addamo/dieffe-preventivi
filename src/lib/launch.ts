@@ -49,9 +49,10 @@ export function shortCountdown(now: number, at = LAUNCH_AT): string {
   return c.days ? `${c.days}g ${clock}` : clock;
 }
 
-/** L'annuncio si rivede a ogni apertura, ma non due volte nel giro di poco
- *  (altre schede del browser, pagina ricaricata). */
-export const SHOW_AGAIN_MS = 3 * 60 * 60 * 1000;
+/** L'annuncio si vede a ogni apertura dell'app e del sito. `lastSeen` vale solo per la
+ *  finestra (o scheda) aperta: ricaricare la pagina nel giro di poco non è un'apertura,
+ *  ritrovarla dopo mezz'ora (browser riaperto con le sue schede) sì. */
+export const SHOW_AGAIN_MS = 30 * 60 * 1000;
 
 export function shouldOpenShow(now: number, lastSeen: number | null, at = LAUNCH_AT): boolean {
   if (launchPhase(now, at) !== "before") return false;

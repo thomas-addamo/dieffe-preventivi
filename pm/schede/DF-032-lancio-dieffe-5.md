@@ -17,7 +17,10 @@
 
 ## 2. Annuncio
 - Data in un punto solo: `src/lib/launch.ts`. Animazione di **14 secondi**, non si chiude; poi diventa l'icona con il countdown (`src/components/shared/launch/`). Si rivede toccando l'icona (lì si può chiudere).
-- Non ricompare entro 3 ore. Se si ricarica la pagina a metà, riparte. Mai nelle pagine dei clienti né nell'app iPhone.
+- **Dalla 4.19.0** (Thomas, 2026-12-23: «visibile ogni qual volta viene aperta l'app e il sito») si vede a ogni apertura di sito ed Electron, anche nella pagina di presentazione. La memoria è `sessionStorage`: ricaricare entro 30 minuti nella stessa scheda, o aprire un link dell'app in una scheda nuova, non è un'apertura. Mai nelle pagine dei clienti.
+- **Dashboard** (sito ed Electron): sfondo spaziale fino all'uscita, sempre scuro (`SpaceBackground.tsx`, classe `space` in `AppShell`). All'ora di uscita torna normale da sola, anche a pagina aperta.
+- **iPhone** (`ios/Dieffe/Native/Launch/`): annuncio nativo la prima volta, poi il conto alla rovescia al centro in cima alla Home (toccandolo si rivede e lì si chiude). Dopo l'uscita dice «È arrivata» e **sparisce dopo 1 giorno** (richiesta di Thomas).
+- **Nuova app Mac** (`mac/…/App/Intro.swift`): introduzione di 13,5 secondi solo alla prima apertura, poi l'accesso. Cielo e logo sono gli stessi dell'iPhone (`LaunchSky.swift`, un file solo).
 - Alle 12:00 cambia da solo in «Dieffe 5», anche a pagina aperta. L'icona resta 14 giorni.
 
 ## 3. Passaggio (`electron/handoff.ts`, dalla 4.18.0)
@@ -37,7 +40,15 @@ Nessun impatto: nessuna tabella e nessuna query nuova. `/api/public/launch` risp
 - [ ] prima autorizzazione («Apri comunque») su un altro Mac: qui non si può provare
 - [x] il download vero da GitHub: impronta e firma giuste
 
+Prove del 2026-12-23 (4.19.0), sulla copia, nel simulatore e su copie dell'app Mac:
+- [x] annuncio a ogni apertura, non ricaricando; pagina di presentazione; Dashboard a 1440 e 375 px, con il tema chiaro
+- [x] uscita finta: Dashboard e scheda iPhone cambiano da sole; la scheda iPhone sparisce dopo un giorno
+- [x] iPhone: annuncio intero la prima volta, alla seconda apertura solo il conto alla rovescia, che si tocca per rivederlo
+- [x] app Mac: introduzione la prima volta, alla seconda apertura no; nel pacchetto ufficiale non c'è il pulsante «Dati veri» (esiste solo nelle build di prova)
+- [ ] animazioni su un iPhone vero
+
 ## 7. Cosa manca, in ordine
+0. Con un «Sì, pubblica»: 4.19.0 su `main`, iPhone, e `Dieffe-mac.zip` sostituito in `mac-v5.0.0` (`gh release upload mac-v5.0.0 … --clobber`; nessuno l'ha ancora scaricato). Electron non si ripubblica. **Va fatto prima delle 12:00 del 24.**
 1. ✅ Fatto il 2026-12-22: sito 4.18.0 su `main`, build Electron `v4.18.0`, `mac/Tools/rilascio.sh pubblica` (`mac-v5.0.0`, mai `v5.0.0`, mai «latest»). Da qui il 24 alle 12:00 parte tutto da solo.
 2. ✅ Electron di Thomas aggiornata da sola alla 4.18.0 il 2026-12-22 alle 23:28.
 3. Il 24: versione 5.0.0 per sito e iPhone (con `important: true`), con un altro «Sì, pubblica».

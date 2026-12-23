@@ -14,7 +14,10 @@ import { DesktopBridge } from "./DesktopBridge";
 import { MenuActions } from "./MenuActions";
 import { FeatureTips } from "./FeatureTips";
 import { LaunchShow } from "./launch/LaunchShow";
+import { SpaceBackground } from "./launch/SpaceBackground";
+import launchStyles from "./launch/launch.module.css";
 import type { UserRole } from "@/lib/permissions/types";
+import { useBeforeLaunch } from "@/lib/stores/launch";
 import { cn } from "@/lib/utils";
 
 function ImpersonationBanner({ userName, userRole }: { userName: string; userRole: string }) {
@@ -58,6 +61,9 @@ export function AppShell({ children, userRole, userName, userEmail, trashCount =
   // Le pagine "immersive" (editor preventivo) gestiscono la propria chrome mobile:
   // nascondiamo top bar + tab bar e azzeriamo il padding mobile.
   const immersive = pathname.startsWith("/preventivi/");
+  // Fino all'uscita di Dieffe 5 la Dashboard ha lo sfondo dell'annuncio (DF-032):
+  // sempre scura, anche con il tema chiaro. All'uscita torna com'era, da sola.
+  const isSpace = useBeforeLaunch() && pathname === "/dashboard";
 
   return (
     <UserRoleProvider role={userRole as UserRole}>
@@ -76,7 +82,11 @@ export function AppShell({ children, userRole, userName, userEmail, trashCount =
         </div>
 
         {/* Top bar mobile (fissa, frosted) */}
-        {!immersive && <MobileTopBar userName={userName} />}
+        {!immersive && (
+          <div className={isSpace ? cn("dark", launchStyles.space) : undefined}>
+            <MobileTopBar userName={userName} />
+          </div>
+        )}
 
         {/* Colonna contenuto */}
         <div
@@ -84,9 +94,11 @@ export function AppShell({ children, userRole, userName, userEmail, trashCount =
             "lg:flex lg:flex-1 lg:flex-col lg:overflow-hidden lg:min-w-0",
             // App Mac: pannello arrotondato staccato dalla finestra (globals.css)
             "desktop-panel",
-            !immersive && "pt-topbar lg:pt-0"
+            !immersive && "pt-topbar lg:pt-0",
+            isSpace && cn("dark", launchStyles.space, launchStyles.spacePanel)
           )}
         >
+          {isSpace && <SpaceBackground />}
           {/* Header desktop — invariato (l'hamburger interno è lg:hidden, mai visibile qui) */}
           <div className="hidden lg:block">
             <Header userName={userName} userEmail={userEmail} />
@@ -111,7 +123,11 @@ export function AppShell({ children, userRole, userName, userEmail, trashCount =
         </div>
 
         {/* Tab bar mobile (fissa, frosted) */}
-        {!immersive && <MobileTabBar />}
+        {!immersive && (
+          <div className={isSpace ? cn("dark", launchStyles.space) : undefined}>
+            <MobileTabBar />
+          </div>
+        )}
       </div>
     </UserRoleProvider>
   );

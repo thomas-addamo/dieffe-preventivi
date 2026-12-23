@@ -68,6 +68,11 @@ struct HomeView: View {
                             .foregroundStyle(.orange)
                     }
                 }
+                if !searching, LaunchCountdown.shared.isVisible {
+                    Section { LaunchCard() }
+                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                        .listRowBackground(Color.clear)
+                }
                 if !searching {
                     Section {
                         MonthHeroCard(insights: insights)

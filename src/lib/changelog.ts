@@ -43,6 +43,23 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "4.19.0",
+    date: "2026-12-23",
+    headline: "Ci si prepara a Dieffe 5.",
+    highlights: [
+      {
+        icon: "sparkles",
+        title: "L'annuncio a ogni apertura",
+        description: "Sul sito e nell'app per computer si rivede ogni volta che si apre. Sull'iPhone una volta sola, poi in cima alla Home resta il conto alla rovescia.",
+      },
+      {
+        icon: "layout",
+        title: "Dashboard nello spazio",
+        description: "Fino al 24 dicembre a mezzogiorno la Dashboard ha lo sfondo dell'annuncio. Poi torna com'era, da sola.",
+      },
+    ],
+  },
+  {
     version: "4.18.0",
     date: "2026-12-22",
     headline: "Il 24 dicembre arriva Dieffe 5.",
