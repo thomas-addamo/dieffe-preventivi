@@ -3,7 +3,7 @@
 ## Rilasci
 | Versione | Data | Cosa | Schede |
 |---|---|---|---|
-| 4.19.0 | 2026-12-23 | Annuncio di Dieffe 5 a ogni apertura (sito, Electron), Dashboard con sfondo spaziale fino all'uscita, countdown su iPhone; `Dieffe-mac.zip` di `mac-v5.0.0` sostituito (introduzione alla prima apertura). Electron non ripubblicata. Da verificare: installazione sugli iPhone (non raggiungibili alle 11:38, il Mac riprova da solo) e animazioni sul telefono vero | DF-032 |
+| 4.19.0 | 2026-12-23 | Annuncio di Dieffe 5 a ogni apertura (sito, Electron), Dashboard con sfondo spaziale fino all'uscita, countdown su iPhone; `Dieffe-mac.zip` di `mac-v5.0.0` sostituito (introduzione alla prima apertura). Electron non ripubblicata. Da verificare: iPhone di Thomas build 215 installata; l'altro iPhone si aggiorna da solo quando è raggiungibile; animazioni da guardare sul telefono vero | DF-032 |
 | 4.18.0 | 2026-12-22 | Annuncio di Dieffe 5 con countdown; app Electron 4.18.0 con il passaggio automatico; Dieffe 5.0.0 per Mac su GitHub (`mac-v5.0.0`). Electron di Thomas già aggiornata alla 4.18.0. Da verificare: prima autorizzazione di Dieffe 5 | DF-032 |
 | 4.17.1 | 2026-12-22 | iPhone: Impostazioni nella barra in basso, al posto del Listino (iPhone di Thomas build 213; l'altro iPhone si aggiorna da solo quando è raggiungibile) | DF-024 (parte iPhone) |
 | 4.17.0 | 2026-12-22 | Via il Listino, al suo posto le voci dei preventivi passati (sito, iPhone); voci spostate di sezione salvate bene; guida dell'IA per piattaforma | DF-031, DF-024 (solo server) |
